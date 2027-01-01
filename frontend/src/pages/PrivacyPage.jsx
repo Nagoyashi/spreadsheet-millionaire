@@ -35,6 +35,13 @@ export default function PrivacyPage({ auth }) {
         browser. We do record that a calculator was used, as described under "Usage
         analytics" below.
       </p>
+      <h3>If you open a spreadsheet</h3>
+      <p>
+        The net worth page reads your file inside your browser. The file, its name and the
+        amounts in it are not sent to us. If you choose "Remember this on this device", the
+        account names and balances are kept in your browser's storage until you turn that off,
+        close them on the page, or your browser clears them.
+      </p>
       <h3>If you create an account</h3>
       <ul>
         <li><strong>Your email address</strong> — used to identify your account, send the
@@ -55,15 +62,16 @@ export default function PrivacyPage({ auth }) {
       <p>
         We use one cookie: the session cookie that keeps you signed in and protects forms.
         Your browser also keeps your starred calculators, the inputs you were about to save
-        while you sign in, whether you closed the install hint, and a copy of the app's own
-        files so the calculators work offline. Our analytics store nothing on your device, neither cookies
+        while you sign in, whether you closed the install hint, the balances from a
+        spreadsheet if you asked it to remember them, and a copy of the app's own files so
+        the calculators work offline. Our analytics store nothing on your device, neither cookies
         nor browser storage, which is why we don't show a consent banner.
       </p>
 
       <h2>Usage analytics</h2>
       <p>
         We use PostHog, hosted in the EU, to see which features help. It receives a few
-        named events, such as a calculator being used, an account being created or the
+        named events, such as a calculator being used, a spreadsheet being opened, an account being created or the
         first tracker entry, together with technical details: the page address, your
         browser and device type, and the IP address your browser connects from. When you
         are signed in, events are linked to your internal account number, never to your

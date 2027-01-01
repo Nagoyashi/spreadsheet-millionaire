@@ -214,6 +214,21 @@
 
 **Why this shape:** It is the most boring choice that satisfies every hard rule. Reusing the `saved_calculators` storage/versioning/IDOR machinery means no new persistence patterns to review; the only genuinely new surface is the time-series page-level UI. Normalised tables and a tracker registry are both real options — they're just deferred to the point where a second tracker proves they're needed, exactly as the open question framed it.
 
+## Net worth from a spreadsheet — read in the browser, no account
+
+**TL;DR:** Anyone can open an `.xlsx`/`.csv` file, or paste cells, and see their net worth. The file is read in the browser and never uploaded. Keeping the result on the device is opt-in. An account is only needed for the server-side tracker.
+
+**Decision (owner, 2027-01-01: "No account, sync optional"):** user feedback was that people don't want to sign up, already track in Excel, and find adding items one by one too complicated. So `/app/net-worth` shows `SpreadsheetNetWorthPage` to anonymous visitors and the existing tracker to signed-in users, who also reach the spreadsheet page at `/app/net-worth/spreadsheet`. Both follow the tracker's runtime publish toggle. Syncing the result to an account is a later step.
+
+**What this changes in earlier plans:** reading *net worth* files is free and, by roadmap invariant 9, stays free. It also answers the deferred "local-only storage" question for this page. Bank-statement import into Income & Expense is not affected.
+
+**The spreadsheet is the record, the browser copy is a convenience.** "Remember this on this device" stores recognised balances and corrections under `SPREADSHEET_NET_WORTH_KEY`, never the file, as a `version: 1` blob that passes through `migrate()` (hard rule #5). Browsers may evict it, and the page says so.
+
+**How a sheet is understood** (`frontend/src/spreadsheet/`, no React and no network): three layouts are tried on every sheet (dates across, dates down or as records, plain list) and the one that explains the most amounts wins. Totals, percentages and prepared future months are left out. The sheet's own total is then compared with ours and the result shown, along with the marked-up sheet, because a silently wrong net worth is worse than none. A sheet that looks like a budget is refused with an explanation.
+
+**Why our own `.xlsx` reader:** it needs saved values, number formats and "is this a SUM", about 230 lines on top of the browser's `DecompressionStream` and `DOMParser`. The npm build of SheetJS (`xlsx` 0.18.5) has published advisories fixed only in releases outside npm, `exceljs` was last published in 2024, and both are large for a read-only job. Files are size-capped before and during unpacking. Revisit if real files fail in ways that are not worth handling here.
+
+
 ## Income & Expense Tracker — data model, API, and the tracker-registry decision
 
 **TL;DR:** The second tracker. A single normalised `ie_transactions` table (income/expense rows with a typed category), a `/api/income-expense/*` blueprint with a SQL-aggregated monthly/yearly summary, and a page that reuses the Net Worth UI primitives. **No shared "tracker framework" is extracted** — `trackers.js` stays the only shared abstraction. Ships dark behind its own flag. Recurring transactions were added as a post-cycle follow-up (two columns on the row + read-time forecast — see below); the monthly grid bulk-entry mode landed in the `v0.15.0` cycle (aggregate `source='monthly'` rows — see below); budgets remain **deferred**.
