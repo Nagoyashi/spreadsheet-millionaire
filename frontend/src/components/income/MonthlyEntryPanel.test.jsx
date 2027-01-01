@@ -120,9 +120,12 @@ describe('MonthlyEntryPanel', () => {
     mockMonth()
     await renderPanel()
     expect(incomeExpenseApi.getMonth).toHaveBeenCalledTimes(1)
-    fireEvent.change(screen.getByLabelText('Month'), { target: { value: '1' } })
+    // Any month but the preselected current one — a fixed "January" fails all January.
+    const now = new Date()
+    const otherMonth = now.getMonth() === 0 ? 2 : 1
+    fireEvent.change(screen.getByLabelText('Month'), { target: { value: String(otherMonth) } })
     await waitFor(() => expect(incomeExpenseApi.getMonth).toHaveBeenCalledTimes(2))
-    expect(incomeExpenseApi.getMonth).toHaveBeenLastCalledWith(new Date().getFullYear(), 1)
+    expect(incomeExpenseApi.getMonth).toHaveBeenLastCalledWith(now.getFullYear(), otherMonth)
   })
 
   it('surfaces a save failure', async () => {
