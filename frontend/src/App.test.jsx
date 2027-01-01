@@ -22,7 +22,11 @@ function mockBackend({ status = { logged_in: false }, published } = {}) {
   )
 }
 
-const pendingBackend = () => vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+const pendingBackend = () =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise(() => {}))
+  )
 
 async function renderAt(path) {
   window.history.pushState({}, '', path)

@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react'
+import { addBreadcrumb, captureException, init, setUser } from '@sentry/react'
 
 // Frontend error monitoring — the browser half of the Sentry wiring (backend is
 // DECISIONS.md § "Error monitoring via Sentry (backend)"). DSN-gated: without
@@ -24,7 +24,7 @@ const DSN = import.meta.env.VITE_SENTRY_DSN
 
 export function initSentry() {
   if (!DSN) return
-  Sentry.init({
+  init({
     dsn: DSN,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || import.meta.env.MODE,
     release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
@@ -33,4 +33,6 @@ export function initSentry() {
   })
 }
 
-export { Sentry }
+// Only what the app uses — re-exporting the whole namespace would pull every
+// Sentry feature (replay, feedback, …) into the main bundle.
+export const Sentry = { addBreadcrumb, captureException, setUser }
