@@ -69,6 +69,14 @@ Rules:
 - After changing either scope, **redeploy** that environment for the new value to
   take effect (env vars are bound at deploy/runtime, not patched live).
 
+### Node version and analytics hosts
+
+- The frontend build needs **Node 22.22 or newer**. `frontend/package.json` sets
+  `engines.node`, which Vercel uses over the version in its project settings.
+- `frontend/vercel.json` lists the hosts the browser may send data to. PostHog and
+  Sentry are allowed for their **EU** regions only; a key from another region needs
+  its host added there, or the browser blocks it.
+
 ---
 
 ## 2. Render — two web services

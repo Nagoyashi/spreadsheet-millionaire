@@ -17,7 +17,7 @@ delete their inputs. The public MVP ships **4 of 12** calculators; the other 8
 are built but hidden behind a `published` flag and re-enable one at a time as
 build-in-public patches.
 
-- **Frontend:** React 18 SPA (Vite), client-side routing, calculations run in the browser.
+- **Frontend:** React 19 SPA (Vite; new code in TypeScript), client-side routing, calculations run in the browser.
 - **Backend:** Flask 3 JSON API under gunicorn, raw SQL on Postgres, server-side sessions.
 - **Public surface:** marketing at `/`, the app under `/app/*`, legal pages at `/privacy`, `/terms`, `/imprint`.
 
@@ -34,17 +34,18 @@ architecture, data model, API contracts, and security posture.
 ### Frontend
 | Dependency | Version | Role |
 |-----------|---------|------|
-| react / react-dom | ^18.3 | UI |
-| react-router-dom | ^6.26 | Client-side routing |
-| recharts | ^2.12 | Charts (most calculators) |
-| d3 / d3-sankey | ^7.9 / ^0.12 | Sankey cash-flow diagram |
-| lucide-react | ^0.383 | Icon set (the only icon source) |
-| tailwindcss | ^3.4 | Styling (utility-first, no UI kit) |
-| vite | ^5.4 | Build + dev server |
+| react / react-dom | ^19.3 | UI |
+| react-router | ^8.5 | Client-side routing |
+| recharts | ^3.11 | Charts (most calculators) |
+| d3-selection / d3-sankey | ^3.0 / ^0.12 | Sankey cash-flow diagram |
+| lucide-react | ^1.98 | Icon set (the only icon source) |
+| tailwindcss | ^4.3 | Styling (utility-first, no UI kit) |
+| vite | ^8.4 | Build + dev server |
+| typescript | ^7.1 | Type checking (strict, `.ts`/`.tsx` only) |
+| @biomejs/biome | ^2.6 | Lint + format |
 
 > HTTP goes through a custom `fetch` wrapper (`src/api/httpClient.js`) with
-> central CSRF injection — **not** axios (which is present in `package.json` but
-> unused, a candidate for removal). No global state library: local state + custom
+> central CSRF injection, not axios. No global state library: local state + custom
 > hooks only (see `DECISIONS.md` § "State management").
 
 ### Backend
