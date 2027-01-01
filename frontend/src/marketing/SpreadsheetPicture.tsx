@@ -1,6 +1,4 @@
-import { EXAMPLE_SHEET } from '../spreadsheet/example'
-import { CURRENCIES } from '../spreadsheet/types'
-import { fmt } from '../utils/format'
+import { accounts, euros, months, netWorth } from './exampleSheet'
 
 // The main picture of the homepage: a spreadsheet and what the app makes of it.
 // Both halves use the example sheet that visitors can open in the app, so the
@@ -10,24 +8,15 @@ const MONTHS_SHOWN = 3
 const WIDE_ONLY = 'max-[379px]:hidden' // very small phones show two months
 const CHART = { width: 320, height: 96, padding: 10 }
 
-const rows = EXAMPLE_SHEET.split('\n').map((line) => line.split('\t'))
-const months = rows[0]?.slice(1) ?? []
-const accounts = rows
-  .filter(([name, value]) => name && value && name !== 'Net worth')
-  .map(([name]) => name)
-const cellsOf = (name?: string) => rows.find(([label]) => label === name)?.slice(1) ?? []
-const history = cellsOf('Net worth').map((cell) => Number(cell.replace(/,/g, '')))
-
-const first = history[0] ?? 0
-const latest = history.at(-1) ?? 0
-const money = (n: number) => fmt(n, { compact: false, currency: CURRENCIES.EUR })
+const first = netWorth[0] ?? 0
+const latest = netWorth.at(-1) ?? 0
 
 function chartPoints() {
-  const low = Math.min(...history)
-  const span = Math.max(...history) - low
+  const low = Math.min(...netWorth)
+  const span = Math.max(...netWorth) - low
   const { width, height, padding } = CHART
-  return history.map((value, i) => ({
-    x: Math.round(padding + (i / (history.length - 1)) * (width - 2 * padding)),
+  return netWorth.map((value, i) => ({
+    x: Math.round(padding + (i / (netWorth.length - 1)) * (width - 2 * padding)),
     y: Math.round(height - padding - ((value - low) / span) * (height - 2 * padding)),
   }))
 }
@@ -53,13 +42,12 @@ function Sheet() {
               </td>
             ))}
           </tr>
-          {['', ...accounts].map((name, i) => {
-            const values = name ? cellsOf(name) : months
+          {[{ name: '', cells: months }, ...accounts].map(({ name, cells }, i) => {
             return (
               <tr key={name} className={name === '' ? 'font-semibold' : undefined}>
                 <td className={`${head} w-7`}>{i + 1}</td>
                 <td className={`${cell} whitespace-nowrap`}>{name}</td>
-                {values.slice(-MONTHS_SHOWN).map((value, column) => (
+                {cells.slice(-MONTHS_SHOWN).map((value, column) => (
                   <td
                     key={value}
                     className={`${cell} text-right whitespace-nowrap ${column === 0 ? WIDE_ONLY : ''}`}
@@ -80,9 +68,9 @@ function Result() {
   return (
     <div className="rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 p-5 text-white shadow-[0_24px_48px_-16px_rgba(49,46,129,0.55)]">
       <p className="text-sm text-blue-100">Net worth</p>
-      <p className="mt-0.5 text-4xl font-bold tracking-[-0.02em]">{money(latest)}</p>
+      <p className="mt-0.5 text-4xl font-bold tracking-[-0.02em]">{euros(latest)}</p>
       <p className="mt-1 text-sm text-blue-100">
-        +{money(latest - first)} since {months[0]}
+        +{euros(latest - first)} since {months[0]}
       </p>
       <svg
         viewBox={`0 0 ${CHART.width} ${CHART.height}`}
@@ -116,7 +104,7 @@ export default function SpreadsheetPicture() {
     <figure>
       <div
         role="img"
-        aria-label={`A spreadsheet with account balances per month, and the result in the app: a net worth of ${money(latest)} with a chart.`}
+        aria-label={`A spreadsheet with account balances per month, and the result in the app: a net worth of ${euros(latest)} with a chart.`}
       >
         <div className="sm:mr-16">
           <Sheet />

@@ -17,16 +17,21 @@ interface PageMeta {
 interface Calculator {
   type: string
   label: string
-  searchName?: string
   description: string
 }
 
 const withSite = (title: string) => `${title} — ${SITE_NAME}`
 
 // People search for "compound interest calculator", while the app's short label is
-// just "Compound Interest". `searchName` in the registry covers the odd ones out.
-export function calculatorTitle({ label, searchName }: Calculator) {
-  return withSite(searchName ?? (label.endsWith('Calculator') ? label : `${label} Calculator`))
+// just "Compound Interest". These are the names where "<label> Calculator" reads wrong.
+const SEARCH_NAMES: Record<string, string> = {
+  sankey: 'Cash Flow Sankey Diagram Maker',
+}
+
+export function calculatorTitle({ type, label }: Pick<Calculator, 'type' | 'label'>) {
+  return withSite(
+    SEARCH_NAMES[type] ?? (label.endsWith('Calculator') ? label : `${label} Calculator`)
+  )
 }
 
 const CALCULATOR_PAGES = Object.fromEntries(

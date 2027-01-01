@@ -31,8 +31,6 @@ import {
 //    runtime DB toggle. See DECISIONS.md § "MVP narrowing via `published` flag"
 //    and § "Runtime publish state".
 //
-//    `searchName` is optional: the name used in the page title when
-//    "<label> Calculator" reads wrong (see pageMeta.ts).
 //    `question` is the plain question the calculator answers, shown on phones.
 //    The phone layout fills the screen itself, see calculators/phone/.
 //    A calculator made of number fields only needs a view for FieldsPhone.
@@ -86,7 +84,6 @@ export const CALCULATORS = [
     published: true,
     question: 'Where does my money go?',
     label: 'Cash Flow Sankey',
-    searchName: 'Cash Flow Sankey Diagram Maker',
     subtitle: 'Cash Flow Diagram',
     description:
       'Visualise where your money comes from and where it goes. Every dollar accounted for.',
