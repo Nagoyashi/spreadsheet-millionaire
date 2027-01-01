@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Pencil, Trash2, BookOpen, AlertCircle } from 'lucide-react'
 
 function RenameableItem({ calc, isActive, onLoad, onDeselect, onRename, onDelete }) {
@@ -97,6 +98,8 @@ export default function SavedCalculationsSidebar({
   onDeselect,
   onRename,
   onDelete,
+  onDevice = false, // the list lives in this browser, not in an account
+  otherOnDevice = 0, // signed in, but this many were saved here without an account
 }) {
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -104,7 +107,9 @@ export default function SavedCalculationsSidebar({
       <div className="px-3 py-2 mt-2">
         <div className="flex items-center gap-2 px-2 mb-1">
           <BookOpen className="w-3.5 h-3.5 text-gray-400" />
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Saved</span>
+          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            {onDevice ? 'Saved on this device' : 'Saved'}
+          </span>
         </div>
       </div>
 
@@ -137,6 +142,19 @@ export default function SavedCalculationsSidebar({
               onDelete={onDelete}
             />
           ))
+        )}
+        {onDevice && savedCalcs.length > 0 && (
+          <p className="px-2 py-2 text-xs text-gray-500 leading-relaxed">
+            Only stored in this browser. Clearing its data removes them.
+          </p>
+        )}
+        {otherOnDevice > 0 && (
+          <Link
+            to="/app/you"
+            className="block px-2 py-2 text-xs text-blue-600 hover:text-blue-700 leading-relaxed"
+          >
+            {otherOnDevice} saved on this device without your account
+          </Link>
         )}
       </div>
     </div>

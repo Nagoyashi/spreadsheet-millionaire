@@ -93,6 +93,48 @@ describe('App startup', () => {
   })
 })
 
+describe('saving on a computer', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps a named calculation in the browser without an account', async () => {
+    mockBackend({ published: ['fire'] })
+    await renderAt('/app/calculator/fire')
+    const save = await screen.findByRole('button', { name: 'Save' }, { timeout: 5000 })
+    await vi.waitFor(() => expect(save).toBeEnabled())
+    fireEvent.click(save)
+    fireEvent.change(screen.getByPlaceholderText('e.g. My FIRE plan'), {
+      target: { value: 'Early plan' },
+    })
+    fireEvent.submit(screen.getByPlaceholderText('e.g. My FIRE plan'))
+
+    expect(await screen.findByText('Saved on this device')).toBeInTheDocument()
+    expect(screen.getByTitle('Click to deselect — start a fresh save')).toHaveTextContent(
+      'Early plan'
+    )
+    expect(window.location.pathname).toBe('/app/calculator/fire')
+    expect(fetch.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true)
+  })
+
+  it('points a signed-in visitor to calculations saved without the account', async () => {
+    const { createPlan } = await import('./storage/devicePlans')
+    createPlan('Early plan', 'fire', {})
+    mockBackend({
+      published: ['fire'],
+      status: { logged_in: true, user: { id: 1, email: 'a@example.com' } },
+    })
+    await renderAt('/app/calculator/fire')
+    const link = await screen.findByRole('link', { name: /1 saved on this device/ })
+    expect(link).toHaveAttribute('href', '/app/you')
+  })
+})
+
 describe('on a phone', () => {
   beforeEach(() => {
     vi.resetModules()

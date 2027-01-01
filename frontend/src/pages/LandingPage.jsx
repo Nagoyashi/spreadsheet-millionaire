@@ -104,8 +104,8 @@ function DesktopHome({ auth }) {
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold mb-2">Numbers that tell the truth.</h2>
             <p className="text-indigo-100 text-sm leading-relaxed">
-              Use any calculator freely. Create an account to save and revisit your calculations at
-              any time.
+              Use and save any calculator without an account. Create one to open your calculations on
+              every device.
             </p>
             {isGuest && (
               <button
@@ -289,9 +289,9 @@ function DesktopHome({ auth }) {
         {isGuest && activeCategory !== 'Favourites' && (
           <div className="mt-6 bg-white rounded-lg shadow-xs border border-gray-100 p-6 flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-gray-800">Save your calculations</h3>
+              <h3 className="text-base font-bold text-gray-800">Use it on more than one device</h3>
               <p className="text-sm text-gray-500 mt-1">
-                Create a free account to save, rename, and revisit your work.
+                With a free account you can open your saved calculations anywhere.
               </p>
             </div>
             <button
