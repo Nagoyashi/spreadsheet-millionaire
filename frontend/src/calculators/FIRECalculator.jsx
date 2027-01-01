@@ -26,7 +26,7 @@ export function calculate(inputs) {
   const savingsRate     = parseFloat(inputs.savings_rate) / 100 || 0
   const currentSavings  = parseFloat(inputs.current_savings) || 0
   const annualIncome    = parseFloat(inputs.annual_income) || 0
-  const expectedReturn  = parseFloat(inputs.expected_return) / 100 || 0.07
+  const expectedReturn  = (parseFloat(inputs.expected_return) || 0) / 100
   const withdrawalRate  = parseFloat(inputs.withdrawal_rate) / 100 || 0.04
 
   const fireNumber    = withdrawalRate > 0 ? annualExpenses / withdrawalRate : 0

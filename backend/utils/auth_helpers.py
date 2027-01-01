@@ -7,10 +7,15 @@ from models.user import User
 def login_required(f):
     """
     Decorator that blocks unauthenticated requests with a 401.
+
+    Validates the session against the DB on every request (see get_current_user),
+    so a revoked session, a suspended account, or a deleted account loses access
+    immediately. The dead session is cleared so the client can log in again.
     """
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not session.get("user_id"):
+        if get_current_user() is None:
+            clear_session()
             return jsonify({"error": "Authentication required."}), 401
         return f(*args, **kwargs)
     return decorated
@@ -32,10 +37,9 @@ def admin_required(f):
         if not session.get("user_id"):
             return jsonify({"error": "Authentication required."}), 401
         user = get_current_user()
-        # A suspended account loses portal access immediately, even on a live
-        # session — suspension is read fresh from the DB here, so it's an
-        # effective kill switch, not just a next-login block.
-        if user is None or not user.is_admin or user.suspended:
+        # get_current_user is None for a suspended account or revoked session, so
+        # portal access ends immediately, even on a live session.
+        if user is None or not user.is_admin:
             return jsonify({"error": "Resource not found."}), 404
         return f(*args, **kwargs)
     return decorated
@@ -53,7 +57,7 @@ def superadmin_required(f):
         if not session.get("user_id"):
             return jsonify({"error": "Authentication required."}), 401
         user = get_current_user()
-        if user is None or not user.is_superadmin or user.suspended:
+        if user is None or not user.is_superadmin:
             return jsonify({"error": "Resource not found."}), 404
         return f(*args, **kwargs)
     return decorated
@@ -86,11 +90,22 @@ def csrf_protect(f):
 
 
 def get_current_user() -> User | None:
-    """Returns the User for the active session, or None."""
+    """
+    Returns the User for the active session, or None when the session is not
+    valid. The single definition of a valid session: the account exists, is not
+    suspended, and the session was issued under its current session_version.
+    Sessions that predate session_version count as version 0 (the column
+    default), so introducing it logs nobody out.
+    """
     user_id = session.get("user_id")
     if not user_id:
         return None
-    return User.get_by_id(user_id)
+    user = User.get_by_id(user_id)
+    if user is None or user.suspended:
+        return None
+    if session.get("session_version", 0) != user.session_version:
+        return None
+    return user
 
 
 def set_session(user: User) -> None:
@@ -112,6 +127,7 @@ def set_session(user: User) -> None:
         session["csrf_token"] = csrf_token
     session["user_id"] = user.id
     session["email"]   = user.email
+    session["session_version"] = user.session_version
 
 
 def clear_session() -> None:
