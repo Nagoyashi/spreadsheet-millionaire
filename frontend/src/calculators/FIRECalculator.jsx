@@ -132,7 +132,7 @@ export default function FIRECalculator({ initialData, onDataChange }) {
         </div>
         <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-500"
+            className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-600 transition-all duration-500"
             style={{ width: `${progressPct}%`, minWidth: progressPct > 0 ? '6px' : '0' }}
           />
         </div>
@@ -207,7 +207,7 @@ export default function FIRECalculator({ initialData, onDataChange }) {
             <NumInput label="Withdrawal Rate" hint="safe withdrawal" suffix="%" value={inputs.withdrawal_rate} onChange={set('withdrawal_rate')} min={0.1} max={20} step={0.1} />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-blue-50 to-emerald-50 border border-blue-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               {results.yearsToFire != null ? (

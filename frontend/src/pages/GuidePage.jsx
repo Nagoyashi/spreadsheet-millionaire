@@ -154,7 +154,7 @@ export default function GuidePage({ auth }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search articles…"
               aria-label="Search articles"
-              className="w-full h-[50px] pl-11 pr-4 border border-gray-300 rounded-[10px] text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:border-gray-400"
+              className="w-full h-[50px] pl-11 pr-4 border border-gray-300 rounded-[10px] text-[15px] text-gray-900 placeholder-gray-400 outline-hidden focus:border-gray-400"
             />
           </div>
 
@@ -190,7 +190,7 @@ export default function GuidePage({ auth }) {
                     Featured
                   </span>
                 </div>
-                <h2 className="text-[27px] leading-[1.25] font-bold tracking-[-0.02em] mb-3">
+                <h2 className="text-[27px] leading-tight font-bold tracking-[-0.02em] mb-3">
                   {FEATURED_ARTICLE.title}
                 </h2>
                 <p className="text-[15px] leading-[1.65] text-gray-500 mb-[18px]">
@@ -279,7 +279,7 @@ export default function GuidePage({ auth }) {
                 type="email"
                 placeholder="you@example.com"
                 aria-label="Email address"
-                className="w-[280px] max-w-full h-[46px] px-4 border border-gray-300 rounded-[10px] text-sm bg-white outline-none focus:border-gray-400"
+                className="w-[280px] max-w-full h-[46px] px-4 border border-gray-300 rounded-[10px] text-sm bg-white outline-hidden focus:border-gray-400"
               />
               <button
                 type="submit"

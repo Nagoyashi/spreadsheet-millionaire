@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { ArrowRight, Star, Menu } from 'lucide-react'
 import { usePublishedCalculators } from '../calculators/usePublished'
 import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
@@ -28,9 +28,13 @@ export default function LandingPage({ auth }) {
   const visibleUpcoming = useVisibleUpcoming()
   const [showAuthToast, setShowAuthToast] = useState(false)
   const toastTimerRef = useRef(null)
+  // The grid renders before the session resolves, so sign-up prompts wait until
+  // we know the visitor is a guest — a signed-in user never sees them flash.
+  const isGuest = !auth.loading && !auth.isAuthenticated
 
   function handleStarClick(e, type) {
     e.stopPropagation()
+    if (auth.loading) return
     if (!auth.isAuthenticated) {
       clearTimeout(toastTimerRef.current)
       setShowAuthToast(true)
@@ -74,7 +78,7 @@ export default function LandingPage({ auth }) {
               </button>
               <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Financial Calculators</h1>
             </div>
-            {!auth.isAuthenticated && (
+            {isGuest && (
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => navigate('/login')}
@@ -94,14 +98,14 @@ export default function LandingPage({ auth }) {
 
           <main className="p-6 max-w-7xl mx-auto">
             {/* Hero */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6">
+            <div className="bg-linear-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6">
               <div className="max-w-xl">
                 <h2 className="text-2xl font-bold mb-2">Numbers that tell the truth.</h2>
                 <p className="text-indigo-100 text-sm leading-relaxed">
                   Use any calculator freely. Create an account to save and revisit your calculations
                   at any time.
                 </p>
-                {!auth.isAuthenticated && (
+                {isGuest && (
                   <button
                     onClick={() => navigate('/register')}
                     className="mt-4 bg-white text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-50 transition text-sm font-medium inline-flex items-center gap-2"
@@ -128,7 +132,7 @@ export default function LandingPage({ auth }) {
                     onClick={() => setActiveCategory(tab)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-1.5 rounded-full text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-gray-900 text-white shadow-sm'
+                        ? 'bg-gray-900 text-white shadow-xs'
                         : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-400 hover:text-gray-900'
                     }`}
                   >
@@ -166,9 +170,9 @@ export default function LandingPage({ auth }) {
                       <div
                         key={type}
                         onClick={() => navigate(`/app/calculator/${type}`)}
-                        className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 hover:shadow-md hover:-translate-y-1 transition cursor-pointer group flex flex-col"
+                        className="bg-white rounded-lg shadow-xs border border-gray-100 p-5 hover:shadow-md hover:-translate-y-1 transition cursor-pointer group flex flex-col"
                       >
-                        <div className={`h-1 rounded-full bg-gradient-to-r ${gradient} mb-4`} />
+                        <div className={`h-1 rounded-full bg-linear-to-r ${gradient} mb-4`} />
                         <div className="flex items-start justify-between mb-3">
                           <div className="p-2 rounded-lg bg-gray-50">
                             <Icon className={`w-5 h-5 ${color}`} />
@@ -294,8 +298,8 @@ export default function LandingPage({ auth }) {
             )}
 
             {/* Auth nudge */}
-            {!auth.isAuthenticated && activeCategory !== 'Favourites' && (
-              <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center justify-between">
+            {isGuest && activeCategory !== 'Favourites' && (
+              <div className="mt-6 bg-white rounded-lg shadow-xs border border-gray-100 p-6 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-gray-800">Save your calculations</h3>
                   <p className="text-sm text-gray-500 mt-1">

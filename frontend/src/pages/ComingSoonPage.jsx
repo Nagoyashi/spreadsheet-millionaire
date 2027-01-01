@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Navigate, Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { UPCOMING_MAP } from '../upcomingFeatures'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'

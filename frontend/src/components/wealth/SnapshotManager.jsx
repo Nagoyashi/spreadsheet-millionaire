@@ -52,7 +52,7 @@ export default function SnapshotManager({ snapshots, onUpdate, onDelete }) {
   }
 
   const inputCls =
-    'w-full px-2 py-1 text-xs text-gray-700 bg-white rounded border border-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-400'
+    'w-full px-2 py-1 text-xs text-gray-700 bg-white rounded-sm border border-gray-300 focus:outline-hidden focus:ring-1 focus:ring-indigo-400'
 
   return (
     <div className="mt-4 border-t border-gray-100 pt-3">
@@ -94,7 +94,7 @@ export default function SnapshotManager({ snapshots, onUpdate, onDelete }) {
                   onClick={() => saveEdit(snap.id)}
                   disabled={busy}
                   aria-label="Save snapshot"
-                  className="p-1 rounded text-emerald-600 hover:bg-emerald-100 disabled:opacity-50"
+                  className="p-1 rounded-sm text-emerald-600 hover:bg-emerald-100 disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -102,7 +102,7 @@ export default function SnapshotManager({ snapshots, onUpdate, onDelete }) {
                   onClick={() => setEditingId(null)}
                   disabled={busy}
                   aria-label="Cancel edit"
-                  className="p-1 rounded text-gray-400 hover:bg-gray-100"
+                  className="p-1 rounded-sm text-gray-400 hover:bg-gray-100"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -122,7 +122,7 @@ export default function SnapshotManager({ snapshots, onUpdate, onDelete }) {
                   <button
                     onClick={() => confirmDelete(snap.id)}
                     disabled={busy}
-                    className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded bg-red-50 disabled:opacity-50"
+                    className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded-sm bg-red-50 disabled:opacity-50"
                   >
                     Delete?
                   </button>
@@ -139,14 +139,14 @@ export default function SnapshotManager({ snapshots, onUpdate, onDelete }) {
                   <button
                     onClick={() => startEdit(snap)}
                     aria-label="Edit snapshot"
-                    className="p-1 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50"
+                    className="p-1 rounded-sm text-gray-400 hover:text-indigo-600 hover:bg-indigo-50"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setConfirmingId(snap.id)}
                     aria-label="Delete snapshot"
-                    className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"
+                    className="p-1 rounded-sm text-gray-400 hover:text-red-500 hover:bg-red-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

@@ -33,7 +33,7 @@ export default function ValueProps() {
     <section className="bg-gray-50 border-y border-gray-100">
       <div className="max-w-6xl mx-auto px-6 py-20 sm:py-[88px]">
         <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber-600 mb-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-amber-600 mb-3">
             Why SpreadsheetMillionaire
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-gray-900">

@@ -18,7 +18,7 @@ export default function StatCard({ label, value, sub, Icon, iconClass, gradientC
       </div>
       <p className="text-3xl sm:text-4xl font-bold text-gray-800">{value}</p>
       {sub && <p className="text-sm text-gray-400 mt-1">{sub}</p>}
-      <div className={`h-1 rounded-full bg-gradient-to-r ${gradientClass} mt-4`} />
+      <div className={`h-1 rounded-full bg-linear-to-r ${gradientClass} mt-4`} />
     </div>
   )
 }

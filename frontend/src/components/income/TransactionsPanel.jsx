@@ -32,7 +32,7 @@ const money = (n) => fmt(n, { compact: false })
 const PAGE_SIZE = 30
 
 const selectClass =
-  'w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500'
+  'w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500'
 
 export default function TransactionsPanel({
   transactions,
@@ -505,7 +505,7 @@ export default function TransactionsPanel({
                         <span className="inline-flex items-center gap-1">
                           <button
                             onClick={() => confirmDelete(t)}
-                            className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded bg-red-50"
+                            className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded-sm bg-red-50"
                           >
                             Delete?
                           </button>
@@ -566,7 +566,7 @@ export default function TransactionsPanel({
                   key={n}
                   type="button"
                   onClick={() => setPage(n)}
-                  className={`min-w-[2rem] px-2 py-1 text-sm rounded-md ${
+                  className={`min-w-8 px-2 py-1 text-sm rounded-md ${
                     n === safePage
                       ? 'bg-emerald-600 text-white font-medium'
                       : 'text-gray-600 hover:bg-gray-100'

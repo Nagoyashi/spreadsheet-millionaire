@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { LogOut, User, Trash2, Settings } from 'lucide-react'
 import DeleteAccountModal from './ui/DeleteAccountModal'
 

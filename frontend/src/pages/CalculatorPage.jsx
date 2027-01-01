@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react'
-import { useParams, useNavigate, Navigate } from 'react-router-dom'
+import { useParams, useNavigate, Navigate } from 'react-router'
 import { useCalculatorData } from '../hooks/useCalculatorData'
 import { useSave } from '../hooks/useSave'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { CALC_MAP } from '../calculators/registry'
-import { usePublishedTypes } from '../calculators/usePublished'
+import { usePublishedState } from '../calculators/usePublished'
 import { CALC_STORAGE_KEY } from '../constants'
+import LoadingScreen from '../components/LoadingScreen'
 import AppShell from '../components/AppShell'
 import SavedCalculationsSidebar from '../components/SavedCalculationsSidebar'
 import CalculatorHeader from '../components/CalculatorHeader'
@@ -32,7 +33,7 @@ export default function CalculatorPage({ auth }) {
   // Otherwise a published tracker slug at /app/calculator/net-worth would slip
   // past the guard and render with an undefined component. CALC_MAP still holds
   // all 12 calculators so saved rows for unpublished types remain loadable.
-  const publishedTypes = usePublishedTypes()
+  const { types: publishedTypes, ready: publishedReady } = usePublishedState()
   const calc = CALC_MAP[type]
   const isPublished = !!calc && publishedTypes.includes(type)
   const { component: CalcComponent, label, Icon, color, gradient, explainer } = calc ?? {}
@@ -95,9 +96,10 @@ export default function CalculatorPage({ auth }) {
 
   const activeCalc = savedCalcs.find(c => c.id === activeSavedCalcId)
 
-  const saveLabel = auth.isAuthenticated
-    ? (activeSavedCalcId ? 'Update' : 'Save')
-    : 'Save (sign in)'
+  // The page renders before the session resolves; until then "Save" is disabled
+  // (below) so a signed-in user is never sent to the login page by mistake.
+  const isGuest = !auth.loading && !auth.isAuthenticated
+  const saveLabel = isGuest ? 'Save (sign in)' : activeSavedCalcId ? 'Update' : 'Save'
 
   const calculator = useMemo(
     () =>
@@ -109,6 +111,9 @@ export default function CalculatorPage({ auth }) {
 
   // Every hook above runs unconditionally; only now is it safe to bail out for an
   // unknown/unpublished type without changing hook order between renders.
+  // A real calculator missing from the build-time default may still be published
+  // at runtime, so wait for the fetched set before turning the visitor away.
+  if (!isPublished && calc && !publishedReady) return <LoadingScreen />
   if (!isPublished) return <Navigate to="/app" replace />
 
   // Saved-calcs slot for the sidebar (authenticated only). The function form
@@ -143,7 +148,7 @@ export default function CalculatorPage({ auth }) {
             saveStatus={saveStatus}
             saveError={saveError}
             saveLabel={saveLabel}
-            isSaving={isSaving}
+            isSaving={isSaving || auth.loading}
             onSaveClick={handleSaveClick}
             onNewClick={handleNew}
             onMobileMenuClick={openSidebar}
