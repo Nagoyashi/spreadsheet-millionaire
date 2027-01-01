@@ -19,6 +19,8 @@ import { scrubUrls } from './utils/scrubUrls'
 //     profile appears only after identify() on register/login.
 //   - before_send strips query strings and reset tokens from the page URLs the
 //     SDK attaches (a shared Sankey link carries financial values in its query).
+//   - persistence: 'memory' — no cookie and no browser storage, so no consent
+//     banner is needed (DECISIONS.md § "Analytics store nothing on the device").
 //   - No PII in payloads (see api/analytics.js): events carry calc_type / tracker
 //     / source, never an email or a financial input.
 //
@@ -44,6 +46,7 @@ export function initPostHog() {
       // running scripts from it, so the SDK must not try to load add-on scripts.
       disable_external_dependency_loading: true,
       person_profiles: 'identified_only',
+      persistence: 'memory',
       before_send: scrubUrls, // no query strings or reset tokens in captured URLs
     })
     return posthog

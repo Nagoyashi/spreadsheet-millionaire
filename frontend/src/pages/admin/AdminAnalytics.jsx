@@ -91,7 +91,6 @@ const ACTIVATION_STAGES = [
   { key: 'calculator_used', label: 'Used a calculator' },
   { key: 'account_created', label: 'Created account' },
   { key: 'tracker_first_entry', label: 'First tracker entry' },
-  { key: 'second_session', label: 'Returned (2nd session)' },
   { key: 'upgrade_viewed', label: 'Viewed upgrade' },
   { key: 'upgrade_clicked', label: 'Clicked upgrade' },
 ]
