@@ -35,6 +35,9 @@ export const analytics = {
   accountCreated: () => capture('account_created'),
   // Callers fire this only when the tracker was empty before the add.
   trackerFirstEntry: (tracker) => capture('tracker_first_entry', { tracker }),
+  // result: the layout that was recognised, or why reading failed. Never the
+  // file's name, its contents or any amount.
+  spreadsheetOpened: (result) => capture('spreadsheet_opened', { result }),
   upgradeViewed: (source) => capture('upgrade_viewed', { source }),
   upgradeClicked: (source) => capture('upgrade_clicked', { source }),
 }

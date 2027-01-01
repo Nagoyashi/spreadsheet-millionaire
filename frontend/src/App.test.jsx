@@ -65,25 +65,65 @@ describe('App startup', () => {
   })
 
   it('sends a guest from a published tracker to the login page', async () => {
-    mockBackend({ published: ['fire', 'net-worth'] })
-    await renderAt('/app/net-worth')
+    mockBackend({ published: ['fire', 'income-expenses'] })
+    await renderAt('/app/income-expenses')
     await vi.waitFor(() => expect(window.location.pathname).toBe('/login'))
   })
 
+  it('lets a guest open net worth from their own spreadsheet', async () => {
+    mockBackend({ published: ['fire', 'net-worth'] })
+    await renderAt('/app/net-worth')
+    expect(
+      await screen.findByText('Open my spreadsheet', {}, { timeout: 5000 })
+    ).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/app/net-worth')
+  })
+
+  it('keeps the spreadsheet page behind the publish state', async () => {
+    mockBackend({ published: ['fire'] })
+    await renderAt('/app/net-worth/spreadsheet')
+    await vi.waitFor(() => expect(window.location.pathname).toBe('/app/coming-soon/net-worth'))
+  })
+
   it('does not send a visitor to login when the session check got no answer', async () => {
-    mockBackend({ published: ['net-worth'] })
+    mockBackend({ published: ['income-expenses'] })
     const answer = fetch.getMockImplementation()
     fetch.mockImplementation(async (url) => {
       if (url.endsWith('/auth/status')) throw new TypeError('offline')
       return answer(url)
     })
-    await renderAt('/app/net-worth')
+    await renderAt('/app/income-expenses')
     expect(await screen.findByText('This page needs a connection')).toBeInTheDocument()
 
     // Once the connection is back, the session is checked again.
     fetch.mockImplementation(answer)
     window.dispatchEvent(new Event('online'))
     await vi.waitFor(() => expect(window.location.pathname).toBe('/login'))
+  })
+
+  it('opens the spreadsheet page without any answer about the session', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('offline')
+      })
+    )
+    await renderAt('/app/net-worth/spreadsheet')
+    expect(
+      await screen.findByText('Open my spreadsheet', {}, { timeout: 5000 })
+    ).toBeInTheDocument()
+  })
+
+  it('does not treat an unanswered session check as signed out on net worth', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('offline')
+      })
+    )
+    await renderAt('/app/net-worth')
+    expect(await screen.findByText('This page needs a connection')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open a spreadsheet' })).toBeInTheDocument()
   })
 
   it('turns visitors away from a calculator that was unpublished at runtime', async () => {

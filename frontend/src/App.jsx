@@ -29,6 +29,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const WealthPage = lazy(() => import('./pages/WealthPage'))
+const SpreadsheetNetWorthPage = lazy(() => import('./pages/SpreadsheetNetWorthPage'))
 const IncomeExpensePage = lazy(() => import('./pages/IncomeExpensePage'))
 const ThisMonthPage = lazy(() => import('./pages/ThisMonthPage'))
 const YouPage = lazy(() => import('./pages/YouPage'))
@@ -93,10 +94,21 @@ export default function App() {
 
   // Trackers also need the real publish set: acting on the build-time default
   // would strand a freshly published tracker on direct navigation.
-  const trackerRoute = (slug, page) => {
+  // `guestPage` is what a visitor without an account gets instead of the login.
+  const trackerRoute = (slug, page, guestPage) => {
     if (!sessionReady || !publishedReady) return <LoadingScreen />
     if (!publishedTypes.includes(slug)) return <Navigate to={`/app/coming-soon/${slug}`} replace />
+    if (guestPage && !auth.isAuthenticated && !auth.unknown) return guestPage
     return <RequireAuth auth={auth}>{page}</RequireAuth>
+  }
+
+  // Needs no account and no answer about the session, so it also works offline.
+  const spreadsheetRoute = () => {
+    if (!publishedReady) return <LoadingScreen />
+    if (!publishedTypes.includes('net-worth')) {
+      return <Navigate to="/app/coming-soon/net-worth" replace />
+    }
+    return <SpreadsheetNetWorthPage auth={auth} />
   }
 
   return (
@@ -172,8 +184,13 @@ export default function App() {
             <Route path="/app/coming-soon/:slug" element={<ComingSoonPage />} />
             <Route
               path="/app/net-worth"
-              element={trackerRoute('net-worth', <WealthPage auth={auth} />)}
+              element={trackerRoute(
+                'net-worth',
+                <WealthPage auth={auth} />,
+                <SpreadsheetNetWorthPage auth={auth} />
+              )}
             />
+            <Route path="/app/net-worth/spreadsheet" element={spreadsheetRoute()} />
             <Route
               path="/app/income-expenses"
               element={trackerRoute('income-expenses', <IncomeExpensePage auth={auth} />)}

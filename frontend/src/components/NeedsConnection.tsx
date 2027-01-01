@@ -7,9 +7,10 @@ export default function NeedsConnection({ onRetry }: { onRetry: () => void }) {
       <div className="max-w-sm text-center">
         <h1 className="text-xl font-bold text-gray-900 mb-2">This page needs a connection</h1>
         <p className="text-sm text-gray-600 mb-6">
-          We couldn't reach the server to load your account. The calculators work without it.
+          We couldn't reach the server to load your account. The calculators and opening your own
+          spreadsheet work without it.
         </p>
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={onRetry}
@@ -19,6 +20,12 @@ export default function NeedsConnection({ onRetry }: { onRetry: () => void }) {
           </button>
           <a href="/app" className="px-4 py-3 text-sm text-gray-600 hover:text-gray-900">
             Calculators
+          </a>
+          <a
+            href="/app/net-worth/spreadsheet"
+            className="px-4 py-3 text-sm text-gray-600 hover:text-gray-900"
+          >
+            Open a spreadsheet
           </a>
         </div>
       </div>

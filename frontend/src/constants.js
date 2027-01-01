@@ -7,6 +7,9 @@ export const CALC_STORAGE_KEY = (type) => `sm_calc_${type}`
 // Per-user favourites — scoped by user ID so accounts don't share stars
 export const FAVOURITES_KEY = (userId) => `sm_favourites_${userId}`
 
+// Net worth read from the person's own spreadsheet, kept only if they ask for it.
+export const SPREADSHEET_NET_WORTH_KEY = 'sm_spreadsheet_net_worth'
+
 // Calculations a guest saves on a phone stay in this browser (storage/devicePlans.ts).
 export const DEVICE_PLANS_KEY = 'sm_device_plans'
 

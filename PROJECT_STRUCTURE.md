@@ -157,6 +157,20 @@ frontend/
     │   ├── netWorthApi.js      # /api/net-worth/* — assets/liabilities/investments/realEstate CRUD + getSummary + snapshots
     │   ├── incomeExpenseApi.js # /api/income-expense/* — transactions CRUD (year/month filters) + getSummary + getMonth/putMonth (monthly grid) + listCategories/createCategory/patchCategory (archive/rename)/reorderCategories
     │   └── netWorthApi.test.js # vitest — asserts each endpoint's verb + path + body wiring
+    ├── spreadsheet/             # Net worth from a person's own file — pure/browser-only TypeScript, no React, no network (DECISIONS.md § "Net worth from a spreadsheet")
+    │   ├── types.ts            # Cell/Sheet/Reading/Source shapes, CATEGORIES, CURRENCIES, SpreadsheetError (message is shown to the person)
+    │   ├── openFile.ts         # File → sheets: picks the reader by content, size cap, friendly errors
+    │   ├── zip.ts · workbook.ts # Minimal .xlsx reader (DecompressionStream + DOMParser)
+    │   ├── delimited.ts        # CSV/TSV/pasted cells → sheet
+    │   ├── cells.ts · dates.ts # Amounts, currencies and date headers in English/German notations
+    │   ├── vocabulary.ts       # Words that hint at a category, a total, or a budget line (English + German)
+    │   ├── layouts.ts          # The three layouts: dates across, dates down/records, plain list
+    │   ├── interpret.ts        # Sheets → accounts, dates, skipped totals; joins one-sheet-per-year files
+    │   ├── figures.ts          # Net worth history, categories, changes, check against the sheet's own total
+    │   ├── corrections.ts      # Manual fixes by account name, re-applied to the next version of the file
+    │   ├── deviceStore.ts      # Opt-in copy in localStorage (version: 1 blob via migrate())
+    │   ├── example.ts          # Made-up sheet behind "Show me an example"
+    │   └── *.test.ts · fixtures/ # Unit tests + small .xlsx files with made-up numbers
     ├── utils/
     │   ├── format.js           # Shared fmt() — replaces 12 local copies, supports custom currency
     │   ├── dates.js            # localIsoDate() — the ONE client-side "today → YYYY-MM-DD" (user-local, never toISOString()/UTC; #285)
@@ -209,6 +223,7 @@ frontend/
     │   │   ├── DeleteAccountModal.jsx     # Password-confirmed account deletion modal
     │   │   ├── GithubIcon.tsx             # GitHub mark (lucide dropped brand icons)
     │   │   └── CalculatorSkeleton.jsx     # Loading skeleton for lazy calculator chunks
+    │   ├── spreadsheet/                   # OpenSpreadsheet, NetWorthResult, SheetPreview, AccountList (consumed by SpreadsheetNetWorthPage)
     │   ├── wealth/                        # Net Worth tracker components (consumed by WealthPage)
     │   │   ├── categories.js              # Per-tab field/column configs + enum options (values mirror backend net_worth_types.py); gain/loss columns use derive() from overviewSelectors
     │   │   ├── overviewSelectors.js       # Pure Overview derivation — per-item gain (asset/investment/property, mirrors backend), debtToAssetRatio, snapshotDelta, liabilitiesBreakdown (incl. mortgages slice)
@@ -261,6 +276,7 @@ frontend/
     │   ├── useDevicePlans.ts          # Same functions as useCalculatorData, for storage/devicePlans.ts
     │   ├── useIsPhone.ts              # True below lg; only for markup that differs, otherwise use lg: classes
     │   ├── useNetWorthData.js         # Net Worth data layer — fetches resources + summary + snapshots; CRUD methods that refetch on success
+    │   ├── useSpreadsheetNetWorth.ts  # State for the no-account net worth page — open file, corrections, opt-in device copy
     │   ├── useIncomeExpenseData.js    # Income & Expense data layer — year/month-filtered transactions + summary + user categories; CRUD + saveMonth (monthly grid) + addCategory/setCategoryArchived/renameCategory/reorderCategories that refetch in the BACKGROUND (panels stay mounted — unsaved grid input survives)
     │   ├── useCalculatorInputs.js     # Input state plumbing (state + sync + onChange + version migration)
     │   ├── useSave.js                 # Save flow + status states. Strips version key before sending. Resets on type change.
@@ -300,7 +316,8 @@ frontend/
         ├── ThisMonthPage.tsx      # /app/this-month — three monthly steps to tick off (stored on the device)
         ├── YouPage.tsx            # /app/you — saved calculations (account + this device) and the account
         ├── ComingSoonPage.jsx     # /app/coming-soon/:slug — build-in-public teaser page for an upcoming tracker; unknown slug redirects to /app like an unknown calc type
-        ├── WealthPage.jsx         # /app/net-worth (auth-guarded) — Net Worth tracker: sticky NW/assets/liabilities bar + tabs + Overview dashboard + category panels
+        ├── SpreadsheetNetWorthPage.tsx # /app/net-worth without an account, and /app/net-worth/spreadsheet for everyone — net worth from the person's own file (+ .test.tsx)
+        ├── WealthPage.jsx         # /app/net-worth when signed in — Net Worth tracker: sticky NW/assets/liabilities bar + tabs + Overview dashboard + category panels
         ├── WealthPage.test.jsx    # RTL — sticky summary, default Overview, tab switch renders the category manager
         ├── IncomeExpensePage.jsx  # /app/income-expenses (auth-guarded, ships dark) — Income & Expense tracker: sticky Income/Expense/Net bar + tabs (Overview #124, Transactions #123)
         ├── LoginPage.jsx          # Thin wrapper around AuthForm (+ "Forgot password?" link)
