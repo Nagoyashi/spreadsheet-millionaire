@@ -32,12 +32,11 @@ describe('Hero', () => {
     )
   })
 
-  it('renders the trust row and the interactive app preview', () => {
+  it('renders the trust row and the picture of a spreadsheet and its result', () => {
     renderHero()
     for (const item of ['No account needed', 'Your file stays on your device', 'Code on GitHub']) {
       expect(screen.getByText(item)).toBeInTheDocument()
     }
-    // The preview's sidebar tabs are the interactive bit.
-    expect(screen.getByRole('button', { name: 'Net worth' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /net worth of €175,650/ })).toBeInTheDocument()
   })
 })

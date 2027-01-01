@@ -820,6 +820,8 @@
 
 **No ads-or-trackers promise (owner, 2027-01-01):** the landing page no longer says "no ads" or "no trackers", because PostHog is analytics and ads are not ruled out. "Open source" is also gone until the repo has a licence file; "Code on GitHub" is true either way.
 
+**Pictures (2027-01-01):** the homepage uses the same flat picture tiles as the app, and its main picture is drawn from the example sheet visitors can open themselves, so it shows a real result. The older miniature of the desktop app is gone.
+
 **When to revisit:** Never as a relaxation. When real proof exists (actual testimonials with permission, real metrics worth citing), it can be added *because it's true* — the constraint is "nothing fabricated," not "nothing persuasive."
 
 ---

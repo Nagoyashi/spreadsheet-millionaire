@@ -1,79 +1,50 @@
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
+import { TILE_ART } from '../calculators/tileArt'
+import TilePicture from '../components/TilePicture'
 
-// Dark closing CTA band above the footer: slate-900 canvas, one decorative
-// emerald growth curve with an amber dashed "target" line pinned to the bottom
-// 160px (behind the content — it must never cross the buttons or footnote),
-// and the same two CTAs as the hero. Copy is final per the marketing redesign
-// handoff.
+// Closing call to action above the footer, in the gradient of the app's start
+// screen, with a row of the calculator pictures.
+const PICTURES = ['fire', 'compound', 'mortgage', 'investment_fee', 'coast_fire']
 
 export default function CtaBand() {
   return (
-    <section className="relative overflow-hidden bg-slate-900">
-      {/* Decorative growth curve + target line — bottom-pinned, behind content */}
-      <svg
-        viewBox="0 0 1440 160"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute bottom-0 left-0 block w-full h-[160px]"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="ctaArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <line
-          x1="0"
-          y1="26"
-          x2="1440"
-          y2="26"
-          stroke="#d97706"
-          strokeWidth="1.5"
-          strokeDasharray="6 7"
-          opacity="0.3"
-        />
-        <path
-          d="M0 150 C240 146 430 132 640 108 C860 84 1100 58 1440 18 L1440 160 L0 160 Z"
-          fill="url(#ctaArea)"
-        />
-        <path
-          d="M0 150 C240 146 430 132 640 108 C860 84 1100 58 1440 18"
-          fill="none"
-          stroke="#10b981"
-          strokeWidth="2"
-          opacity="0.4"
-        />
-      </svg>
-
-      <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-[104px] text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3.5">
-          Free · No account needed
-        </p>
+    <section className="bg-linear-to-r from-indigo-600 to-purple-600">
+      <div className="max-w-6xl mx-auto px-6 py-16 sm:py-20 text-center">
+        <div className="mb-8 flex justify-center gap-2.5 sm:gap-4" aria-hidden="true">
+          {PICTURES.map((type) => (
+            <span
+              key={type}
+              className="w-13 h-13 sm:w-20 sm:h-20 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/15"
+            >
+              <TilePicture art={TILE_ART[type]} />
+            </span>
+          ))}
+        </div>
         <h2 className="text-3xl sm:text-[40px] font-bold tracking-tight text-white">
           Your numbers are waiting.
         </h2>
-        <p className="mt-4 mx-auto max-w-[460px] text-[17px] leading-relaxed text-slate-400">
+        <p className="mt-4 mx-auto max-w-[460px] text-[17px] leading-relaxed text-indigo-100">
           Open your own spreadsheet or try a calculator. Neither needs an account.
         </p>
 
         <div className="mt-[34px] flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             to="/app/net-worth/spreadsheet"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[50px] px-7 rounded-[10px] bg-white text-slate-900 text-[15px] font-semibold hover:bg-slate-200 transition"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[50px] px-7 rounded-[10px] bg-white text-indigo-700 text-[15px] font-semibold hover:bg-indigo-50 transition"
           >
             Open your spreadsheet
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             to="/app"
-            className="w-full sm:w-auto inline-flex items-center justify-center min-h-[50px] px-7 rounded-[10px] border border-white/25 text-white text-[15px] font-semibold hover:bg-white/5 transition"
+            className="w-full sm:w-auto inline-flex items-center justify-center min-h-[50px] px-7 rounded-[10px] border border-white/50 text-white text-[15px] font-semibold hover:bg-white/5 transition"
           >
             Try the calculators
           </Link>
         </div>
 
-        <p className="mt-[22px] text-[13px] text-slate-500">
+        <p className="mt-[22px] text-[13px] text-indigo-100">
           No credit card, no trial — it's just free.
         </p>
       </div>

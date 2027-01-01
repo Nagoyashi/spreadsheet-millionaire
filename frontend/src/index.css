@@ -98,3 +98,27 @@
     transform: translateY(2.5rem);
   }
 }
+
+/* The homepage chart draws itself once. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-draw {
+    stroke-dasharray: 1;
+    animation: chart-draw 1.2s ease-out both;
+  }
+
+  .chart-fade {
+    animation: chart-fade 0.5s ease-out 0.9s both;
+  }
+}
+
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+}

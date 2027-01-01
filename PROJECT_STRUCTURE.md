@@ -270,6 +270,7 @@ frontend/
     │   ├── AuthCardShell.jsx              # Presentational chrome (gray page + top bar + white card + badge/title/subtitle/footer) for the auth family; used by AuthForm + Forgot/Reset pages
     │   ├── AuthForm.jsx                   # Shared email+password form for LoginPage + RegisterPage (renders inside AuthCardShell)
     │   ├── NeedsConnection.tsx            # Shown instead of an account page when the session check got no answer
+    │   ├── TilePicture.tsx                # White picture on a coloured tile; used by the calculator tiles and the marketing pages
     │   ├── CanonicalLink.tsx              # Keeps the canonical address right while navigating
     │   ├── LoadingScreen.tsx              # Full-page spinner for page chunks and the session check
     │   ├── ErrorBoundary.jsx              # Top-level render-error boundary (wraps Routes in App.jsx) — fallback with Reload + Back-to-calculators instead of a white screen (#23); reports the crash to Sentry (#174)
@@ -296,13 +297,13 @@ frontend/
     │   ├── MarketingPageHero.jsx      # Shared hero for the section pages (Guide/Comparison/ETFs): amber eyebrow → 44px H1 → gray sub, centered, 72px top pad; page extras via children
     │   ├── SuperadminPreview.jsx      # Route-level gate for marketing drafts (auth.user.is_superadmin → preview, else fallback) + SuperadminPreviewBanner (amber under-nav notice). UI-only content preview — no backend data, deliberately not three-layer gated
     │   ├── SuperadminPreview.test.jsx # vitest/RTL — anonymous/normal/admin → coming-soon; superadmin → draft page + banner
-    │   ├── Carousel.jsx               # Paginated card carousel (responsive N-per-page, autoplay + arrows; no cut-off cards) — used by CalculatorShowcase
-    │   ├── Hero.jsx                   # Badge + headline + subline + CTAs (primary → /app/net-worth/spreadsheet, secondary → /app) + trust row; mounts HeroAppPreview
-    │   ├── HeroAppPreview.jsx         # Interactive 1060×420 miniature of the app (3 switchable views via local state, inline-SVG charts); scales whole via ResizeObserver below ~1108px
-    │   ├── CalculatorShowcase.jsx     # One card per published calculator (usePublishedCalculators + registry); links straight to /app/calculator/:type; + two live tracker cards + "see all" link
+    │   ├── art.ts                     # Pictures of the steps and trackers, in the style of calculators/tileArt.ts
+    │   ├── Hero.jsx                   # Badge + headline + subline + CTAs (primary → /app/net-worth/spreadsheet, secondary → /app) + trust row; shows SpreadsheetPicture
+    │   ├── SpreadsheetPicture.tsx     # Homepage picture: the example spreadsheet and the net worth it gives
+    │   ├── CalculatorShowcase.jsx     # One card per published calculator (usePublishedCalculators + registry); links straight to /app/calculator/:type as the picture tile the app uses on phones; + the live tracker cards
     │   ├── SpreadsheetSteps.tsx       # "Nothing to type in one by one" — how opening your own spreadsheet works, in three steps
     │   ├── ValueProps.jsx             # Four true value props (free, no-signup, save, privacy) on a gray-50 band
-    │   ├── CtaBand.jsx                # Dark slate-900 closing CTA band (decorative emerald growth curve + amber target line SVG)
+    │   ├── CtaBand.jsx                # Closing call to action with a row of calculator pictures
     │   ├── MarketingFooter.jsx        # Privacy/Terms/Imprint links + "View source on GitHub" button, © line, not-financial-advice line; `slim` prop = one-row variant (wordmark + legal links + ©) for the section pages
     │   └── LegalLayout.jsx            # Shared prose chrome for legal pages (reuses MarketingNav + MarketingFooter)
     └── pages/

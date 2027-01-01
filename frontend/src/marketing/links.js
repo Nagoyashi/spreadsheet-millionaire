@@ -4,5 +4,5 @@
 //
 // CONTACT_EMAIL is the published contact address, surfaced in the legal pages and footer.
 
-export const GITHUB_URL   = 'https://github.com/Nagoyashi/spreadsheet-millionaire'
+export const GITHUB_URL = 'https://github.com/Nagoyashi/spreadsheet-millionaire'
 export const CONTACT_EMAIL = 'privacy@spreadsheetmillionaire.com'
