@@ -14,3 +14,9 @@ export const ANALYTICS_ONCE_KEY = (name) => `sm_analytics_once_${name}`
 
 // Net worth read from the person's own spreadsheet, kept only if they ask for it.
 export const SPREADSHEET_NET_WORTH_KEY = 'sm_spreadsheet_net_worth'
+
+// Set once a visitor closes the "add to home screen" hint
+export const INSTALL_HINT_DISMISSED_KEY = 'sm_install_hint_dismissed'
+
+// sessionStorage: when this tab last reloaded itself to pick up a new release
+export const RELEASE_RELOAD_KEY = 'sm_release_reload'

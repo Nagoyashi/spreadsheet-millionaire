@@ -5,6 +5,8 @@ import { authApi } from './api/authApi'
 import MarketingLandingPage from './pages/MarketingLandingPage'
 import SuperadminPreview from './marketing/SuperadminPreview'
 import LoadingScreen from './components/LoadingScreen'
+import NeedsConnection from './components/NeedsConnection'
+import AppSupport from './pwa/AppSupport'
 import ErrorBoundary from './components/ErrorBoundary'
 import { usePublishedState } from './calculators/usePublished'
 
@@ -38,11 +40,12 @@ function RequireGuest({ isAuthenticated, children }) {
   return children
 }
 
-function RequireAuth({ isAuthenticated, children }) {
+function RequireAuth({ auth, children }) {
   // Capture the actual path so login can bounce the user back where they were
   // headed (settings, the net-worth tracker, …), not a hardcoded destination.
   const location = useLocation()
-  if (!isAuthenticated) {
+  if (auth.unknown) return <NeedsConnection onRetry={auth.refresh} />
+  if (!auth.isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
   return children
@@ -93,12 +96,22 @@ export default function App() {
   const trackerRoute = (slug, page, guestPage) => {
     if (!sessionReady || !publishedReady) return <LoadingScreen />
     if (!publishedTypes.includes(slug)) return <Navigate to={`/app/coming-soon/${slug}`} replace />
-    if (guestPage && !auth.isAuthenticated) return guestPage
-    return <RequireAuth isAuthenticated={auth.isAuthenticated}>{page}</RequireAuth>
+    if (guestPage && !auth.isAuthenticated && !auth.unknown) return guestPage
+    return <RequireAuth auth={auth}>{page}</RequireAuth>
+  }
+
+  // Needs no account and no answer about the session, so it also works offline.
+  const spreadsheetRoute = () => {
+    if (!publishedReady) return <LoadingScreen />
+    if (!publishedTypes.includes('net-worth')) {
+      return <Navigate to="/app/coming-soon/net-worth" replace />
+    }
+    return <SpreadsheetNetWorthPage auth={auth} />
   }
 
   return (
     <BrowserRouter>
+      <AppSupport />
       <ErrorBoundary>
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
@@ -173,14 +186,7 @@ export default function App() {
                 <SpreadsheetNetWorthPage auth={auth} />
               )}
             />
-            <Route
-              path="/app/net-worth/spreadsheet"
-              element={trackerRoute(
-                'net-worth',
-                <SpreadsheetNetWorthPage auth={auth} />,
-                <SpreadsheetNetWorthPage auth={auth} />
-              )}
-            />
+            <Route path="/app/net-worth/spreadsheet" element={spreadsheetRoute()} />
             <Route
               path="/app/income-expenses"
               element={trackerRoute('income-expenses', <IncomeExpensePage auth={auth} />)}
@@ -188,7 +194,7 @@ export default function App() {
             <Route
               path="/app/settings"
               element={withSession(
-                <RequireAuth isAuthenticated={auth.isAuthenticated}>
+                <RequireAuth auth={auth}>
                   <SettingsPage auth={auth} />
                 </RequireAuth>
               )}

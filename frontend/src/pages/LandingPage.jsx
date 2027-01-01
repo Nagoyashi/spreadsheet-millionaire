@@ -6,6 +6,7 @@ import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
 import { useFavourites } from '../hooks/useFavourites'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import AppShell from '../components/AppShell'
+import InstallHint from '../pwa/InstallHint'
 
 // ─── Small toast for unauthenticated star attempt ─────────────────────────────
 function AuthToast({ visible }) {
@@ -97,6 +98,8 @@ export default function LandingPage({ auth }) {
           </header>
 
           <main className="p-6 max-w-7xl mx-auto">
+            <InstallHint />
+
             {/* Hero */}
             <div className="bg-linear-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6">
               <div className="max-w-xl">
