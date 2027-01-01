@@ -1,12 +1,12 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import NameRow from '../../components/phone/NameRow'
 import NumberPad from '../../components/phone/NumberPad'
 import { formatField, MONEY_MAX, type NumberFieldSpec } from '../../components/phone/numberField'
 import ResultPanel from '../../components/phone/ResultPanel'
 import SegmentedControl from '../../components/phone/SegmentedControl'
 import Sheet from '../../components/phone/Sheet'
 import SliderField from '../../components/phone/SliderField'
-import { fmt } from '../../utils/format'
 import {
   calculate,
   type Debt,
@@ -18,6 +18,7 @@ import {
   simulate,
 } from '../core/debtPayoff'
 import { toNumber } from '../core/types'
+import { duration, money } from './format'
 
 const EXTRA: NumberFieldSpec = {
   label: 'Extra each month',
@@ -35,16 +36,6 @@ const DEBT_FIELDS = {
 
 type DebtField = keyof typeof DEBT_FIELDS
 const DEBT_FIELD_NAMES = Object.keys(DEBT_FIELDS) as DebtField[]
-
-const money = (n: number) => fmt(n, { compact: Math.abs(n) >= 1e9 })
-
-function duration(months: number): string {
-  const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
-  const years = Math.floor(months / 12)
-  const rest = months % 12
-  if (years === 0) return count(rest, 'month')
-  return rest === 0 ? count(years, 'year') : `${count(years, 'year')} ${count(rest, 'month')}`
-}
 
 function headline(payoff: Payoff | null, month: number) {
   if (!payoff) return { lead: 'Nothing to pay off', value: 'No debt', detail: '' }
@@ -210,25 +201,15 @@ export default function DebtPayoffPhone({
 
       {editingDebt && openDebt && (
         <Sheet label="Edit debt" dim={false} onClose={closeDebt}>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              aria-label="Debt name"
-              value={openDebt.name}
-              onChange={(e) => updateDebt(openDebt.id, 'name', e.target.value)}
-              className="flex-1 min-w-0 h-11 px-3 border border-gray-300 rounded-lg text-base font-semibold text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                removeDebt(openDebt.id)
-                closeDebt()
-              }}
-              className="h-11 px-2 text-base font-semibold text-red-600"
-            >
-              Remove
-            </button>
-          </div>
+          <NameRow
+            label="Debt name"
+            value={openDebt.name}
+            onChange={(name) => updateDebt(openDebt.id, 'name', name)}
+            onRemove={() => {
+              removeDebt(openDebt.id)
+              closeDebt()
+            }}
+          />
           <div className="grid grid-cols-3 gap-2">
             {DEBT_FIELD_NAMES.map((name) => {
               const active = name === editingDebt.field

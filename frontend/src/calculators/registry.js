@@ -32,8 +32,8 @@ import {
 //    and § "Runtime publish state".
 //
 //    `question` is the plain question the calculator answers, shown on phones.
-//    Set `phoneLayout: true` only if the component has its own phone layout
-//    (see calculators/phone/); without it, phones get the normal layout.
+//    The phone layout fills the screen itself, see calculators/phone/.
+//    A calculator made of number fields only needs a view for FieldsPhone.
 //
 // 3. Add the new type string to VALID_CALC_TYPES in backend/calc_types.py.
 //    This is the single backend source — both schemas/calculator_schema.py
@@ -65,7 +65,6 @@ export const CALCULATORS = [
     type: 'compound',
     published: true,
     question: 'What will my savings grow to?',
-    phoneLayout: true,
     label: 'Compound Interest',
     subtitle: 'Wealth Growth',
     description: 'Watch your money grow. Model contributions, rates, and time across any horizon.',
@@ -179,7 +178,6 @@ export const CALCULATORS = [
     type: 'debt_payoff',
     published: true,
     question: 'When will I be debt-free?',
-    phoneLayout: true,
     label: 'Debt Payoff',
     subtitle: 'Avalanche vs Snowball',
     description:

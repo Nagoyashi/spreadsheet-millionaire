@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculate } from './DividendCalculator'
+import { calculate } from './core/dividend'
 
 const base = {
   version: 1,

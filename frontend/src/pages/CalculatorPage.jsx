@@ -186,9 +186,6 @@ export default function CalculatorPage({ auth }) {
   ) : null
 
   const activeCalcName = activeCalc?.name ?? null
-  // These calculators fill the phone screen themselves, edge to edge.
-  const fillsPhone = isPhone && phoneLayout
-
   return (
     <AppShell auth={auth} sidebar={savedCalcsSlot} bottomNav={false}>
       {isPhone ? (
@@ -219,8 +216,9 @@ export default function CalculatorPage({ auth }) {
         />
       )}
 
-      <main className={`flex-1 lg:overflow-y-auto ${fillsPhone ? '' : 'p-4 lg:p-6'}`}>
-        <div className={fillsPhone ? '' : 'max-w-5xl mx-auto space-y-6'}>
+      <main className="flex-1 lg:overflow-y-auto lg:p-6">
+        {/* On phones a calculator fills the width, so its result reaches both edges. */}
+        <div className="lg:max-w-5xl lg:mx-auto lg:space-y-6">
           {!isPhone && (
             <CalculatorExplainer Icon={Icon} gradient={gradient} explainer={explainer} />
           )}

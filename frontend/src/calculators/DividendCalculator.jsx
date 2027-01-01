@@ -1,72 +1,47 @@
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts'
 import { DollarSign, TrendingUp, Repeat, Wallet } from 'lucide-react'
 import StatCard from '../components/ui/StatCard'
 import NumInput from '../components/ui/NumInput'
 import ChartTooltip from '../components/ui/ChartTooltip'
 import { useCalculatorInputs } from '../hooks/useCalculatorInputs'
+import { useIsPhone } from '../hooks/useIsPhone'
 import { fmt } from '../utils/format'
+import { calculate, DIVIDEND_DEFAULTS } from './core/dividend'
+import FieldsPhone from './phone/FieldsPhone'
+import { dividendPhone } from './phone/dividend'
 
-const DEFAULTS = {
-  version: 1,
-  portfolio_value: 100000,
-  dividend_yield: 3.5,
-  dividend_growth: 5,
-  annual_contribution: 12000,
-  years: 20,
-  tax_rate: 15,
-}
-
-export function calculate(inputs) {
-  const portfolio     = parseFloat(inputs.portfolio_value) || 0
-  const yieldRate     = parseFloat(inputs.dividend_yield) / 100 || 0
-  const growthRate    = parseFloat(inputs.dividend_growth) / 100 || 0
-  const contribution  = parseFloat(inputs.annual_contribution) || 0
-  const years         = parseFloat(inputs.years) || 0
-  const taxRate       = parseFloat(inputs.tax_rate) / 100 || 0
-
-  const annualDividend     = portfolio * yieldRate
-  const monthlyDividend    = annualDividend / 12
-  const afterTaxAnnual     = annualDividend * (1 - taxRate)
-  const afterTaxMonthly    = afterTaxAnnual / 12
-
-  // Project portfolio growth with reinvested dividends + contributions. The
-  // effective yield compounds by `dividend_growth` each year (dividends grow
-  // faster than the portfolio value) — so the input actually drives the result.
-  const chartData = []
-  let currentPortfolio = portfolio
-  let currentYield = yieldRate
-  for (let y = 0; y <= years; y++) {
-    const yearDividend = currentPortfolio * currentYield
-    chartData.push({
-      year: y,
-      portfolio: Math.round(currentPortfolio),
-      annualIncome: Math.round(yearDividend * (1 - taxRate)),
-    })
-    currentPortfolio = currentPortfolio + yearDividend + contribution
-    currentYield = currentYield * (1 + growthRate) // dividend growth compounds
-  }
-
-  const finalPortfolio   = chartData[chartData.length - 1]?.portfolio || 0
-  const finalAnnualIncome = chartData[chartData.length - 1]?.annualIncome || 0
-
-  return { annualDividend, monthlyDividend, afterTaxAnnual, afterTaxMonthly, finalPortfolio, finalAnnualIncome, chartData }
-}
-
-export default function DividendCalculator({ initialData, onDataChange }) {
+export default function DividendCalculator({ initialData, onDataChange, gradient }) {
   const { inputs, set } = useCalculatorInputs({
-    defaults: DEFAULTS,
+    defaults: DIVIDEND_DEFAULTS,
     initialData,
     onDataChange,
     calcType: 'dividend',
   })
   const results = calculate(inputs)
+  const isPhone = useIsPhone()
+
+  if (isPhone) {
+    return (
+      <FieldsPhone
+        view={dividendPhone}
+        inputs={inputs}
+        set={set}
+        results={results}
+        gradient={gradient}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6">
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Annual Dividend"
@@ -110,13 +85,22 @@ export default function DividendCalculator({ initialData, onDataChange }) {
             {[
               { color: '#10b981', label: 'Portfolio value' },
               { color: '#3b82f6', label: 'Annual income (after tax)', dashed: true },
-            ].map(l => (
+            ].map((l) => (
               <div key={l.label} className="flex items-center gap-1.5">
                 <svg width="16" height="8">
-                  {l.dashed
-                    ? <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="1.5" strokeDasharray="4 2" />
-                    : <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="2" />
-                  }
+                  {l.dashed ? (
+                    <line
+                      x1="0"
+                      y1="4"
+                      x2="16"
+                      y2="4"
+                      stroke={l.color}
+                      strokeWidth="1.5"
+                      strokeDasharray="4 2"
+                    />
+                  ) : (
+                    <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="2" />
+                  )}
                 </svg>
                 {l.label}
               </div>
@@ -136,11 +120,40 @@ export default function DividendCalculator({ initialData, onDataChange }) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-            <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#6b7280' }} tickLine={false} axisLine={false} tickFormatter={v => `Yr ${v}`} />
-            <YAxis tickFormatter={fmt} tick={{ fontSize: 12, fill: '#6b7280' }} tickLine={false} axisLine={false} width={54} />
+            <XAxis
+              dataKey="year"
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v) => `Yr ${v}`}
+            />
+            <YAxis
+              tickFormatter={fmt}
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tickLine={false}
+              axisLine={false}
+              width={54}
+            />
             <Tooltip content={<ChartTooltip fmt={fmt} />} />
-            <Area type="monotone" dataKey="annualIncome" name="Annual income" stroke="#3b82f6" strokeWidth={1.5} fill="url(#gBlueDiv)" strokeDasharray="5 3" dot={false} />
-            <Area type="monotone" dataKey="portfolio"    name="Portfolio"     stroke="#10b981" strokeWidth={2}   fill="url(#gGreenDiv)" dot={false} />
+            <Area
+              type="monotone"
+              dataKey="annualIncome"
+              name="Annual income"
+              stroke="#3b82f6"
+              strokeWidth={1.5}
+              fill="url(#gBlueDiv)"
+              strokeDasharray="5 3"
+              dot={false}
+            />
+            <Area
+              type="monotone"
+              dataKey="portfolio"
+              name="Portfolio"
+              stroke="#10b981"
+              strokeWidth={2}
+              fill="url(#gGreenDiv)"
+              dot={false}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -150,30 +163,80 @@ export default function DividendCalculator({ initialData, onDataChange }) {
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-4">Portfolio</h3>
           <div className="space-y-4">
-            <NumInput label="Current Portfolio Value" prefix="$" value={inputs.portfolio_value}     onChange={set('portfolio_value')}     min={0} />
-            <NumInput label="Annual Contribution"      prefix="$" value={inputs.annual_contribution} onChange={set('annual_contribution')} min={0} />
-            <NumInput label="Time Horizon"             suffix="yrs" value={inputs.years}             onChange={set('years')}               min={1} max={60} step={1} />
+            <NumInput
+              label="Current Portfolio Value"
+              prefix="$"
+              value={inputs.portfolio_value}
+              onChange={set('portfolio_value')}
+              min={0}
+            />
+            <NumInput
+              label="Annual Contribution"
+              prefix="$"
+              value={inputs.annual_contribution}
+              onChange={set('annual_contribution')}
+              min={0}
+            />
+            <NumInput
+              label="Time Horizon"
+              suffix="yrs"
+              value={inputs.years}
+              onChange={set('years')}
+              min={1}
+              max={60}
+              step={1}
+            />
           </div>
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-4">Dividend Assumptions</h3>
           <div className="space-y-4">
-            <NumInput label="Dividend Yield"    hint="current" suffix="%" value={inputs.dividend_yield}  onChange={set('dividend_yield')}  min={0} max={20} step={0.1} />
-            <NumInput label="Dividend Growth"   hint="per year" suffix="%" value={inputs.dividend_growth} onChange={set('dividend_growth')} min={0} max={20} step={0.1} />
-            <NumInput label="Dividend Tax Rate" suffix="%" value={inputs.tax_rate} onChange={set('tax_rate')} min={0} max={50} step={0.5} />
+            <NumInput
+              label="Dividend Yield"
+              hint="current"
+              suffix="%"
+              value={inputs.dividend_yield}
+              onChange={set('dividend_yield')}
+              min={0}
+              max={20}
+              step={0.1}
+            />
+            <NumInput
+              label="Dividend Growth"
+              hint="per year"
+              suffix="%"
+              value={inputs.dividend_growth}
+              onChange={set('dividend_growth')}
+              min={0}
+              max={20}
+              step={0.1}
+            />
+            <NumInput
+              label="Dividend Tax Rate"
+              suffix="%"
+              value={inputs.tax_rate}
+              onChange={set('tax_rate')}
+              min={0}
+              max={50}
+              step={0.5}
+            />
           </div>
 
           <div className="mt-5 bg-linear-to-r from-emerald-50 to-blue-50 border border-emerald-100 rounded-lg p-4">
-            <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">Insight</p>
+            <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">
+              Insight
+            </p>
             <p className="text-sm text-gray-600 leading-relaxed">
-              Your portfolio generates <strong className="text-gray-800">{fmt(results.afterTaxMonthly)}/month</strong> today.
-              In {inputs.years} years that grows to <strong className="text-gray-800">{fmt(results.finalAnnualIncome / 12)}/month</strong> — reinvesting dividends is key.
+              Your portfolio generates{' '}
+              <strong className="text-gray-800">{fmt(results.afterTaxMonthly)}/month</strong> today.
+              In {inputs.years} years that grows to{' '}
+              <strong className="text-gray-800">{fmt(results.finalAnnualIncome / 12)}/month</strong>{' '}
+              — reinvesting dividends is key.
             </p>
           </div>
         </div>
       </div>
-
     </div>
   )
 }

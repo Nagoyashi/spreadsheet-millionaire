@@ -177,14 +177,19 @@ frontend/
     │   ├── tileArt.ts                      # SVG pictures for the phone start screen, one per calculator
     │   ├── core/                           # Formulas as typed pure functions, shared by both layouts
     │   │   ├── types.ts                    # FieldValue + toNumber()
-    │   │   ├── compoundInterest.ts
-    │   │   ├── debtPayoff.ts               # Also returns the balance per month, for the phone chart
-    │   │   └── debtPayoff.test.ts
-    │   ├── phone/                          # Phone layouts (registry `phoneLayout: true`)
-    │   │   ├── CompoundInterestPhone.tsx
-    │   │   └── DebtPayoffPhone.tsx
+    │   │   ├── cashflow.ts                 # Cash Flow data shape, totals, and the guard for loaded or linked data
+    │   │   └── <calculator>.ts             # One per calculator: X_DEFAULTS, XInputs, XResult, calculate()
+    │   ├── phone/                          # Phone layouts: FieldsPhone + one spec per calculator; own views for Debt Payoff and Cash Flow
+    │   │   ├── FieldsPhone.tsx             # Shared view for calculators made only of number fields
+    │   │   ├── <calculator>.ts             # Its spec: fields, chart, answer, text per chart point
+    │   │   ├── fields.ts, format.ts        # Field builders and number/time wording for the specs
+    │   │   ├── CompoundInterestPhone.tsx   # FieldsPhone plus the contribution switch
+    │   │   ├── DebtPayoffPhone.tsx
+    │   │   ├── CashflowPhone.tsx
+    │   │   └── views.test.ts               # Every spec at default, empty, smallest and largest inputs
     │   ├── FIRECalculator.jsx
     │   ├── CompoundInterestCalculator.jsx
+    │   ├── SankeyChart.jsx                # The d3 drawing, used by both layouts
     │   ├── SankeyDiagram.jsx              # v2: nested income/expense_groups, 4-col diagram, currency+%/permalink. Two-slice state, calls migrate/stripVersion directly
     │   ├── InvestmentFeeCalculator.jsx
     │   ├── InflationCalculator.jsx

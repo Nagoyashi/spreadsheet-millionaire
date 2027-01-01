@@ -461,7 +461,7 @@
 
 **Decision:**
 - **Navigation:** `AppShell` renders `BottomNav` instead of the sidebar below `lg`. The former hamburger drawer is gone. Everything it held is still reachable: calculators on the start screen, trackers in their tab (`TrackerTopBar` switches between them), saved calculations and account on `/app/you`. Inside a calculator the bar is hidden and the header has a back button.
-- **One component, two layouts:** a calculator with `phoneLayout: true` in the registry keeps its inputs in one place and hands them to a view in `calculators/phone/` when `useIsPhone()` is true. Formulas live in `calculators/core/` as typed, pure functions, so both layouts always show the same figure. So far: Compound Interest and Debt Payoff. The others show their normal layout under the phone header.
+- **One component, two layouts:** every calculator keeps its inputs in one place and hands them to a view in `calculators/phone/` when `useIsPhone()` is true. Formulas live in `calculators/core/` as typed, pure functions, so both layouts always show the same figure. Calculators made only of number fields share one view, `FieldsPhone`: each supplies a small typed spec (fields, chart, answer) instead of its own component. Debt Payoff and Cash Flow edit lists, so they have their own views.
 - **Number pad instead of the keyboard:** the phone keyboard covers the result. Ours sits below it, and every key press updates the figure.
 - **Saving on the device:** `storage/devicePlans.ts` keeps a versioned blob in `localStorage`. Its records look like the API's, and `useDevicePlans` has the same functions as `useCalculatorData`, so `useSave` works with either. Opening a device record while signed in fills in its numbers, and saving then creates a copy in the account.
 
