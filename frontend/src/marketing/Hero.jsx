@@ -8,16 +8,17 @@ import HeroAppPreview from './HeroAppPreview'
 // the app because "usable without signing up" is the product's actual
 // superpower — proving it in one click beats describing it.
 //
-// Copy is final per the marketing redesign handoff — don't reword it.
+// Every claim here has to match the product and PrivacyPage.jsx. "Open source"
+// stays out until the repo has a licence file.
 
-const TRUST_ITEMS = ['No signup required', 'No ads or trackers', 'Open source']
+const TRUST_ITEMS = ['No signup to calculate', 'No usage limits', 'Code on GitHub']
 
 export default function Hero() {
   return (
     <section className="relative overflow-hidden bg-white">
       <div className="max-w-6xl mx-auto px-6 pt-[88px] text-center">
         <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-semibold uppercase tracking-[0.04em] text-amber-700">
-          Free while in beta · Open source
+          Free while in beta
         </span>
 
         <h1 className="mt-7 mx-auto max-w-[760px] text-[40px] sm:text-6xl font-bold tracking-[-0.03em] text-gray-900 leading-[1.06] text-balance">
@@ -27,7 +28,7 @@ export default function Hero() {
         </h1>
 
         <p className="mt-6 mx-auto max-w-[620px] text-lg leading-[1.65] text-gray-600">
-          Twelve free, open-source calculators for financial independence, compound growth, debt
+          Twelve free calculators for financial independence, compound growth, debt
           payoff and more — plus net-worth and income &amp; expense trackers to get clear answers
           from your own numbers.
         </p>

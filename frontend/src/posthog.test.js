@@ -34,6 +34,7 @@ describe('initPostHog — key gate', () => {
     expect(posthog.init.mock.calls[0][1]).toMatchObject({
       autocapture: false,
       disable_session_recording: true,
+      persistence: 'memory',
     })
   })
 })

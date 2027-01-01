@@ -16,8 +16,8 @@ describe('Hero', () => {
     expect(
       screen.getByRole('heading', { name: /Understand your money\.\s*Plan what comes next\./ })
     ).toBeInTheDocument()
-    expect(screen.getByText('Free while in beta · Open source')).toBeInTheDocument()
-    expect(screen.getByText(/Twelve free, open-source calculators/)).toBeInTheDocument()
+    expect(screen.getByText('Free while in beta')).toBeInTheDocument()
+    expect(screen.getByText(/Twelve free calculators/)).toBeInTheDocument()
   })
 
   it('CTAs go straight to the app and to registration', () => {
@@ -34,7 +34,7 @@ describe('Hero', () => {
 
   it('renders the trust row and the interactive app preview', () => {
     renderHero()
-    for (const item of ['No signup required', 'No ads or trackers', 'Open source']) {
+    for (const item of ['No signup to calculate', 'No usage limits', 'Code on GitHub']) {
       expect(screen.getByText(item)).toBeInTheDocument()
     }
     // The preview's sidebar tabs are the interactive bit.
