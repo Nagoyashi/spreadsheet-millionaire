@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { analytics } from '../api/analytics'
-import { applyCorrections, correctAccount, NO_CORRECTIONS } from '../spreadsheet/corrections'
 import type { Corrections } from '../spreadsheet/corrections'
+import { applyCorrections, correctAccount, NO_CORRECTIONS } from '../spreadsheet/corrections'
 import { parseDelimited } from '../spreadsheet/delimited'
 import { loadFromDevice, removeFromDevice, saveToDevice } from '../spreadsheet/deviceStore'
 import { EXAMPLE_NAME, EXAMPLE_SHEET } from '../spreadsheet/example'
 import { interpret } from '../spreadsheet/interpret'
 import { openSpreadsheet } from '../spreadsheet/openFile'
-import { SpreadsheetError } from '../spreadsheet/types'
 import type { Category, CurrencyCode, Reading, Sheet, Source } from '../spreadsheet/types'
+import { SpreadsheetError } from '../spreadsheet/types'
 import { localIsoDate } from '../utils/dates'
 
 export interface Problem {

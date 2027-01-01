@@ -38,7 +38,7 @@ describe('NumInput clamping', () => {
     expect(input).toHaveValue('45')
   })
 
-  it('snaps an under-min value to min on blur', () => {
+  it('snaps an under-min value to min on blur-sm', () => {
     render(<Harness initial="35" min={18} max={70} />)
     const input = screen.getByLabelText('Current Age')
 
@@ -48,7 +48,7 @@ describe('NumInput clamping', () => {
     expect(input).toHaveValue('18')
   })
 
-  it('leaves an in-range value untouched on blur', () => {
+  it('leaves an in-range value untouched on blur-sm', () => {
     render(<Harness initial="35" min={18} max={70} />)
     const input = screen.getByLabelText('Current Age')
     fireEvent.blur(input)

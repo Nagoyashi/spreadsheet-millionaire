@@ -52,8 +52,8 @@ export default function SheetPreview({ source, accounts, onChooseSheet }: Props)
         )}
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700 mb-3">
-        <span className="bg-blue-100 px-2 rounded">Dates</span>
-        <span className="bg-amber-100 px-2 rounded">Accounts</span>
+        <span className="bg-blue-100 px-2 rounded-sm">Dates</span>
+        <span className="bg-amber-100 px-2 rounded-sm">Accounts</span>
         <span>
           <span className="line-through text-gray-500">Skipped</span>, so nothing counts twice
         </span>

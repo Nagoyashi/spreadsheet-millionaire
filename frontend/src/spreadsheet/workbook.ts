@@ -1,7 +1,7 @@
 import { cellFromText, detectCurrency } from './cells'
 import { toIso } from './dates'
-import { SpreadsheetError } from './types'
 import type { Cell, CurrencyCode, Row, Sheet } from './types'
+import { SpreadsheetError } from './types'
 import { openZip } from './zip'
 
 // Reads the visible sheets of an .xlsx workbook: saved values, number formats
@@ -143,7 +143,8 @@ export async function readWorkbook(buffer: ArrayBuffer): Promise<Sheet[]> {
       const cell = readCell(c)
       if (!cell) continue
       if (SUM_OF_RANGE.test(tags(c, 'f')[0]?.textContent ?? '')) cell.isSum = true
-      ;(rows[r] ??= [])[col] = cell
+      rows[r] ??= []
+      rows[r][col] = cell
     }
     // The assignments above leave holes; make every row and cell explicit.
     sheets.push({

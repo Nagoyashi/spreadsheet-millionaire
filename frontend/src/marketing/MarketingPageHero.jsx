@@ -5,8 +5,8 @@
 export default function MarketingPageHero({ eyebrow, title, sub, children }) {
   return (
     <section className="max-w-6xl mx-auto px-6 pt-[72px] text-center">
-      <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber-600 mb-3">{eyebrow}</p>
-      <h1 className="mx-auto max-w-[680px] text-4xl sm:text-[44px] leading-[1.1] font-bold tracking-[-0.025em] text-gray-900 [text-wrap:balance]">
+      <p className="text-xs font-bold uppercase tracking-widest text-amber-600 mb-3">{eyebrow}</p>
+      <h1 className="mx-auto max-w-[680px] text-4xl sm:text-[44px] leading-[1.1] font-bold tracking-tight text-gray-900 text-balance">
         {title}
       </h1>
       <p className="mt-[18px] mx-auto max-w-[580px] text-[17px] leading-[1.65] text-gray-600">

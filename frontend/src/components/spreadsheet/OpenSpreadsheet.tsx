@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { ClipboardPaste, FileSpreadsheet } from 'lucide-react'
+import { useState } from 'react'
 
 interface Props {
   onFile: (file: File) => void
@@ -57,7 +57,7 @@ export default function OpenSpreadsheet({ onFile, onPaste, onExample, compact }:
           <textarea
             id="pasted-cells"
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-base sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             onChange={(e) => {
               if (!e.target.value.trim()) return
               onPaste(e.target.value)

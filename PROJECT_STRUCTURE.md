@@ -116,19 +116,18 @@ frontend/
 ├── vite.config.js              # Proxies /api/* → localhost:5000 (local dev only); `test` block sets the vitest jsdom env. `npm test` = vitest run
 ├── vercel.json                 # SPA fallback (/(.*) → /index.html) + security headers block (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, HSTS) on document/asset routes. The /api/* proxy is in middleware.js
 ├── middleware.js               # Vercel Edge Middleware — env-driven /api/* proxy. Reads BACKEND_ORIGIN at the edge, rewrites to ${BACKEND_ORIGIN}/api/*. NOT in the client bundle
-├── tailwind.config.js
-├── postcss.config.js
-├── eslint.config.js            # ESLint 9 flat config — React + hooks rules; bans raw fetch outside src/api/ (Hard Rule #4). `npm run lint`
-├── .prettierrc.json            # Prettier formatting (single quotes, no semicolons, 100 cols). `npm run format`
-├── .prettierignore             # dist, node_modules, package-lock.json
+├── biome.json                  # Biome lint + format config — recommended + React hooks rules; bans raw fetch outside src/api/ (Hard Rule #4). `npm run lint` / `npm run format`
+├── tsconfig.json               # TypeScript, strict. allowJs without checkJs: .js/.jsx stay untyped until converted. `npm run typecheck`
 └── src/
     ├── App.jsx                 # BrowserRouter + full route map. Marketing at / (+ /privacy, /terms); app namespaced under /app/*; RequireGuest (login/register) + RequireAuth (/app/settings) wrappers; param-preserving redirects from old top-level app paths. See "Route map" below
     ├── main.jsx                # React root mount — calls initSentry(), then initPostHog() + analytics.trackSession(), before render
-    ├── sentry.js               # Sentry (@sentry/react) init + Sentry re-export — DSN-gated on VITE_SENTRY_DSN, no PII/replay/tracing (DECISIONS.md § "Error monitoring via Sentry (frontend)")
+    ├── sentry.ts               # Sentry (@sentry/react) init + the few Sentry functions the app uses — DSN-gated on VITE_SENTRY_DSN, no PII/replay/tracing (DECISIONS.md § "Error monitoring via Sentry (frontend)")
     ├── sentry.test.js          # vitest — initSentry() no-ops without a DSN
-    ├── posthog.js              # PostHog (posthog-js) init + re-export — key-gated on VITE_POSTHOG_KEY, EU cloud, autocapture/replay/pageview OFF (DECISIONS.md § "Product analytics via PostHog (EU cloud)")
+    ├── posthog.ts              # PostHog (posthog-js) init + withPostHog(fn) — SDK downloaded only when a key is set; key-gated on VITE_POSTHOG_KEY, EU cloud, autocapture/replay/pageview OFF (DECISIONS.md § "Product analytics via PostHog (EU cloud)")
     ├── posthog.test.js         # vitest — initPostHog() no-ops without a key
-    ├── index.css               # Tailwind directives + base styles
+    ├── index.css               # Tailwind 4 import + base styles (no tailwind.config.js; theme lives in CSS)
+    ├── palette.css             # The app's colours (Tailwind 3 values, pinned so the v4 upgrade did not shift them)
+    ├── App.test.jsx            # vitest — public pages render without the backend; session-gated pages wait for it
     ├── constants.js            # Shared storage key generators (CALC_STORAGE_KEY, FAVOURITES_KEY, ANALYTICS_SESSION_KEY, ANALYTICS_ONCE_KEY)
     ├── upcomingFeatures.js     # UPCOMING_FEATURES tracker metadata (Net Worth, Income/Expense): label, Icon, one-line `description` (card copy), coming-soon `blurb` — deliberately NOT in the calculator registry; raw source for trackers.js
     ├── setupTests.js           # vitest setup — jest-dom matchers + a ResizeObserver stub (for recharts in jsdom); wired via vite.config test.setupFiles
@@ -162,6 +161,8 @@ frontend/
     ├── utils/
     │   ├── format.js           # Shared fmt() — replaces 12 local copies, supports custom currency
     │   ├── dates.js            # localIsoDate() — the ONE client-side "today → YYYY-MM-DD" (user-local, never toISOString()/UTC; #285)
+    │   ├── scrubUrls.ts        # Strips query strings and password-reset tokens from URLs before they go to PostHog/Sentry
+    │   ├── scrubUrls.test.ts   # vitest — scrubUrls()
     │   ├── format.test.js      # vitest unit tests for fmt() (compact ladder, currency, display ceiling)
     │   ├── migrateCalcData.js  # migrate() / stripVersion() / injectVersion() — saved-data versioning
     │   └── migrateCalcData.test.js # vitest unit tests for the migration engine (sankey v1→v2, idempotency, version guards)
@@ -188,6 +189,7 @@ frontend/
     │   │   ├── ChartTooltip.jsx
     │   │   ├── SaveNameModal.jsx
     │   │   ├── DeleteAccountModal.jsx     # Password-confirmed account deletion modal
+    │   │   ├── GithubIcon.tsx             # GitHub mark (lucide dropped brand icons)
     │   │   └── CalculatorSkeleton.jsx     # Loading skeleton for lazy calculator chunks
     │   ├── spreadsheet/                   # OpenSpreadsheet, NetWorthResult, SheetPreview, AccountList (consumed by SpreadsheetNetWorthPage)
     │   ├── wealth/                        # Net Worth tracker components (consumed by WealthPage)
@@ -217,6 +219,7 @@ frontend/
     │   ├── SavedCalculationsSidebar.jsx   # List of saved calcs with click-to-deselect on active item (injected into AppSidebar's slot by CalculatorPage)
     │   ├── AuthCardShell.jsx              # Presentational chrome (gray page + top bar + white card + badge/title/subtitle/footer) for the auth family; used by AuthForm + Forgot/Reset pages
     │   ├── AuthForm.jsx                   # Shared email+password form for LoginPage + RegisterPage (renders inside AuthCardShell)
+    │   ├── LoadingScreen.tsx              # Full-page spinner for page chunks and the session check
     │   ├── ErrorBoundary.jsx              # Top-level render-error boundary (wraps Routes in App.jsx) — fallback with Reload + Back-to-calculators instead of a white screen (#23); reports the crash to Sentry (#174)
     │   ├── ErrorBoundary.test.jsx         # vitest — fallback on a thrown child, children pass through otherwise, and the crash is reported to Sentry
     │   └── UserFooter.jsx                 # Authenticated-user footer (email + Settings link + sign out + delete account modal)

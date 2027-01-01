@@ -173,7 +173,7 @@ export default function MortgageCalculator({ initialData, onDataChange }) {
             <NumInput label="Home Insurance"        prefix="$" value={inputs.insurance_monthly}    onChange={set('insurance_monthly')}    min={0} hint="per month" />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               Loan amount: <strong className="text-gray-800">{fmt(results.principal)}</strong>.

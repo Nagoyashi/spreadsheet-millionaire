@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { LayoutDashboard, CalendarDays, ListOrdered, Target, Upload, Menu } from 'lucide-react'
 import { useIncomeExpenseData } from '../hooks/useIncomeExpenseData'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -81,7 +81,7 @@ export default function IncomeExpensePage({ auth }) {
               </div>
 
               {/* Sticky summary bar */}
-              <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-lg shadow-lg p-6 mb-6 text-white sticky top-0 z-10">
+              <div className="bg-linear-to-r from-emerald-600 to-teal-700 rounded-lg shadow-lg p-6 mb-6 text-white sticky top-0 z-10">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   <div>
                     <p className="text-emerald-100 text-sm mb-1">Income</p>
@@ -107,7 +107,7 @@ export default function IncomeExpensePage({ auth }) {
               </div>
 
               {error && (
-                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6 flex items-center justify-between">
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-sm mb-6 flex items-center justify-between">
                   <span>{error}</span>
                   <button
                     onClick={() => setError('')}

@@ -1,4 +1,4 @@
-import { CheckCircle2, AlertTriangle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import {
   CartesianGrid,
   Line,
@@ -9,8 +9,8 @@ import {
   YAxis,
 } from 'recharts'
 import { computeFigures } from '../../spreadsheet/figures'
-import { CATEGORIES, CURRENCIES } from '../../spreadsheet/types'
 import type { Reading } from '../../spreadsheet/types'
+import { CATEGORIES, CURRENCIES } from '../../spreadsheet/types'
 import { fmt } from '../../utils/format'
 
 const MAX_CHANGES = 6
@@ -26,15 +26,18 @@ export default function NetWorthResult({ reading }: { reading: Reading }) {
   const change = (n: number) => `${n > 0 ? '+' : ''}${money(n)}`
 
   const { history, netWorth, confirmedBy, contradictedBy } = figures
-  const latest = history[history.length - 1]
-  const previous = history[history.length - 2]
+  const first = history[0]
+  const latest = history.at(-1)
+  const previous = history.at(-2)
   const largest = Math.max(...figures.byCategory.map((c) => Math.abs(c.total)))
 
   return (
     <div className="space-y-6">
       <section className={panel} aria-label="Net worth">
         <p className="text-sm text-gray-500">
-          {reading.layout === 'list' ? 'Net worth today' : `Net worth, ${monthYear(latest.date)}`}
+          {reading.layout === 'list' || !latest
+            ? 'Net worth today'
+            : `Net worth, ${monthYear(latest.date)}`}
         </p>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
           <p
@@ -58,8 +61,9 @@ export default function NetWorthResult({ reading }: { reading: Reading }) {
           <>
             <p className="mt-2 text-gray-700">
               {change(netWorth - previous.netWorth)} since {monthYear(previous.date)}
-              {history.length > 2 &&
-                `, ${change(netWorth - history[0].netWorth)} since ${monthYear(history[0].date)}`}
+              {first &&
+                history.length > 2 &&
+                `, ${change(netWorth - first.netWorth)} since ${monthYear(first.date)}`}
               .
             </p>
             <div className="mt-4">
@@ -79,8 +83,8 @@ export default function NetWorthResult({ reading }: { reading: Reading }) {
                     width={60}
                   />
                   <Tooltip
-                    formatter={(n: number) => money(n)}
-                    labelFormatter={(d: string) => monthYear(d)}
+                    formatter={(n) => money(Number(n))}
+                    labelFormatter={(d) => monthYear(String(d))}
                   />
                   <Line
                     dataKey="netWorth"

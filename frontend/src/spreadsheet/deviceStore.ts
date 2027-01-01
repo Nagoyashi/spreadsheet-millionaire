@@ -1,8 +1,8 @@
 import { SPREADSHEET_NET_WORTH_KEY } from '../constants'
 import { injectVersion, migrate, stripVersion } from '../utils/migrateCalcData'
 import type { Corrections } from './corrections'
-import { CATEGORIES, CURRENCIES } from './types'
 import type { Reading } from './types'
+import { CATEGORIES, CURRENCIES } from './types'
 
 // The optional copy kept in this browser. Off unless the person ticks the box,
 // holds the recognised balances and not the file, and never leaves the device.

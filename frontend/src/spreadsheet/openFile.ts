@@ -1,6 +1,6 @@
 import { parseDelimited } from './delimited'
-import { SpreadsheetError } from './types'
 import type { Sheet } from './types'
+import { SpreadsheetError } from './types'
 import { readWorkbook } from './workbook'
 
 const MAX_FILE_BYTES = 15_000_000

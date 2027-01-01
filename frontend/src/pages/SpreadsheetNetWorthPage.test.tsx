@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { SPREADSHEET_NET_WORTH_KEY } from '../constants'
 import SpreadsheetNetWorthPage from './SpreadsheetNetWorthPage'
 

@@ -1,6 +1,6 @@
 import { labelOf } from './cells'
-import { datesAlong, steadyDates } from './dates'
 import type { DateContext } from './dates'
+import { datesAlong, steadyDates } from './dates'
 import type { Cell, Layout, Row } from './types'
 import { isCurrentValueHeading, isOtherValueHeading } from './vocabulary'
 
@@ -40,23 +40,24 @@ export function matchDatesAcross(rows: Row[], context: DateContext): LayoutMatch
   let best: LayoutMatch | null = null
   rows.slice(0, HEADER_SEARCH_ROWS).forEach((header, headerRow) => {
     const dates = steadyDates(datesAlong(header, context))
-    if (!dates.length) return
-    const firstColumn = dates[0].index
+    const firstColumn = dates[0]?.index
+    if (firstColumn === undefined) return
     const lines: RawLine[] = []
     let section = ''
-    for (let r = headerRow + 1; r < rows.length; r++) {
-      const names = rows[r].slice(0, firstColumn).map(labelOf).filter(Boolean)
-      if (!names.length) continue
+    for (const [r, row] of rows.entries()) {
+      if (r <= headerRow) continue
+      const names = row.slice(0, firstColumn).map(labelOf).filter(Boolean)
+      const name = names.at(-1)
+      if (!name) continue
       const cells = new Map<string, Cell>()
       for (const { index, date } of dates) {
-        const cell = rows[r][index]
+        const cell = row[index]
         if (cell?.number !== undefined) cells.set(date, cell)
       }
       if (!cells.size) {
-        if (names.length === 1) section = names[0]
+        if (names.length === 1) section = name
         continue
       }
-      const name = names[names.length - 1]
       lines.push({ name, hint: names.slice(0, -1).join(' '), section, cells, position: r })
     }
     best = better(best, {
@@ -80,24 +81,26 @@ export function matchDatesDown(rows: Row[], context: DateContext): LayoutMatch |
       rows.map((r) => r[dateColumn] ?? null),
       context
     )
-    if (hits.length < 2) continue
-    const firstRow = hits[0].index
+    const firstRow = hits[0]?.index
+    if (firstRow === undefined || hits.length < 2) continue
     const dates = [...new Set(hits.map((h) => h.date))]
 
     const amountColumns: number[] = []
     const textColumns: number[] = []
     for (let c = 0; c < width; c++) {
       if (c === dateColumn) continue
-      const filled = hits.map((h) => rows[h.index][c]).filter((x): x is Cell => Boolean(x))
+      const filled = hits.map((h) => rows[h.index]?.[c]).filter((x): x is Cell => Boolean(x))
       const amounts = filled.filter((x) => x.number !== undefined).length
       if (amounts > filled.length / 2) amountColumns.push(c)
       else if (filled.length > hits.length / 2) textColumns.push(c)
     }
-    if (!amountColumns.length) continue
+    const [firstAmountColumn] = amountColumns
+    const [nameColumn, ...hintColumns] = textColumns
+    if (firstAmountColumn === undefined) continue
 
     const headingOf = (c: number) => {
       for (let r = firstRow - 1; r >= 0; r--) {
-        const name = labelOf(rows[r][c])
+        const name = labelOf(rows[r]?.[c])
         if (name) return { name, above: labelOf(rows[r - 1]?.[c]) }
       }
       return { name: '', above: '' }
@@ -112,24 +115,23 @@ export function matchDatesDown(rows: Row[], context: DateContext): LayoutMatch |
         if (!name) return []
         const cells = new Map<string, Cell>()
         for (const { index, date } of hits) {
-          const cell = rows[index][c]
+          const cell = rows[index]?.[c]
           if (cell?.number !== undefined) cells.set(date, cell)
         }
         return [{ name, hint: '', section: above, cells, position: c }]
       })
-    } else if (textColumns.length) {
+    } else if (nameColumn !== undefined) {
       layout = 'records'
-      const [nameColumn, ...hintColumns] = textColumns
       const amountColumn =
-        amountColumns.find((c) => isCurrentValueHeading(headingOf(c).name)) ?? amountColumns[0]
+        amountColumns.find((c) => isCurrentValueHeading(headingOf(c).name)) ?? firstAmountColumn
       const byName = new Map<string, RawLine>()
       for (const { index, date } of hits) {
-        const name = labelOf(rows[index][nameColumn])
-        const cell = rows[index][amountColumn]
+        const name = labelOf(rows[index]?.[nameColumn])
+        const cell = rows[index]?.[amountColumn]
         if (!name || cell?.number === undefined) continue
         let line = byName.get(name)
         if (!line) {
-          const hint = hintColumns.map((c) => labelOf(rows[index][c])).join(' ')
+          const hint = hintColumns.map((c) => labelOf(rows[index]?.[c])).join(' ')
           line = { name, hint, section: '', cells: new Map(), position: -1 }
           byName.set(name, line)
         }
@@ -180,14 +182,15 @@ export function matchList(rows: Row[], today: string): LayoutMatch | null {
   let section = ''
   rows.forEach((row, r) => {
     const names = row.slice(0, column).map(labelOf).filter(Boolean)
-    if (!names.length) return
+    const [name, ...hints] = names
+    if (!name) return
     const cell = row[column]
     if (cell?.number === undefined) {
-      if (names.length === 1 && !row.slice(column).some(Boolean)) section = names[0]
+      if (!hints.length && !row.slice(column).some(Boolean)) section = name
       return
     }
     const cells = new Map([[today, cell]])
-    lines.push({ name: names[0], hint: names.slice(1).join(' '), section, cells, position: r })
+    lines.push({ name, hint: hints.join(' '), section, cells, position: r })
   })
   // Halved, so a layout with real dates wins over a list when both fit.
   return { layout: 'list', score: lines.length / 2, lines, dates: [today], dateCells: [] }

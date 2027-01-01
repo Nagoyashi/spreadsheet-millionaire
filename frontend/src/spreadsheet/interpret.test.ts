@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { applyCorrections, correctAccount, NO_CORRECTIONS } from './corrections'
 import { parseDelimited } from './delimited'
 import { EXAMPLE_SHEET } from './example'
@@ -9,9 +7,17 @@ import { openSpreadsheet } from './openFile'
 import type { Sheet } from './types'
 
 const today = '2026-12-31'
+// Inlined by Vite as data: URLs, so the tests need no Node file access.
+const fixtures = import.meta.glob<string>('./fixtures/*.xlsx', {
+  query: '?url&inline',
+  import: 'default',
+  eager: true,
+})
 const fixture = (name: string) => {
-  const bytes = readFileSync(join(process.cwd(), 'src/spreadsheet/fixtures', name))
-  return openSpreadsheet(new File([new Uint8Array(bytes)], name))
+  const base64 = fixtures[`./fixtures/${name}`]?.split(',')[1]
+  if (!base64) throw new Error(`no fixture ${name}`)
+  const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0))
+  return openSpreadsheet(new File([bytes], name))
 }
 const open = (text: string, name = 'sheet') => [parseDelimited(text, name)]
 
@@ -75,7 +81,7 @@ describe('text', () => {
     const r = read(await openSpreadsheet(new File([latin1], 'liste.csv')))
     expect(r.reading.layout).toBe('list')
     expect(r.reading.dates).toEqual([today])
-    expect(r.reading.accounts[0].name).toBe('Café-Sparen')
+    expect(r.reading.accounts[0]?.name).toBe('Café-Sparen')
     expect(r.figures.netWorth).toBe(111000.5)
   })
 
@@ -109,7 +115,7 @@ describe('text', () => {
     expect(r.reading.accounts.every((a) => a.recognised)).toBe(true)
     expect(r.figures.confirmedBy?.name).toBe('Net worth')
     expect(r.figures.history).toHaveLength(8)
-    expect(computeFigures(r.reading).history[0].netWorth).toBe(147900)
+    expect(computeFigures(r.reading).history[0]?.netWorth).toBe(147900)
   })
 
   it('does not mistake a household budget for net worth', () => {

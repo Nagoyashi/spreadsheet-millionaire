@@ -144,7 +144,7 @@ export default function WithdrawalPlanCalculator({ initialData, onDataChange }) 
             <NumInput label="Inflation Rate"  hint="per year" suffix="%" value={inputs.inflation_rate}  onChange={set('inflation_rate')}  min={0} max={15} step={0.1} />
           </div>
 
-          <div className={`mt-5 bg-gradient-to-r ${statusColor} border rounded-lg p-4`}>
+          <div className={`mt-5 bg-linear-to-r ${statusColor} border rounded-lg p-4`}>
             <p className={`text-xs font-semibold text-${statusText}-600 uppercase tracking-wider mb-1`}>
               {results.survivesHorizon ? '✓ Lasts your horizon' : '⚠ Unsustainable'}
             </p>

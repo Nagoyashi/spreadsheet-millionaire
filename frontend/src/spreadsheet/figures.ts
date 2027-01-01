@@ -1,5 +1,5 @@
-import { CATEGORIES } from './types'
 import type { Account, Category, Reading, SkippedLine } from './types'
+import { CATEGORIES } from './types'
 
 export interface Figures {
   /** Net worth per date. */
@@ -17,8 +17,10 @@ export interface Figures {
 }
 
 /** Debts count against net worth whether the sheet writes them as 500 or -500. */
-export const signedValue = (account: Account, index: number) =>
-  account.category === 'debt' ? -Math.abs(account.values[index]) : account.values[index]
+export function signedValue(account: Account, index: number): number {
+  const value = account.values[index] ?? 0
+  return account.category === 'debt' ? -Math.abs(value) : value
+}
 
 const agrees = (a: number, b: number) => Math.abs(a - b) <= Math.max(1, Math.abs(b) * 0.0005)
 
@@ -32,7 +34,7 @@ export function computeFigures({ dates, accounts, skipped }: Reading): Figures {
   const debts = Math.abs(sumAt(last, inCategory('debt')))
 
   const totals = skipped.filter((s) => s.isTotal && s.latest !== undefined)
-  const matching = totals.filter((t) => agrees(netWorth, t.latest!))
+  const matching = totals.filter((t) => agrees(netWorth, t.latest ?? 0))
   const confirmedBy = matching.find((t) => t.isNetWorth) ?? matching[0]
 
   return {

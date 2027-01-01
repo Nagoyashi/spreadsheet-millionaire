@@ -55,9 +55,10 @@ export function openZip(buffer: ArrayBuffer): ReadEntry {
         'This browser is too old to open Excel files. Update it, or save the sheet as .csv.'
       )
     }
-    const reader = new Response(raw)
-      .body!.pipeThrough(new DecompressionStream('deflate-raw'))
-      .getReader()
+    const inflater = new DecompressionStream('deflate-raw')
+    const compressed = new Response(raw).body
+    if (!compressed) return null
+    const reader = compressed.pipeThrough(inflater).getReader()
     const textDecoder = new TextDecoder()
     let text = ''
     for (;;) {

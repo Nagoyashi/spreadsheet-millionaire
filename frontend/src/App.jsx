@@ -1,30 +1,35 @@
-import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router'
 import { useAuth } from './hooks/useAuth'
 import { authApi } from './api/authApi'
 import MarketingLandingPage from './pages/MarketingLandingPage'
-import MarketingComingSoonPage from './pages/MarketingComingSoonPage'
-import GuidePage from './pages/GuidePage'
-import ComparisonPage from './pages/ComparisonPage'
-import EtfsStocksPage from './pages/EtfsStocksPage'
 import SuperadminPreview from './marketing/SuperadminPreview'
-import PrivacyPage from './pages/PrivacyPage'
-import TermsPage from './pages/TermsPage'
-import ImprintPage from './pages/ImprintPage'
-import LandingPage from './pages/LandingPage'
-import CalculatorPage from './pages/CalculatorPage'
-import ComingSoonPage from './pages/ComingSoonPage'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import ForgotPasswordPage from './pages/ForgotPasswordPage'
-import ResetPasswordPage from './pages/ResetPasswordPage'
-import SettingsPage from './pages/SettingsPage'
-import WealthPage from './pages/WealthPage'
-import SpreadsheetNetWorthPage from './pages/SpreadsheetNetWorthPage'
-import IncomeExpensePage from './pages/IncomeExpensePage'
-import AdminPage from './pages/admin/AdminPage'
+import LoadingScreen from './components/LoadingScreen'
 import ErrorBoundary from './components/ErrorBoundary'
 import { usePublishedState } from './calculators/usePublished'
+
+// Every page except the landing page is its own chunk, so a visitor only
+// downloads what they open (the trackers, charts, and admin portal are the heavy
+// ones). The landing page stays in the main bundle: it is the usual first paint.
+const MarketingComingSoonPage = lazy(() => import('./pages/MarketingComingSoonPage'))
+const GuidePage = lazy(() => import('./pages/GuidePage'))
+const ComparisonPage = lazy(() => import('./pages/ComparisonPage'))
+const EtfsStocksPage = lazy(() => import('./pages/EtfsStocksPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
+const ImprintPage = lazy(() => import('./pages/ImprintPage'))
+const LandingPage = lazy(() => import('./pages/LandingPage'))
+const CalculatorPage = lazy(() => import('./pages/CalculatorPage'))
+const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const WealthPage = lazy(() => import('./pages/WealthPage'))
+const SpreadsheetNetWorthPage = lazy(() => import('./pages/SpreadsheetNetWorthPage'))
+const IncomeExpensePage = lazy(() => import('./pages/IncomeExpensePage'))
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
 // Authenticated users hitting a guest-only door (login/register) bounce into the
 // app, not the marketing page — they're already past the front door.
@@ -71,184 +76,164 @@ export default function App() {
   const { types: publishedTypes, ready: publishedReady } = usePublishedState()
   const [csrfReady, setCsrfReady] = useState(false)
 
-  // Fetch CSRF token on mount and wait for it before rendering.
-  // This guarantees the token is in memory before any form submission.
-  // Runs in parallel with useAuth's getStatus() call — both resolve
-  // before anything renders, keeping startup time minimal.
+  // Fetch the CSRF token on mount, in parallel with useAuth's getStatus() call.
   useEffect(() => {
     authApi.fetchCsrfToken().finally(() => setCsrfReady(true))
   }, [])
 
-  // Block rendering until auth status, CSRF token, AND the runtime publish set
-  // are ready. Gating on publishedReady means the route guards never act on the
-  // optimistic default set (which omits anything published beyond the build-time
-  // defaults), so a published tracker/calculator is reachable on direct load.
-  if (auth.loading || !csrfReady || !publishedReady) {
-    return (
-      <div className="min-h-screen bg-stone-950 flex items-center justify-center">
-        <span className="font-mono text-stone-500 text-sm tracking-widest animate-pulse">
-          LOADING
-        </span>
-      </div>
-    )
+  // Only routes that depend on the session wait for the backend. Public pages
+  // (marketing, legal, the calculator grid, calculators) render immediately, so
+  // a slow or sleeping backend never blanks them.
+  const sessionReady = !auth.loading && csrfReady
+  const withSession = (element) => (sessionReady ? element : <LoadingScreen />)
+
+  // Trackers also need the real publish set: acting on the build-time default
+  // would strand a freshly published tracker on direct navigation.
+  // `guestPage` is what a visitor without an account gets instead of the login.
+  const trackerRoute = (slug, page, guestPage) => {
+    if (!sessionReady || !publishedReady) return <LoadingScreen />
+    if (!publishedTypes.includes(slug)) return <Navigate to={`/app/coming-soon/${slug}`} replace />
+    if (guestPage && !auth.isAuthenticated) return guestPage
+    return <RequireAuth isAuthenticated={auth.isAuthenticated}>{page}</RequireAuth>
   }
 
   return (
     <BrowserRouter>
       <ErrorBoundary>
-        <Routes>
-          {/* ── Public marketing surface ─────────────────────────────────────── */}
-          <Route path="/" element={<MarketingLandingPage auth={auth} />} />
-          <Route path="/privacy" element={<PrivacyPage auth={auth} />} />
-          <Route path="/terms" element={<TermsPage auth={auth} />} />
-          <Route path="/imprint" element={<ImprintPage auth={auth} />} />
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            {/* ── Public marketing surface ─────────────────────────────────────── */}
+            <Route path="/" element={<MarketingLandingPage auth={auth} />} />
+            <Route path="/privacy" element={<PrivacyPage auth={auth} />} />
+            <Route path="/terms" element={<TermsPage auth={auth} />} />
+            <Route path="/imprint" element={<ImprintPage auth={auth} />} />
 
-          {/* Marketing sections — Beta "coming soon" for the public; superadmins
+            {/* Marketing sections — Beta "coming soon" for the public; superadmins
             see the new draft pages via SuperadminPreview (a UI-only content
             preview — no backend data involved; see SuperadminPreview.jsx).
             When a surface ships publicly, unwrap its route here. */}
-          <Route
-            path="/guide"
-            element={
-              <SuperadminPreview
-                auth={auth}
-                preview={<GuidePage auth={auth} />}
-                fallback={
-                  <MarketingComingSoonPage
-                    auth={auth}
-                    title="Guide"
-                    blurb="Our resource center — in-depth guides and articles on FIRE, investing, debt, and building wealth — is on the way. Until then, jump straight into the calculators."
-                  />
-                }
-              />
-            }
-          />
-          <Route
-            path="/comparison"
-            element={
-              <SuperadminPreview
-                auth={auth}
-                preview={<ComparisonPage auth={auth} />}
-                fallback={
-                  <MarketingComingSoonPage
-                    auth={auth}
-                    title="Comparison"
-                    blurb="Side-by-side comparisons of brokers, accounts, and savings products — so you can pick the right one with confidence — are coming soon."
-                  />
-                }
-              />
-            }
-          />
-          <Route
-            path="/etfs-stocks"
-            element={
-              <SuperadminPreview
-                auth={auth}
-                preview={<EtfsStocksPage auth={auth} />}
-                fallback={
-                  <MarketingComingSoonPage
-                    auth={auth}
-                    title="ETFs and Stocks"
-                    blurb="A real-time, categorized search of ETFs and stocks is in the works — explore and compare holdings in one place. Coming soon."
-                  />
-                }
-              />
-            }
-          />
+            <Route
+              path="/guide"
+              element={
+                <SuperadminPreview
+                  auth={auth}
+                  preview={<GuidePage auth={auth} />}
+                  fallback={
+                    <MarketingComingSoonPage
+                      auth={auth}
+                      title="Guide"
+                      blurb="Our resource center — in-depth guides and articles on FIRE, investing, debt, and building wealth — is on the way. Until then, jump straight into the calculators."
+                    />
+                  }
+                />
+              }
+            />
+            <Route
+              path="/comparison"
+              element={
+                <SuperadminPreview
+                  auth={auth}
+                  preview={<ComparisonPage auth={auth} />}
+                  fallback={
+                    <MarketingComingSoonPage
+                      auth={auth}
+                      title="Comparison"
+                      blurb="Side-by-side comparisons of brokers, accounts, and savings products — so you can pick the right one with confidence — are coming soon."
+                    />
+                  }
+                />
+              }
+            />
+            <Route
+              path="/etfs-stocks"
+              element={
+                <SuperadminPreview
+                  auth={auth}
+                  preview={<EtfsStocksPage auth={auth} />}
+                  fallback={
+                    <MarketingComingSoonPage
+                      auth={auth}
+                      title="ETFs and Stocks"
+                      blurb="A real-time, categorized search of ETFs and stocks is in the works — explore and compare holdings in one place. Coming soon."
+                    />
+                  }
+                />
+              }
+            />
 
-          {/* ── The app, namespaced under /app ───────────────────────────────── */}
-          <Route path="/app" element={<LandingPage auth={auth} />} />
-          <Route path="/app/calculator/:type" element={<CalculatorPage auth={auth} />} />
-          <Route path="/app/coming-soon/:slug" element={<ComingSoonPage />} />
-          <Route
-            path="/app/net-worth"
-            element={
-              // Runtime publish: reachable only when an admin has published the
-              // tracker (DB-backed, via /admin Overview); otherwise fall back to its
-              // "coming soon" teaser. Replaces the old build-time flag. See
-              // trackers.js / DECISIONS.md § "Runtime publish state".
-              // Without an account, the same address reads net worth from the
-              // person's own spreadsheet instead of asking them to sign in.
-              !publishedTypes.includes('net-worth') ? (
-                <Navigate to="/app/coming-soon/net-worth" replace />
-              ) : auth.isAuthenticated ? (
-                <WealthPage auth={auth} />
-              ) : (
+            {/* ── The app, namespaced under /app ───────────────────────────────── */}
+            <Route path="/app" element={<LandingPage auth={auth} />} />
+            <Route path="/app/calculator/:type" element={<CalculatorPage auth={auth} />} />
+            <Route path="/app/coming-soon/:slug" element={<ComingSoonPage />} />
+            <Route
+              path="/app/net-worth"
+              element={trackerRoute(
+                'net-worth',
+                <WealthPage auth={auth} />,
                 <SpreadsheetNetWorthPage auth={auth} />
-              )
-            }
-          />
-          <Route
-            path="/app/net-worth/spreadsheet"
-            element={
-              publishedTypes.includes('net-worth') ? (
+              )}
+            />
+            <Route
+              path="/app/net-worth/spreadsheet"
+              element={trackerRoute(
+                'net-worth',
+                <SpreadsheetNetWorthPage auth={auth} />,
                 <SpreadsheetNetWorthPage auth={auth} />
-              ) : (
-                <Navigate to="/app/coming-soon/net-worth" replace />
-              )
-            }
-          />
-          <Route
-            path="/app/income-expenses"
-            element={
-              // Runtime publish like Net Worth — teaser fallback until published.
-              publishedTypes.includes('income-expenses') ? (
+              )}
+            />
+            <Route
+              path="/app/income-expenses"
+              element={trackerRoute('income-expenses', <IncomeExpensePage auth={auth} />)}
+            />
+            <Route
+              path="/app/settings"
+              element={withSession(
                 <RequireAuth isAuthenticated={auth.isAuthenticated}>
-                  <IncomeExpensePage auth={auth} />
+                  <SettingsPage auth={auth} />
                 </RequireAuth>
-              ) : (
-                <Navigate to="/app/coming-soon/income-expenses" replace />
-              )
-            }
-          />
-          <Route
-            path="/app/settings"
-            element={
-              <RequireAuth isAuthenticated={auth.isAuthenticated}>
-                <SettingsPage auth={auth} />
-              </RequireAuth>
-            }
-          />
+              )}
+            />
 
-          {/* ── Internal admin portal — admin-only, invisible to everyone else ── */}
-          <Route
-            path="/admin"
-            element={
-              <RequireAdmin user={auth.user}>
-                <AdminPage auth={auth} />
-              </RequireAdmin>
-            }
-          />
+            {/* ── Internal admin portal — admin-only, invisible to everyone else ── */}
+            <Route
+              path="/admin"
+              element={withSession(
+                <RequireAdmin user={auth.user}>
+                  <AdminPage auth={auth} />
+                </RequireAdmin>
+              )}
+            />
 
-          {/* ── Redirects from the old top-level app paths (param-preserving) ─── */}
-          <Route path="/calculator/:type" element={<RedirectCalculator />} />
-          <Route path="/coming-soon/:slug" element={<RedirectComingSoon />} />
-          <Route path="/settings" element={<Navigate to="/app/settings" replace />} />
+            {/* ── Redirects from the old top-level app paths (param-preserving) ─── */}
+            <Route path="/calculator/:type" element={<RedirectCalculator />} />
+            <Route path="/coming-soon/:slug" element={<RedirectComingSoon />} />
+            <Route path="/settings" element={<Navigate to="/app/settings" replace />} />
 
-          {/* ── Shared auth doors — top-level, reachable from marketing and app ─ */}
-          <Route
-            path="/login"
-            element={
-              <RequireGuest isAuthenticated={auth.isAuthenticated}>
-                <LoginPage auth={auth} />
-              </RequireGuest>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <RequireGuest isAuthenticated={auth.isAuthenticated}>
-                <RegisterPage auth={auth} />
-              </RequireGuest>
-            }
-          />
+            {/* ── Shared auth doors — top-level, reachable from marketing and app ─ */}
+            <Route
+              path="/login"
+              element={withSession(
+                <RequireGuest isAuthenticated={auth.isAuthenticated}>
+                  <LoginPage auth={auth} />
+                </RequireGuest>
+              )}
+            />
+            <Route
+              path="/register"
+              element={withSession(
+                <RequireGuest isAuthenticated={auth.isAuthenticated}>
+                  <RegisterPage auth={auth} />
+                </RequireGuest>
+              )}
+            />
 
-          {/* Password reset — public; reachable while logged out via the email link */}
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+            {/* Password reset — public; reachable while logged out via the email link */}
+            <Route path="/forgot-password" element={withSession(<ForgotPasswordPage />)} />
+            <Route path="/reset-password/:token" element={withSession(<ResetPasswordPage />)} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
     </BrowserRouter>
   )

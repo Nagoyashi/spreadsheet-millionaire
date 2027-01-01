@@ -1,10 +1,15 @@
-import { usesMonthFirst } from './dates'
 import type { DateContext } from './dates'
-import { matchDatesAcross, matchDatesDown, matchList } from './layouts'
+import { usesMonthFirst } from './dates'
 import type { LayoutMatch, RawLine } from './layouts'
+import { matchDatesAcross, matchDatesDown, matchList } from './layouts'
 import type { Account, CurrencyCode, Interpretation, Sheet, SkippedLine } from './types'
-import { guessCategory, isIncomeOrSpending, isNetWorthName } from './vocabulary'
-import { isNotABalance, isTotalName } from './vocabulary'
+import {
+  guessCategory,
+  isIncomeOrSpending,
+  isNetWorthName,
+  isNotABalance,
+  isTotalName,
+} from './vocabulary'
 
 interface SheetMatch extends LayoutMatch {
   sheet: Sheet
@@ -62,7 +67,7 @@ export function interpret(sheets: Sheet[], options: InterpretOptions): Interpret
     name: line.name,
     isTotal,
     isNetWorth: isNetWorthName(line.name),
-    latest: line.cells.get(latest)?.number,
+    latest: latest === undefined ? undefined : line.cells.get(latest)?.number,
   }))
 
   return {
@@ -140,7 +145,10 @@ function toAccount(line: RawLine, id: number, dates: string[]): Account {
     guessCategory(line.name, line.hint, line.section) ?? (alwaysOwed ? 'debt' : undefined)
 
   let previous = 0
-  const values = amounts.map((n) => (n === undefined ? previous : (previous = n)))
+  const values = amounts.map((n) => {
+    previous = n ?? previous
+    return previous
+  })
   return {
     id,
     name: line.name,

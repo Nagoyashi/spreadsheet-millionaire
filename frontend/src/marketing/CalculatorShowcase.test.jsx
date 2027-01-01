@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 
 // The showcase's tracker cards derive from the runtime published set + the
 // tracker metadata in upcomingFeatures.js — not a hard-coded list (#287).

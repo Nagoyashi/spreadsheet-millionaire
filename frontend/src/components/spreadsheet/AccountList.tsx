@@ -1,5 +1,5 @@
-import { CATEGORIES, CURRENCIES } from '../../spreadsheet/types'
 import type { Category, CurrencyCode, Reading } from '../../spreadsheet/types'
+import { CATEGORIES, CURRENCIES } from '../../spreadsheet/types'
 import { fmt } from '../../utils/format'
 
 interface Props {

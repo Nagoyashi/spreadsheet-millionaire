@@ -126,11 +126,11 @@
 
 **TL;DR:** `@sentry/react` reports browser crashes, but is **DSN-gated on `VITE_SENTRY_DSN`** exactly like the backend — no DSN, no init, no third-party SDK phoning home. So dev, CI, and a fresh checkout run with it off; only a build that inlines a real DSN activates it. Privacy-maximal: no PII, no inferred IP, no Session Replay, no user-behaviour tracing.
 
-**Decision:** `src/sentry.js` owns `initSentry()` (called once in `main.jsx` before first render) and re-exports the `Sentry` static API. Two wiring points, named in the issue:
+**Decision:** `src/sentry.ts` owns `initSentry()` (called once in `main.jsx` before first render) and exports a small `Sentry` object with only the functions the app uses (re-exporting the whole namespace pulls replay and feedback code into the main bundle). Two wiring points, named in the issue:
 - **Render-error boundary** — `ErrorBoundary.componentDidCatch` calls `Sentry.captureException(error, { contexts: { react: { componentStack } } })` alongside the existing `console.error`. This is the one place a render crash is already caught.
 - **Central 401-logout path** — in `httpClient`'s 401 branch (the single place a session-expiry logout is detected, #21) we drop a diagnostic breadcrumb and `Sentry.setUser(null)` so post-logout events aren't tied to the expired session. The `Sentry` static API no-ops without an active client, so neither call needs its own DSN guard.
 
-**Privacy posture (invariant 8; the privacy page lists Sentry as a diagnostics sub-processor):** `sendDefaultPii: false` keeps cookies, headers, and the inferred IP address off events. `tracesSampleRate` defaults to **0** (errors only) and **Session Replay is never added** — both would profile usage, which the "no behavioural tracking" promise forbids. Breadcrumbs ride along *inside* a crash report, not as standalone telemetry. The privacy page (`PrivacyPage.jsx`) names Sentry in the sub-processor list with a crash-diagnostics-only description; the "no third-party analytics or behavioural tracking" line stays true because error monitoring is neither.
+**Privacy posture (invariant 8; the privacy page lists Sentry as a diagnostics sub-processor):** every `dataCollection` field is switched off, which keeps cookies, headers, and the inferred IP address off events. (Sentry 11 removed `sendDefaultPii` and collects whatever is *not* listed, so keep the list complete when upgrading.) `beforeSend` runs `utils/scrubUrls.ts`, because page URLs can carry a shared Sankey's figures or a password-reset token. `tracesSampleRate` defaults to **0** (errors only) and **Session Replay is never added** — both would profile usage, which the "no behavioural tracking" promise forbids. Breadcrumbs ride along *inside* a crash report, not as standalone telemetry. The privacy page (`PrivacyPage.jsx`) names Sentry in the sub-processor list with a crash-diagnostics-only description; the "no third-party analytics or behavioural tracking" line stays true because error monitoring is neither.
 
 **Config (build-time, `VITE_`-prefixed so Vite inlines them):** `VITE_SENTRY_DSN` (the gate — use an EU-region DSN), `VITE_SENTRY_ENVIRONMENT` (defaults to Vite's `MODE`), `VITE_SENTRY_RELEASE` (optional), `VITE_SENTRY_TRACES_SAMPLE_RATE` (defaults 0). Being `VITE_`-prefixed, the DSN reaches the client — that's expected for a browser SDK (a Sentry DSN is a public ingest key, not a secret), unlike the server-side GA4 credentials which must never be `VITE_`-prefixed.
 
@@ -138,11 +138,11 @@
 
 **TL;DR:** A first-party, EU-hosted **PostHog** SDK (`posthog-js`) instruments a discrete **activation funnel** — `calculator_used → account_created → tracker_first_entry → second_session → upgrade_viewed → upgrade_clicked`. **Key-gated** exactly like Sentry: no `VITE_POSTHOG_KEY`, no init, no SDK phones home. It is **not** autocapture analytics — every event is an explicit `capture()` call carrying only non-PII dimensions. This is *product* analytics (what users do in the app), complementary to the GA4 *traffic* proxy behind `/admin` (§ "Admin analytics — GA4 proxy"); the two don't overlap. Wiring PostHog data into the `/admin` surface is #178.
 
-**Decision (#177):** `frontend/src/posthog.js` owns `initPostHog()` (called once in `main.jsx`, key-gated) and re-exports the static `posthog`. `frontend/src/api/analytics.js` is the single instrumentation module — one named helper per funnel event, so call sites stay declarative and event names/payloads live in one place. All helpers no-op until a client loads (`posthog.__loaded`), so callers need no guard. Emit points: `calculator_used` in `useCalculatorInputs` (once per mount, on first real edit — a ref guard, not per keystroke; loading a saved record re-seeds via `setInputs` and never fires it); `account_created` + `identify()` in `useAuth.register`, `identify()` also on login and on a returning `status` check, `reset()` on logout; `tracker_first_entry` in `useNetWorthData`/`useIncomeExpenseData` on the first successful *add* (one-shot, localStorage-guarded so a reload or second add never re-fires); `second_session` via a localStorage session counter (`analytics.trackSession()` on boot, 30-min inactivity gap, fires once at the start of session two — no backend change, since the public `/api/auth/status` deliberately omits `last_login_at`); `upgrade_viewed`/`upgrade_clicked` on the Settings-page Premium card.
+**Decision (#177):** `frontend/src/posthog.ts` owns `initPostHog()` (called once in `main.jsx`, key-gated) and exposes `withPostHog(fn)`, which runs `fn` once the SDK has loaded. The SDK is its own chunk, downloaded only when a key is set. `frontend/src/api/analytics.js` is the single instrumentation module — one named helper per funnel event, so call sites stay declarative and event names/payloads live in one place. Without a key the callbacks never run, so callers need no guard. Emit points: `calculator_used` in `useCalculatorInputs` (once per mount, on first real edit — a ref guard, not per keystroke; loading a saved record re-seeds via `setInputs` and never fires it); `account_created` + `identify()` in `useAuth.register`, `identify()` also on login and on a returning `status` check, `reset()` on logout; `tracker_first_entry` in `useNetWorthData`/`useIncomeExpenseData` on the first successful *add* (one-shot, localStorage-guarded so a reload or second add never re-fires); `second_session` via a localStorage session counter (`analytics.trackSession()` on boot, 30-min inactivity gap, fires once at the start of session two — no backend change, since the public `/api/auth/status` deliberately omits `last_login_at`); `upgrade_viewed`/`upgrade_clicked` on the Settings-page Premium card.
 
 **Why the Premium card exists now (before billing):** the funnel's two upgrade events need a real surface, but monetization is a later phase, so the Settings Premium card is a **minimal placeholder** — mounting fires `upgrade_viewed`, clicking fires `upgrade_clicked` and shows a stay-tuned note. It measures upgrade interest without pre-empting pricing decisions. When real checkout lands it becomes (or links to) the checkout entry.
 
-**Privacy posture (invariant 8; PostHog is added to `PrivacyPage.jsx`'s sub-processor list):** EU cloud host (`eu.i.posthog.com`) keeps event data in the EU. `autocapture: false` and `disable_session_recording: true` are the load-bearing settings — this is a personal-finance app, and autocapture or Session Replay would hoover financial values off the page; both stay off, permanently. `capture_pageview`/`capture_pageleave: false` (no behavioural page stream), `person_profiles: 'identified_only'` (no profile for anonymous visitors). Payloads carry only `calc_type` / `tracker` / `source` — never an email or a financial input; `identify()` sends the numeric user id only. The privacy page's old blanket "no third-party analytics" line was reworded to the accurate "no session recording, no keystroke capture, no behavioural profiling — analytics is limited to aggregate events."
+**Privacy posture (invariant 8; PostHog is added to `PrivacyPage.jsx`'s sub-processor list):** EU cloud host (`eu.i.posthog.com`) keeps event data in the EU. `autocapture: false` and `disable_session_recording: true` are the load-bearing settings — this is a personal-finance app, and autocapture or Session Replay would hoover financial values off the page; both stay off, permanently. `capture_pageview`/`capture_pageleave: false` (no behavioural page stream), `person_profiles: 'identified_only'` (no profile for anonymous visitors). `before_send` strips query strings and reset tokens from captured URLs (`utils/scrubUrls.ts`). Payloads carry only `calc_type` / `tracker` / `source` — never an email or a financial input; `identify()` sends the numeric user id only. The privacy page's old blanket "no third-party analytics" line was reworded to the accurate "no session recording, no keystroke capture, no behavioural profiling — analytics is limited to aggregate events."
 
 **Why `posthog-js` earns its place (the "justify deps" rule):** the funnel needs reliable client-side event capture with EU residency, identity stitching (anon → account), and dedup/session semantics. Hand-rolling that (a fetch-to-ingest wrapper plus session/identity bookkeeping) would re-implement the SDK badly; PostHog is the EU-hosted, privacy-configurable vendor invariant 8 prefers. It is the one new frontend dependency this ticket adds.
 
@@ -199,7 +199,7 @@
 - **Type enums are a single source of truth.** The allowed `asset_type` / `liability_type` / `asset_class` / `property_type` values live once in a backend module (e.g. `net_worth_types.py`), imported by both the Marshmallow schema (`OneOf`) and the `db_init.py` `CHECK` constraints — same pattern as `calc_types.py` (§ "Single source of truth for calc types").
 - **API — `/api/net-worth/*` blueprint.** A new `backend/routes/net_worth.py` registered in `app.py`, with model + schema modules. Per-resource REST CRUD (`/assets`, `/liabilities`, `/investments`, `/real-estate`), a `GET /net-worth/summary` that aggregates in SQL (`SUM(...) ... GROUP BY asset_type`, mortgage rollup, net worth), and `GET/POST /net-worth/snapshots`. Every route `@login_required`; write routes rate-limited via the shared limiter; **every query carries `AND user_id = %s`** (hard rule #6 — the IDOR boundary, applied to all five tables). Parameterised SQL only (hard rule #7). Follows `PROJECT_STRUCTURE.md` § "Adding a New API Namespace".
 - **Frontend — tabbed Wealth page, outside the calculator registry.** A `src/api/netWorthApi.js` built on `createApi()` (hard rule #4 — fintrackr's raw `fetch` is *not* carried over) and a `useNetWorthData` hook. The page mirrors fintrackr's UX: a sticky Net Worth / Assets / Liabilities bar, tabs (Overview / Liquid Assets / Investments / Real Estate / Collectibles / Liabilities) with per-tab counts, per-category CRUD forms+tables, and an **Overview dashboard** — allocation pie, category bar (liabilities negative), global summary with **lifetime gain/loss + % return** (value vs cost basis), category cards (% of total assets), and a snapshot-history line chart. Reuses shared primitives (`NumInput`, `fmt()`); has its own page-level orchestration and a distinct sidebar section — consistent with § "Tracker teasers outside the calculator registry". The teaser entry in `upcomingFeatures.js` is retired when it ships.
-- **Charts — `recharts` (already a dependency).** The dashboard (pie + bar + line) is built on `recharts`, which is **already in `package.json`** (`^2.12.7`) and used by ~10 calculators — so the tracker reuses it, no new dependency is added. (The earlier triage call to "add recharts" was made before confirming it was already present; corrected here.) The existing `d3` is Sankey-specific and low-level; recharts is the right tool for standard dashboard charts.
+- **Charts — `recharts` (already a dependency).** The dashboard (pie + bar + line) is built on `recharts`, which is **already in `package.json`** and used by ~10 calculators — so the tracker reuses it, no new dependency is added. (The earlier triage call to "add recharts" was made before confirming it was already present; corrected here.) The existing `d3` is Sankey-specific and low-level; recharts is the right tool for standard dashboard charts.
 - **No tracker registry yet.** One tracker doesn't justify the abstraction. The first tracker deliberately defines the pattern ad-hoc; whether to extract a shared tracker registry is decided when the **second** tracker (Income & Expense, `v0.11.0`) lands — see § "Decisions still to make → Tracker architecture" (now resolved for tracker #1 only).
 
 **Versioning — hard rule #5 is scoped to opaque client saved-data blobs; normalised tables migrate at the DB layer.** Hard rule #5 ("every saved-data shape has `version: 1` + a migration path in `migrateCalcData.js`") exists because calculator inputs and Sankey permalinks are *opaque serialized blobs* that need on-load migration when their shape changes. The net-worth tables are **not** blobs — they're first-class relational rows with typed columns, like `users` and `saved_calculators`-the-table-itself. They evolve via **idempotent DDL migrations in `db_init.py`** (the existing mechanism — `CREATE TABLE IF NOT EXISTS`, additive `ALTER`s), not a client-side version field. So no `version: 1` blob and no `migrateCalcData` entry for net worth. **This deliberately narrows hard rule #5's "including future trackers" wording** — flagged, not silently routed around (per CLAUDE.md § "Read before structural work"). CLAUDE.md rule #5 is updated in the same change to say so. The rule still binds any *blob* a tracker might serialize (e.g. a saved dashboard layout) — those keep `version: 1`.
@@ -226,7 +226,6 @@
 
 **Why our own `.xlsx` reader:** it needs saved values, number formats and "is this a SUM", about 230 lines on top of the browser's `DecompressionStream` and `DOMParser`. The npm build of SheetJS (`xlsx` 0.18.5) has published advisories fixed only in releases outside npm, `exceljs` was last published in 2024, and both are large for a read-only job. Files are size-capped before and during unpacking. Revisit if real files fail in ways that are not worth handling here.
 
-**TypeScript:** these files are the first `.ts`/`.tsx` in the frontend, following the owner's approval of TypeScript on 2027-01-01.
 
 ## Income & Expense Tracker — data model, API, and the tracker-registry decision
 
@@ -445,7 +444,7 @@
 **TL;DR:** All calculator components are `lazy()`-imported. `<Suspense>` + `CalculatorSkeleton`.
 
 **Decision:** Every calculator component is `lazy()`-imported in `registry.js`. `CalculatorPage` wraps the render in `<Suspense>` with `CalculatorSkeleton` as fallback.
-**Why:** First-page-paint shouldn't pay for code the user hasn't navigated to. The 12 calculators include Recharts and d3 in some bundles — non-trivial weight. Lazy loading defers those costs until the user actually visits each calc.
+**Why:** First-page-paint shouldn't pay for code the user hasn't navigated to. The 12 calculators include Recharts and d3-sankey in some bundles — non-trivial weight. Lazy loading defers those costs until the user actually visits each calc.
 **Why a skeleton:** The chunk fetch is ~50–200ms on a typical connection. A skeleton during that interval signals progress; a flash of nothing feels broken.
 
 ## Login/Register pages as thin wrappers around `<AuthForm>`
@@ -667,7 +666,7 @@
 **Decision:** Talisman enabled in `app.py`. Forces HTTPS in production, sets `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and a strict `Referrer-Policy`.
 **Why:** Defence in depth. Each header blocks a specific attack class — clickjacking, MIME confusion, referrer leakage. Cheap to add, hard to remember to add later.
 
-**Frontend headers on Vercel — the document the browser loads (#19).** Talisman only covers `/api/*` responses from Render; the HTML/JS/CSS is served by Vercel, which had no header config — so the document itself was framable and had no CSP. `frontend/vercel.json` now carries a `headers` block on `/(.*)` with `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS, and a **strict Content-Security-Policy**: `default-src 'self'`, `script-src 'self'` (no inline/eval — the production Vite bundle is a single external module script), `style-src 'self' 'unsafe-inline'` (Recharts/React set inline `style` attributes), `img-src 'self' data:`, `connect-src 'self'` (the API is same-origin via the edge proxy), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri`/`form-action 'self'`. The app loads **no external resources** (no CDN/fonts), so the CSP can stay strict. This is the CSP backstop § "CSRF token lives in JS memory" relied on but never had.
+**Frontend headers on Vercel — the document the browser loads (#19).** Talisman only covers `/api/*` responses from Render; the HTML/JS/CSS is served by Vercel, which had no header config — so the document itself was framable and had no CSP. `frontend/vercel.json` now carries a `headers` block on `/(.*)` with `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS, and a **strict Content-Security-Policy**: `default-src 'self'`, `script-src 'self'` (no inline/eval — the production Vite bundle is a single external module script), `style-src 'self' 'unsafe-inline'` (Recharts/React set inline `style` attributes), `img-src 'self' data:`, `connect-src 'self'` plus the EU ingest hosts of PostHog and Sentry (the API is same-origin via the edge proxy; without those two hosts the browser blocks both tools even when their keys are set), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri`/`form-action 'self'`. The app loads **no external resources** (no CDN/fonts), so the CSP can stay strict. This is the CSP backstop § "CSRF token lives in JS memory" relied on but never had.
 
 ## Bounded request payloads + write rate limits
 
@@ -697,21 +696,41 @@
 
 **When to revisit:** if test count/runtime grows enough to want per-test transactional isolation, switch the app to a request-scoped connection that tests can inject (then rollback becomes viable). *(Done 2026-06-21: `@testing-library/react` added for component tests — the Net Worth tracker (manager forms, dashboard, page) was the first UI needing coverage beyond pure utils.)*
 
-## Linting & formatting — ESLint 9 (flat) + Prettier
+## Linting & formatting — Biome
 
-**TL;DR:** ESLint 9 flat config (`frontend/eslint.config.js`) with React + hooks rules and a custom no-raw-fetch guard; Prettier for formatting. `npm run lint` runs in CI via the existing `--if-present` step.
+**TL;DR:** One tool, one config (`frontend/biome.json`), for both lint and format. Replaced ESLint 9 + Prettier (2027-01-01). `npm run lint` and `npm run typecheck` run in CI.
 
 **Decision:**
-- **ESLint 9 flat config** (`eslint.config.js`), pinned to the **9.x** line — `eslint-plugin-react` doesn't yet support ESLint 10. Rules: `@eslint/js` recommended + `eslint-plugin-react` (flat recommended + jsx-runtime, so no `React` import needed) + `react-hooks` (`rules-of-hooks: error`, `exhaustive-deps: warn`) + `react-refresh`.
-- **Custom guard for CLAUDE.md Hard Rule #4:** `no-restricted-globals` bans `fetch` in `src/**` except `src/api/**`, so raw HTTP outside the `httpClient` layer fails lint (CSRF injection lives there).
-- **`react/no-unescaped-entities` is off** — it only flags apostrophes/quotes in prose (legal + marketing pages), which render fine; escaping dozens of them hurts readability. Cosmetic, not correctness.
-- **`no-unused-vars` uses `ignoreRestSiblings: true`** so the `const { omit, ...rest } = obj` field-strip idiom (migrateCalcData) isn't a false positive.
-- **Prettier** config (`.prettierrc.json`): single quotes, no semicolons, 100 cols — matches the existing style. Available via `npm run format`; **not** wired into CI as a gate (would force a repo-wide reformat) — `eslint-config-prettier` just disables ESLint's stylistic rules so the two don't fight.
-- **Lint is not `--max-warnings 0`:** `eslint .` exits 0 on warnings, so the two intentional `exhaustive-deps` omissions in `useSave.js` don't block CI while staying visible.
+- **Biome instead of ESLint + Prettier:** one dev dependency instead of eight, understands TypeScript without extra plugins, and the same style as before (single quotes, no semicolons, 100 columns).
+- **Custom guard for CLAUDE.md Hard Rule #4:** `noRestrictedGlobals` bans `fetch` in `src/**` except `src/api/**`, so raw HTTP outside the `httpClient` layer fails lint (CSRF injection lives there).
+- **Hooks rules:** hooks at top level is an error; exhaustive dependencies is a warning, because `useSave.js` omits two on purpose.
+- **Accessibility rules are off for now.** They flag many existing components; turn them on with the phone redesign, which rewrites that markup anyway.
+- **Formatting is not a CI gate:** it would force a repo-wide reformat.
 
-**Notable catch:** turning on `rules-of-hooks` surfaced a real latent bug in `CalculatorPage.jsx` — an early `return <Navigate>` for unpublished/unknown types sat *before* 10 hooks, so a same-instance re-render into that state would crash React ("rendered fewer hooks than expected"). Fixed by running every hook unconditionally and returning the redirect afterward (with a `CALC_MAP[type] ?? {}` guard for unknown types). Exactly the class of bug the lint baseline exists to prevent.
+**Why hooks-at-top-level stays an error:** turning it on once surfaced a real crash in `CalculatorPage.jsx` (an early `return <Navigate>` before 10 hooks).
 
-**When to revisit:** add `--max-warnings 0` once the `exhaustive-deps` warnings are resolved; wire `format:check` into CI once the codebase is fully Prettier-formatted.
+**When to revisit:** make warnings fail CI once the existing ones are resolved; gate on `format:check` once the codebase is fully formatted.
+
+## TypeScript, file by file
+
+**TL;DR:** TypeScript is on (strict) next to the existing JavaScript. New frontend files are `.ts`/`.tsx`; old files are converted when they are substantially changed.
+
+**Decision (2027-01-01, owner-approved):** `tsconfig.json` is `strict` with `allowJs` and without `checkJs`. Vite compiles both; `npm run typecheck` only reports on `.ts`/`.tsx`. The calculation functions come first, because that is where a wrong type turns into a wrong number.
+**Why not one big conversion:** it would conflict with every other open branch and mix renames with behaviour changes.
+
+## Tailwind 4 with a pinned palette
+
+**TL;DR:** Tailwind 4 through its Vite plugin, no config file. `src/palette.css` keeps the Tailwind 3 colours.
+
+**Why pin the colours:** version 4 redefined its default palette with more saturated values, which visibly changed the design. `index.css` also keeps three version 3 behaviours the app relies on: hover styles on touch devices, the default border colour, and the pointer cursor on buttons.
+
+## Public pages do not wait for the backend
+
+**TL;DR:** Landing, guide, legal and calculator pages render immediately. Only pages that need to know who you are wait for the session check.
+
+**Decision:** `App.jsx` renders routes straight away and wraps only session-dependent routes in `withSession()` / `trackerRoute()`, which show `LoadingScreen` until `GET /api/auth/status` and the publish state have answered. Every page except the landing page is its own chunk.
+**Why:** the whole app used to show a spinner until the backend answered, so a slow or sleeping backend blocked visitors (and crawlers) from pages that don't need it.
+**Consequence:** a component on a public page can render while `auth.loading` is true. Treat that as "unknown", not "logged out": the sidebar shows no account area and Save stays disabled until it resolves.
 
 ## Git branching model
 
@@ -740,7 +759,7 @@
 - **Shared auth + session.** The nav adapts to auth state using the same prop-drilled `auth` object the app uses; "Open app" vs "Sign in / Get started" needs no new machinery.
 - **Shared design tokens.** Marketing and app draw from the same Tailwind config, so the brand (amber accent, dark base, the `SpreadsheetMillionaire` wordmark) stays consistent across the click-through.
 
-**Design note — visual language defined here, font deferred.** Phase 6 establishes the public visual language on a `stone-950` base with a single amber accent. The product currently ships a `system-ui` font stack (no DM font in `tailwind.config.js`), so the literal "DM font family" direction was **deferred to the later app-wide design refresh** rather than introduced as a marketing-only divergence — adding a webfont to marketing alone would have made the click-through *less* consistent, not more. The refresh is the right place to adopt a brand typeface app-wide, if it adopts one at all.
+**Design note — visual language defined here, font deferred.** Phase 6 establishes the public visual language on a `stone-950` base with a single amber accent. The product currently ships a `system-ui` font stack (no DM font in the Tailwind theme), so the literal "DM font family" direction was **deferred to the later app-wide design refresh** rather than introduced as a marketing-only divergence — adding a webfont to marketing alone would have made the click-through *less* consistent, not more. The refresh is the right place to adopt a brand typeface app-wide, if it adopts one at all.
 
 **When to revisit:** If the marketing page grows real CMS needs (non-developers editing copy) or organic search becomes a channel that SSR/prerender would materially help (see § "SPA SEO limitation accepted"), splitting marketing out to a static generator becomes worth the second deploy. Until then, one app is correct.
 
@@ -772,7 +791,7 @@
 
 **Decision:** No stack migration. The divergences and why they hold:
 - **Flask + React/Vite SPA instead of Next.js.** The split is load-bearing: textbook backend layering (routes → services → models → schemas) and a registry-driven SPA. A Next.js rewrite would be enormous cost for zero user-visible gain.
-- **REST + axios instead of tRPC.** tRPC is a TypeScript tool; the typed-contract discipline lives instead in the registry/`calc_types.py` single-source rules (Hard rule 2) and Marshmallow schemas.
+- **REST + a small `fetch` wrapper instead of tRPC.** tRPC is a TypeScript tool; the typed-contract discipline lives instead in the registry/`calc_types.py` single-source rules (Hard rule 2) and Marshmallow schemas.
 - **Marshmallow instead of Zod.** Zod is also a TS tool; Marshmallow is the correct Python equivalent, and every write payload passes through it server-side.
 - **Custom session auth instead of Better Auth** — bcrypt + Flask-Session/Redis + CSRF + rate limiting + Talisman headers, with authorization enforced at the query layer (Hard rule 6, IDOR-tested). Matches the "no auth providers without approval" rule below.
 - **`db_init.py` idempotent DDL instead of a migration framework** — guarded by `test_migrations.py`; Alembic joins the "don't add without approval" list until schema churn actually hurts.
@@ -780,15 +799,14 @@
 
 **Where the standard is met or exceeded:** Tailwind, Neon Postgres with indexes on every user-scoped access path, parameterised SQL only, three-layer entitlement gating, 147 tests across both tiers (including IDOR/auth/rate-limit suites), CI with a real throwaway-Postgres backend job, no committed secrets.
 
-**The gaps (tracked, not divergences):** the missing `.env.example` the README references → **#277**. TypeScript is the one *philosophical* clash ("type-safe end-to-end") — already recorded below in "Decisions deliberately NOT made" with its own trigger (before trackers ship / before adding another dev); new code should not make that migration harder.
+**The gaps (tracked, not divergences):** the missing `.env.example` the README references → **#277**. TypeScript was the one *philosophical* clash ("type-safe end-to-end"); adopted 2027-01-01, see § "TypeScript, file by file".
 
-**When to revisit:** per the TypeScript trigger below; or if a greenfield sibling project starts, the AGENTS.md T3 default applies to *it*, never retroactively here.
+**When to revisit:** if a greenfield sibling project starts, the AGENTS.md T3 default applies to *it*, never retroactively here.
 
 ## Decisions deliberately NOT made (and why)
 
 These come up in conversations as "should we add this?" — the answers below are durable until something changes:
 
-- **TypeScript** — highest single-refactor ROI available, but ~1–2 days of work. Defer until before the trackers ship or before adding another dev.
 - **Card-shell extraction** (a `<Card>` primitive for the white shadow boxes) — saves ~24 lines across 12 files. Thin abstraction, weak win. Skip — *unless* the design refresh introduces enough card variants to justify it.
 - **`<InsightCard>` extraction** for the per-calculator "Insight" footer blocks — the content varies wildly; extracting the shell obscures meaningful copy. Skip.
 - **SQLAlchemy** — see § "No ORM."

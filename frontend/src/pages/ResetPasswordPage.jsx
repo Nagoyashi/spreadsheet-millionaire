@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 import { CheckCircle2 } from 'lucide-react'
 import AuthCardShell from '../components/AuthCardShell'
 import { authApi } from '../api/authApi'
@@ -139,7 +139,7 @@ export default function ResetPasswordPage() {
             required
             autoFocus
             placeholder="At least 8 characters"
-            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
+            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
           />
           {fieldError && (
             <p className="text-xs text-red-500 mt-1">{fieldError}</p>
@@ -154,7 +154,7 @@ export default function ResetPasswordPage() {
             onChange={e => setConfirm(e.target.value)}
             required
             placeholder="Re-enter your new password"
-            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
+            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
           />
         </div>
 

@@ -50,7 +50,8 @@ The full map of *what each doc owns* is in `README.md` § "Where to learn more" 
 - Frontend: `cd frontend && npm run dev` (Vite on :5173, proxies `/api/*` to :5000)
 - DB schema/migrations: `cd backend && python db_init.py` (idempotent)
 - Frontend build check: `cd frontend && npm run build`
-- Frontend lint / format: `cd frontend && npm run lint` (ESLint) · `npm run format` (Prettier write) · `npm run format:check`
+- Frontend lint / format: `cd frontend && npm run lint` (Biome) · `npm run format` (Biome write) · `npm run format:check`
+- Frontend types: `cd frontend && npm run typecheck` (`tsc`, strict; checks `.ts`/`.tsx` only)
 - Frontend tests: `cd frontend && npm test` (vitest). Backend tests: `cd backend && pytest` (DB-backed tests need `TEST_DATABASE_URL`, else they skip)
 
 ## Hard rules — violating any of these is a bug
@@ -68,7 +69,9 @@ The full map of *what each doc owns* is in `README.md` § "Where to learn more" 
 
 ## Don't add without explicit approval
 
-TypeScript, SQLAlchemy/any ORM, Redux/Zustand/Context-for-app-state, auth providers (Clerk/Auth0), UI kits, or any major dependency. The codebase is deliberately boring and transparent — justify new dependencies against the problem size, not "industry standard."
+SQLAlchemy/any ORM, Redux/Zustand/Context-for-app-state, auth providers (Clerk/Auth0), UI kits, or any major dependency. The codebase is deliberately boring and transparent — justify new dependencies against the problem size, not "industry standard."
+
+TypeScript **is** approved (2027-01-01): write new frontend files as `.ts`/`.tsx`, and convert an existing file when you change it substantially. See DECISIONS.md § "TypeScript, file by file".
 
 ## Git workflow
 

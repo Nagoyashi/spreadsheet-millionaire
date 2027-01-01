@@ -160,7 +160,7 @@ export default function InvestmentFeeCalculator({ initialData, onDataChange }) {
             <NumInput label="High-Cost Fund Fee" hint="e.g. active fund" suffix="%" value={inputs.high_fee} onChange={set('high_fee')} min={0} max={5} step={0.01} />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-red-50 to-amber-50 border border-red-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-red-50 to-amber-50 border border-red-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               The extra <strong className="text-gray-800">{(parseFloat(inputs.high_fee) - parseFloat(inputs.low_fee)).toFixed(2)}%</strong> fee

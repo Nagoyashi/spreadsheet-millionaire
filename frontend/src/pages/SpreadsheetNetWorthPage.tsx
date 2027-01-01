@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { Lock, Menu } from 'lucide-react'
+import { Link } from 'react-router'
 import AppShell from '../components/AppShell'
 import AccountList from '../components/spreadsheet/AccountList'
 import NetWorthResult from '../components/spreadsheet/NetWorthResult'
