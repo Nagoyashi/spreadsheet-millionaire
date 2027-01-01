@@ -1,6 +1,6 @@
-import { Save, Check, AlertCircle, Menu, FilePlus } from 'lucide-react'
+import { Save, Check, AlertCircle, FilePlus } from 'lucide-react'
 
-// Header for the CalculatorPage: mobile menu, title, active-record badge,
+// Desktop header for the CalculatorPage (phones get phone/PhoneCalculatorHeader): title, active-record badge,
 // optional "New" button (only when an active record is loaded), save button
 // with status states, and the inline error message.
 //
@@ -18,7 +18,6 @@ export default function CalculatorHeader({
   isSaving,
   onSaveClick,
   onNewClick,            // () => void | null — when present and an active record exists, "New" button is shown
-  onMobileMenuClick,
 }) {
   const saveButtonClass =
     saveStatus === 'saved'  ? 'bg-emerald-600 hover:bg-emerald-700 text-white' :
@@ -30,16 +29,9 @@ export default function CalculatorHeader({
   const showNewButton = !!(onNewClick && activeCalcName)
 
   return (
-    <header className="sticky top-0 z-30 lg:static bg-white border-b border-gray-200 px-6 py-4 shrink-0">
+    <header className="hidden lg:block bg-white border-b border-gray-200 px-6 py-4 shrink-0">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <button
-            className="lg:hidden flex items-center justify-center min-h-[44px] min-w-[44px] -ml-2 text-gray-500 hover:text-gray-800"
-            onClick={onMobileMenuClick}
-            aria-label="Open sidebar"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
           <div className="p-1.5 rounded-lg bg-gray-50">
             <Icon className={`w-5 h-5 ${iconColor}`} />
           </div>

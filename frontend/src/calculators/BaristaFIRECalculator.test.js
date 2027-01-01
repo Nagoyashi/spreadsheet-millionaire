@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculate } from './BaristaFIRECalculator'
+import { calculate } from './core/baristaFire'
 
 describe('BaristaFIRECalculator', () => {
   it('a 0% return is calculated as 0%, not the default', () => {

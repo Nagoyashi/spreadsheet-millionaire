@@ -30,3 +30,64 @@
     @apply antialiased;
   }
 }
+
+/* Range input used by the phone layouts (components/phone/SliderField.tsx).
+   --filled is the filled share of the track. */
+.phone-slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin-bottom: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.phone-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-blue-600) var(--filled),
+    var(--color-gray-200) var(--filled)
+  );
+}
+.phone-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-blue-600) var(--filled),
+    var(--color-gray-200) var(--filled)
+  );
+}
+.phone-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 6px rgb(17 24 39 / 0.22);
+}
+.phone-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 6px rgb(17 24 39 / 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-sheet[open] {
+    animation: phone-sheet-up 0.2s ease-out;
+  }
+}
+@keyframes phone-sheet-up {
+  from {
+    transform: translateY(2.5rem);
+  }
+}

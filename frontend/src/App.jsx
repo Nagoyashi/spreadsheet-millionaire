@@ -30,6 +30,8 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const WealthPage = lazy(() => import('./pages/WealthPage'))
 const IncomeExpensePage = lazy(() => import('./pages/IncomeExpensePage'))
+const ThisMonthPage = lazy(() => import('./pages/ThisMonthPage'))
+const YouPage = lazy(() => import('./pages/YouPage'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
 // Authenticated users hitting a guest-only door (login/register) bounce into the
@@ -165,6 +167,8 @@ export default function App() {
             {/* ── The app, namespaced under /app ───────────────────────────────── */}
             <Route path="/app" element={<LandingPage auth={auth} />} />
             <Route path="/app/calculator/:type" element={<CalculatorPage auth={auth} />} />
+            <Route path="/app/this-month" element={<ThisMonthPage auth={auth} />} />
+            <Route path="/app/you" element={<YouPage auth={auth} />} />
             <Route path="/app/coming-soon/:slug" element={<ComingSoonPage />} />
             <Route
               path="/app/net-worth"
