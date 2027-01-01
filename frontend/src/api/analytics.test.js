@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { ANALYTICS_SESSION_KEY, ANALYTICS_ONCE_KEY } from '../constants'
 
 // Mock the SDK wrapper so we can assert on capture()/identify() without a real
 // PostHog client. __loaded=true simulates "a key was set and init ran"; the
@@ -50,48 +49,25 @@ describe('funnel events', () => {
   })
 })
 
-describe('trackerFirstEntry — one-shot per browser', () => {
-  it('fires only once per tracker, then never again', () => {
+describe('trackerFirstEntry', () => {
+  it('names the tracker', () => {
     analytics.trackerFirstEntry('net-worth')
-    analytics.trackerFirstEntry('net-worth')
-    expect(posthog.capture).toHaveBeenCalledTimes(1)
     expect(posthog.capture).toHaveBeenCalledWith('tracker_first_entry', { tracker: 'net-worth' })
-    expect(localStorage.getItem(ANALYTICS_ONCE_KEY('tracker_first_entry_net-worth'))).toBe('1')
-  })
-
-  it('tracks the two trackers independently', () => {
-    analytics.trackerFirstEntry('net-worth')
-    analytics.trackerFirstEntry('income-expenses')
-    expect(posthog.capture).toHaveBeenCalledTimes(2)
   })
 })
 
-describe('trackSession — second_session on the 2nd distinct session', () => {
-  it('does not fire on the first session', () => {
-    analytics.trackSession()
-    expect(posthog.capture).not.toHaveBeenCalled()
-    const state = JSON.parse(localStorage.getItem(ANALYTICS_SESSION_KEY))
-    expect(state.count).toBe(1)
-  })
-
-  it('fires exactly once when a second session begins after the gap', () => {
-    // Session 1, ended 31 minutes ago.
-    const longAgo = Date.now() - 31 * 60 * 1000
-    localStorage.setItem(ANALYTICS_SESSION_KEY, JSON.stringify({ last: longAgo, count: 1 }))
-
-    analytics.trackSession()
-    expect(posthog.capture).toHaveBeenCalledTimes(1)
-    expect(posthog.capture).toHaveBeenCalledWith('second_session')
-
-    // A reload within the gap is the same session — no re-fire.
-    analytics.trackSession()
-    expect(posthog.capture).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not fire a third session', () => {
-    const longAgo = Date.now() - 31 * 60 * 1000
-    localStorage.setItem(ANALYTICS_SESSION_KEY, JSON.stringify({ last: longAgo, count: 2 }))
-    analytics.trackSession()
-    expect(posthog.capture).not.toHaveBeenCalled()
+// The privacy page promises this, and storing analytics data would need consent.
+describe('device storage', () => {
+  it('stays empty after every event', () => {
+    analytics.identify(42)
+    analytics.calculatorUsed('fire')
+    analytics.accountCreated()
+    analytics.trackerFirstEntry('net-worth')
+    analytics.upgradeViewed('settings')
+    analytics.upgradeClicked('settings')
+    analytics.reset()
+    expect(localStorage).toHaveLength(0)
+    expect(sessionStorage).toHaveLength(0)
+    expect(document.cookie).toBe('')
   })
 })

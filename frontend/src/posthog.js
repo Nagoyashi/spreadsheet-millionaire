@@ -16,6 +16,8 @@ import posthog from 'posthog-js'
 //     stream; the funnel is discrete named events, not page-by-page tracking.
 //   - person_profiles: 'identified_only' — no profile for anonymous visitors; a
 //     profile appears only after identify() on register/login.
+//   - persistence: 'memory' — no cookie and no browser storage, so no consent
+//     banner is needed (DECISIONS.md § "Analytics store nothing on the device").
 //   - No PII in payloads (see api/analytics.js): events carry calc_type / tracker
 //     / source, never an email or a financial input.
 // The posthog static API no-ops until a client is loaded (posthog.__loaded), so
@@ -33,6 +35,7 @@ export function initPostHog() {
     capture_pageleave: false,
     disable_session_recording: true,
     person_profiles: 'identified_only',
+    persistence: 'memory',
   })
 }
 

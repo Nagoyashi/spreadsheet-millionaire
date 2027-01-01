@@ -31,7 +31,6 @@ FUNNEL_EVENTS = (
     "calculator_used",
     "account_created",
     "tracker_first_entry",
-    "second_session",
     "upgrade_viewed",
     "upgrade_clicked",
 )

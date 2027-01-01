@@ -48,13 +48,13 @@ export default function CtaBand() {
 
       <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-[104px] text-center">
         <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber-400 mb-3.5">
-          Free · Open source · No signup
+          Free · No signup to calculate
         </p>
         <h2 className="text-3xl sm:text-[40px] font-bold tracking-[-0.025em] text-white">
           Your numbers are waiting.
         </h2>
         <p className="mt-4 mx-auto max-w-[460px] text-[17px] leading-relaxed text-slate-400">
-          Every calculator and tracker works without an account. Start in under a minute.
+          Every calculator works without an account. Start in under a minute.
         </p>
 
         <div className="mt-[34px] flex flex-col sm:flex-row items-center justify-center gap-3">

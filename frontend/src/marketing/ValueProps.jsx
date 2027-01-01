@@ -24,7 +24,7 @@ const PROPS = [
   {
     Icon: Lock,
     title: 'Private by design',
-    body: 'No ads, no trackers, no selling your data. The only cookie is the one that keeps you signed in.',
+    body: "What you type into a calculator stays in your browser unless you save it. We don't sell your data, and you can export or delete it yourself.",
   },
 ]
 

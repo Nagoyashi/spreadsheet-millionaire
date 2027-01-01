@@ -73,10 +73,11 @@ export function useNetWorthData(isAuthenticated) {
   )
 
   // Funnel: the first successful add of any resource is this tracker's activation
-  // moment. trackerFirstEntry is one-shot (localStorage-guarded), so tagging every
-  // add is safe — only the first ever fires. Updates/deletes are not "entries".
+  // moment, so it only counts when the tracker was empty before. Updates and
+  // deletes are not "entries".
+  const wasEmpty = [assets, liabilities, investments, properties].every((l) => l.length === 0)
   const firstEntry = (result) => {
-    if (result.success) analytics.trackerFirstEntry('net-worth')
+    if (result.success && wasEmpty) analytics.trackerFirstEntry('net-worth')
     return result
   }
 

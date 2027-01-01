@@ -1,6 +1,6 @@
-// Privacy Policy — written against the app's actual data practices (no ads, no
-// behavioural tracking, no data sale; EU-hosted aggregate product analytics only;
-// self-service account deletion + full data export). Keep this in lockstep with
+// Privacy Policy — written against the app's actual data practices (EU-hosted
+// product analytics that store nothing on the device; no data sale; self-service
+// account deletion + full data export). Keep this in lockstep with
 // the product: #177 added the PostHog/Sentry sub-processor entries, #180/#181
 // the export + tracker-data language. If practices change, this page changes in
 // the same PR.
@@ -12,7 +12,7 @@ export default function PrivacyPage({ auth }) {
   useDocumentTitle('Privacy Policy — SpreadsheetMillionaire')
 
   return (
-    <LegalLayout auth={auth} title="Privacy Policy" updated="12 July 2026">
+    <LegalLayout auth={auth} title="Privacy Policy" updated="1 January 2027">
       <p>
         This policy explains what SpreadsheetMillionaire ("we", "us") collects, why,
         and what you can do about it. We've written it against what the product
@@ -21,18 +21,19 @@ export default function PrivacyPage({ auth }) {
       </p>
       <p>
         <strong>The short version:</strong> you can use every calculator without an
-        account and without giving us anything. We only store data when you choose to
-        create an account and save your work. We don't run ads, we don't track you
-        across the web, and we never sell your data.
+        account, and the numbers you type stay in your browser. We store your figures only
+        when you create an account and save your work. We measure which features get used,
+        without cookies, and we don't sell your data.
       </p>
 
       <h2>What we collect</h2>
       <h3>If you only use the calculators</h3>
       <p>
-        Nothing that identifies you. The calculators run entirely in your browser, and
-        the numbers you type are not sent to us unless you sign in and explicitly save
+        No name, email or account. The calculators run entirely in your browser, and the
+        numbers you type are not sent to us unless you sign in and explicitly save
         a calculation. Calculator inputs you don't save are held only in your own
-        browser.
+        browser. We do record that a calculator was used, as described under "Usage
+        analytics" below.
       </p>
       <h3>If you create an account</h3>
       <ul>
@@ -50,12 +51,28 @@ export default function PrivacyPage({ auth }) {
           enrich, analyse, or share them.</li>
       </ul>
 
-      <h2>Cookies</h2>
+      <h2>Cookies and browser storage</h2>
       <p>
-        We use a single, essential cookie: the session cookie that keeps you signed in
-        after you log in. It is not used for advertising or cross-site tracking. Because
-        we set no analytics or marketing cookies, there is no cookie consent banner —
-        there is nothing non-essential to consent to.
+        We use one cookie: the session cookie that keeps you signed in and protects forms.
+        Your browser also keeps your starred calculators and, while you sign in, the inputs
+        you were about to save. Our analytics store nothing on your device, neither cookies
+        nor browser storage, which is why we don't show a consent banner.
+      </p>
+
+      <h2>Usage analytics</h2>
+      <p>
+        We use PostHog, hosted in the EU, to see which features help. It receives a few
+        named events, such as a calculator being used, an account being created or the
+        first tracker entry, together with technical details: the page address, your
+        browser and device type, and the IP address your browser connects from. When you
+        are signed in, events are linked to your internal account number, never to your
+        email.
+      </p>
+      <p>
+        It never receives the figures you enter. We don't record your screen, your clicks
+        or your keystrokes. The legal basis is our legitimate interest in improving the
+        service (Art. 6(1)(f) GDPR). You can object at any time by writing to the address
+        below.
       </p>
 
       <h2>Where your data is stored and who processes it</h2>
@@ -77,20 +94,14 @@ export default function PrivacyPage({ auth }) {
           bugs. It receives technical details of an error (stack trace, browser and page)
           — never your IP address, saved calculations, or account details — and only when
           something breaks. It is not analytics and does not track your behaviour.</li>
-        <li><strong>PostHog (EU&nbsp;Cloud)</strong> — privacy-preserving product analytics,
-          hosted in the EU. It records a small set of aggregate product events (for example,
-          that a calculator was used or an account was created) so we can see which features
-          help. It uses no automatic click or keystroke capture, does not record your screen
-          or sessions, and never receives your saved calculations, financial inputs, email,
-          or advertising profile.</li>
+        <li><strong>PostHog (EU&nbsp;Cloud)</strong> — processes the usage events described
+          under "Usage analytics" above.</li>
       </ul>
 
       <h2>What we don't do</h2>
       <ul>
-        <li>No advertising, ad networks, or cross-site trackers.</li>
-        <li>No selling, renting, or sharing of your personal data.</li>
-        <li>No session recording, no keystroke capture, and no behavioural profiling —
-          product analytics is limited to the aggregate events described above.</li>
+        <li>No selling or renting of your personal data.</li>
+        <li>No session recording and no keystroke capture.</li>
         <li>No marketing email.</li>
       </ul>
 
