@@ -20,11 +20,11 @@ const DEFAULTS = {
   annual_contribution: 20000,
 }
 
-function calculate(inputs) {
+export function calculate(inputs) {
   const expenses       = parseFloat(inputs.annual_expenses) || 0
   const partTimeIncome = parseFloat(inputs.part_time_income) || 0
   const savings        = parseFloat(inputs.current_savings) || 0
-  const returnRate     = parseFloat(inputs.expected_return) / 100 || 0.06
+  const returnRate     = (parseFloat(inputs.expected_return) || 0) / 100
   const withdrawalRate = parseFloat(inputs.withdrawal_rate) / 100 || 0.04
   const currentAge     = parseFloat(inputs.current_age) || 35
   const contribution   = parseFloat(inputs.annual_contribution) || 0

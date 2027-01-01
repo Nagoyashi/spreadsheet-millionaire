@@ -26,6 +26,12 @@ describe('FIRECalculator years to FIRE', () => {
     expect(r.yearsToFire).toBe(11)
   })
 
+  it('a 0% return is calculated as 0%, not the default', () => {
+    // 1M target / 40k saved per year, no growth.
+    expect(calculate({ ...base, expected_return: 0 }).yearsToFire).toBe(25)
+    expect(calculate({ ...base, expected_return: '0' }).yearsToFire).toBe(25)
+  })
+
   it('already at the target is 0 years', () => {
     expect(calculate({ ...base, current_savings: 2000000 }).yearsToFire).toBe(0)
   })
