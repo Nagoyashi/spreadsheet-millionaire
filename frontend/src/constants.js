@@ -6,3 +6,9 @@ export const CALC_STORAGE_KEY = (type) => `sm_calc_${type}`
 
 // Per-user favourites — scoped by user ID so accounts don't share stars
 export const FAVOURITES_KEY = (userId) => `sm_favourites_${userId}`
+
+// Set once a visitor closes the "add to home screen" hint
+export const INSTALL_HINT_DISMISSED_KEY = 'sm_install_hint_dismissed'
+
+// sessionStorage: when this tab last reloaded itself to pick up a new release
+export const RELEASE_RELOAD_KEY = 'sm_release_reload'

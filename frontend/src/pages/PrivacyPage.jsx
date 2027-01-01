@@ -54,8 +54,9 @@ export default function PrivacyPage({ auth }) {
       <h2>Cookies and browser storage</h2>
       <p>
         We use one cookie: the session cookie that keeps you signed in and protects forms.
-        Your browser also keeps your starred calculators and, while you sign in, the inputs
-        you were about to save. Our analytics store nothing on your device, neither cookies
+        Your browser also keeps your starred calculators, the inputs you were about to save
+        while you sign in, whether you closed the install hint, and a copy of the app's own
+        files so the calculators work offline. Our analytics store nothing on your device, neither cookies
         nor browser storage, which is why we don't show a consent banner.
       </p>
 

@@ -118,7 +118,19 @@ frontend/
 ├── middleware.js               # Vercel Edge Middleware — env-driven /api/* proxy. Reads BACKEND_ORIGIN at the edge, rewrites to ${BACKEND_ORIGIN}/api/*. NOT in the client bundle
 ├── biome.json                  # Biome lint + format config — recommended + React hooks rules; bans raw fetch outside src/api/ (Hard Rule #4). `npm run lint` / `npm run format`
 ├── tsconfig.json               # TypeScript, strict. allowJs without checkJs: .js/.jsx stay untyped until converted. `npm run typecheck`
+├── public/                     # Served as is: favicon.svg, manifest.webmanifest (name, icons, start page of the installed app), icons/ (PNG app icons)
+├── vite-plugins/
+│   ├── serviceWorker.ts        # Builds src/pwa/sw.ts to /sw.js with the list of files to keep offline
+│   └── serviceWorker.test.ts   # vitest — which files are kept
 └── src/
+    ├── pwa/                    # Installable app + offline support (DECISIONS.md § "Installable app with offline calculators")
+    │   ├── sw.ts               # The service worker. Keeps one build's files, never touches /api
+    │   ├── registerServiceWorker.ts # Starts it after page load, production builds only
+    │   ├── AppSupport.tsx      # Mounted in App.jsx: starts the worker on the first /app visit + offline notice
+    │   ├── useOnline.ts        # Connection state hook
+    │   ├── installPrompt.ts    # Catches the browser's install event; useInstallPrompt()
+    │   ├── InstallHint.tsx     # "Add to home screen" hint on phones, dismissible (+ test)
+    │   └── reloadOnNewRelease.ts # Reloads a tab whose page files were replaced by a release (+ test)
     ├── App.jsx                 # BrowserRouter + full route map. Marketing at / (+ /privacy, /terms); app namespaced under /app/*; RequireGuest (login/register) + RequireAuth (/app/settings) wrappers; param-preserving redirects from old top-level app paths. See "Route map" below
     ├── main.jsx                # React root mount — calls initSentry(), then initPostHog(), before render
     ├── sentry.ts               # Sentry (@sentry/react) init + the few Sentry functions the app uses — DSN-gated on VITE_SENTRY_DSN, no PII/replay/tracing (DECISIONS.md § "Error monitoring via Sentry (frontend)")
@@ -204,6 +216,7 @@ frontend/
     │   ├── SavedCalculationsSidebar.jsx   # List of saved calcs with click-to-deselect on active item (injected into AppSidebar's slot by CalculatorPage)
     │   ├── AuthCardShell.jsx              # Presentational chrome (gray page + top bar + white card + badge/title/subtitle/footer) for the auth family; used by AuthForm + Forgot/Reset pages
     │   ├── AuthForm.jsx                   # Shared email+password form for LoginPage + RegisterPage (renders inside AuthCardShell)
+    │   ├── NeedsConnection.tsx            # Shown instead of an account page when the session check got no answer
     │   ├── LoadingScreen.tsx              # Full-page spinner for page chunks and the session check
     │   ├── ErrorBoundary.jsx              # Top-level render-error boundary (wraps Routes in App.jsx) — fallback with Reload + Back-to-calculators instead of a white screen (#23); reports the crash to Sentry (#174)
     │   ├── ErrorBoundary.test.jsx         # vitest — fallback on a thrown child, children pass through otherwise, and the crash is reported to Sentry
