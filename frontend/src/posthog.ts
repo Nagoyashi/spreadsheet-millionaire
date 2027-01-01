@@ -1,3 +1,6 @@
+import type { PostHog } from 'posthog-js'
+import { scrubUrls } from './utils/scrubUrls'
+
 // Frontend product analytics — the activation funnel (#177). Key-gated exactly
 // like Sentry: without VITE_POSTHOG_KEY, initPostHog() is a no-op and the SDK
 // never loads or phones home, so dev, CI, and a fresh checkout run with analytics
@@ -14,6 +17,8 @@
 //     stream; the funnel is discrete named events, not page-by-page tracking.
 //   - person_profiles: 'identified_only' — no profile for anonymous visitors; a
 //     profile appears only after identify() on register/login.
+//   - before_send strips query strings and reset tokens from the page URLs the
+//     SDK attaches (a shared Sankey link carries financial values in its query).
 //   - No PII in payloads (see api/analytics.js): events carry calc_type / tracker
 //     / source, never an email or a financial input.
 //
@@ -24,7 +29,7 @@
 const KEY = import.meta.env.VITE_POSTHOG_KEY
 const HOST = import.meta.env.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com'
 
-let client = null // Promise<posthog> once initialised
+let client: Promise<PostHog> | null = null
 
 export function initPostHog() {
   if (!KEY || client) return
@@ -39,12 +44,13 @@ export function initPostHog() {
       // running scripts from it, so the SDK must not try to load add-on scripts.
       disable_external_dependency_loading: true,
       person_profiles: 'identified_only',
+      before_send: scrubUrls, // no query strings or reset tokens in captured URLs
     })
     return posthog
   })
   client.catch(() => {}) // ad blocker or offline — analytics is optional
 }
 
-export function withPostHog(fn) {
+export function withPostHog(fn: (posthog: PostHog) => void) {
   client?.then(fn).catch(() => {})
 }

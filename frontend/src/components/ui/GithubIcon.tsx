@@ -1,6 +1,6 @@
 // GitHub mark in Lucide's line style. Lucide 1.x dropped all brand icons, so the
 // one we use lives here (path from lucide 0.577, ISC licence).
-export default function GithubIcon({ className }) {
+export default function GithubIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

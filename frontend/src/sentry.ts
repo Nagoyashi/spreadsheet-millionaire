@@ -1,4 +1,5 @@
 import { addBreadcrumb, captureException, init, setUser } from '@sentry/react'
+import { scrubUrls } from './utils/scrubUrls'
 
 // Frontend error monitoring — the browser half of the Sentry wiring (backend is
 // DECISIONS.md § "Error monitoring via Sentry (backend)"). DSN-gated: without
@@ -8,9 +9,10 @@ import { addBreadcrumb, captureException, init, setUser } from '@sentry/react'
 //
 // Privacy posture (invariant 8; the privacy page lists Sentry as a diagnostics
 // sub-processor):
-//   - sendDefaultPii: false — no cookies, no request headers, and no inferred IP
-//     address are attached to events. Crash reports carry stack traces + browser
-//     metadata, not who you are.
+//   - dataCollection: everything off. Since Sentry 11 an omitted field means
+//     "collect", so each one is listed (it replaces sendDefaultPii: false). No
+//     cookies, request headers, or inferred IP address are attached to events;
+//     crash reports carry stack traces + browser metadata, not who you are.
 //   - No Session Replay and no user-behaviour tracing: tracesSampleRate defaults
 //     to 0 (errors only). These profile usage, which our "no behavioural
 //     tracking" promise forbids — they stay off unless an operator opts in via
@@ -28,7 +30,23 @@ export function initSentry() {
     dsn: DSN,
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || import.meta.env.MODE,
     release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
-    sendDefaultPii: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      stackFrameVariables: false,
+    },
+    // Page URLs are not covered by dataCollection, so strip their query strings
+    // (shared Sankey links) and reset tokens here.
+    beforeSend: (event) => ({
+      ...event,
+      request: scrubUrls(event.request),
+      breadcrumbs: scrubUrls(event.breadcrumbs),
+    }),
     tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE) || 0,
   })
 }

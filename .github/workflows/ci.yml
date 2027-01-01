@@ -34,7 +34,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci                      # reproducible install; requires frontend/package-lock.json committed
-      - run: npm run lint                # ESLint (flat config) — #41
+      - run: npm run lint                # Biome
+      - run: npm run typecheck           # tsc --noEmit (strict for .ts/.tsx; .js files are not checked)
       - run: npm test                    # vitest run — #26
       - run: npm run build               # the build check from CLAUDE.md § Commands
 
