@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 
 // Routing + startup behaviour of the app shell: public pages must not wait for
 // the backend; session-dependent routes must.
@@ -130,5 +130,45 @@ describe('App startup', () => {
     mockBackend({ published: ['compound'] })
     await renderAt('/app/calculator/fire')
     await vi.waitFor(() => expect(window.location.pathname).toBe('/app'))
+  })
+})
+
+describe('on a phone', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    localStorage.clear()
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('lets a guest save a calculation on the device and open it again', async () => {
+    mockBackend({ published: ['compound'] })
+    await renderAt('/app/calculator/compound')
+    const rate = await screen.findByRole('slider', { name: 'Yearly return' }, { timeout: 5000 })
+    fireEvent.change(rate, { target: { value: '5' } })
+    const save = screen.getByRole('button', { name: 'Save' })
+    await vi.waitFor(() => expect(save).toBeEnabled())
+    fireEvent.click(save)
+    fireEvent.click(await screen.findByRole('link', { name: 'View' }))
+    fireEvent.click(await screen.findByRole('link', { name: /Compound Interest, \d/ }))
+    await vi.waitFor(() =>
+      expect(screen.getByRole('slider', { name: 'Yearly return' })).toHaveValue('5')
+    )
+    expect(window.location.pathname).toBe('/app/calculator/compound')
+  })
+
+  it('offers only published trackers in the bottom bar', async () => {
+    mockBackend({ published: ['compound'] })
+    await renderAt('/app')
+    const bar = await screen.findByRole('navigation', { name: 'Main' })
+    await vi.waitFor(() => expect(bar).not.toHaveTextContent('Net Worth'))
+    expect(bar).toHaveTextContent('Calculate')
   })
 })

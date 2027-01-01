@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { BarChart2, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
+import { BarChart2, ChevronDown, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { usePublishedCalculators } from '../calculators/usePublished'
 import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
 import { useSidebarCollapse } from '../hooks/useSidebarCollapse'
 import UserFooter from './UserFooter'
 
-// The single in-app sidebar — shared by the calculator landing, every calculator
+// The single in-app sidebar (desktop only, phones get phone/BottomNav) — shared by the calculator landing, every calculator
 // page, and both trackers (Net Worth, Income & Expenses). Replaces the two
 // earlier forks (the old CalculatorSidebar + LandingPage's inline LandingSidebar).
 //
@@ -29,7 +29,7 @@ import UserFooter from './UserFooter'
 
 const CALCULATORS_HOME = '/app'
 
-export default function AppSidebar({ auth, onClose, children }) {
+export default function AppSidebar({ auth, children }) {
   const [collapsed, toggleCollapsed] = useSidebarCollapse()
   const { pathname } = useLocation()
   const { publishedCalculators } = usePublishedCalculators()
@@ -100,30 +100,19 @@ export default function AppSidebar({ auth, onClose, children }) {
   // ── Full sidebar ────────────────────────────────────────────────────────────
   return (
     <aside className="w-64 shrink-0 bg-white border-r border-gray-200 flex flex-col h-full">
-      {/* Brand + collapse / mobile-close controls */}
+      {/* Brand + collapse control */}
       <div className="px-5 py-5 border-b border-gray-200 flex items-center justify-between gap-2">
         <Link to="/" className="text-base font-bold text-gray-900 tracking-tight truncate">
           Spreadsheet<span className="text-amber-600">Millionaire</span>
         </Link>
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={toggleCollapsed}
-            className="hidden lg:flex text-gray-400 hover:text-gray-900 p-1 rounded-sm transition"
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-          >
-            <ChevronsLeft className="w-5 h-5" />
-          </button>
-          {onClose && (
-            <button
-              className="lg:hidden text-gray-400 hover:text-gray-900 p-1"
-              onClick={onClose}
-              aria-label="Close sidebar"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
+        <button
+          onClick={toggleCollapsed}
+          className="shrink-0 text-gray-400 hover:text-gray-900 p-1 rounded-sm transition"
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
+        >
+          <ChevronsLeft className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Three sibling top-level categories */}
@@ -175,7 +164,6 @@ export default function AppSidebar({ auth, onClose, children }) {
             <Link
               key={slug}
               to={to}
-              onClick={onClose}
               className={`mt-1 flex items-center gap-3 px-3 py-2.5 sm:py-2 rounded-lg text-sm transition ${
                 active
                   ? 'bg-blue-50 text-blue-700 font-semibold'
@@ -198,7 +186,6 @@ export default function AppSidebar({ auth, onClose, children }) {
               <Link
                 key={slug}
                 to={`/app/coming-soon/${slug}`}
-                onClick={onClose}
                 className="flex items-center justify-between gap-2.5 px-3 py-2.5 sm:py-2 rounded-lg text-sm text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -214,12 +201,10 @@ export default function AppSidebar({ auth, onClose, children }) {
         )}
       </nav>
 
-      {/* Optional slot — the calculator page injects its saved-calcs list here.
-          A function child receives `onClose` (defined only in the mobile drawer)
-          so loading a record can dismiss the drawer. */}
+      {/* Optional slot — the calculator page injects its saved-calcs list here. */}
       {children ? (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {typeof children === 'function' ? children(onClose) : children}
+          {children}
         </div>
       ) : (
         <div className="flex-1" />

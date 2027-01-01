@@ -20,10 +20,10 @@ export default function AppSupport() {
     <div
       role="status"
       // Floats clear of the bottom navigation bar on phones.
-      className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-6 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg"
     >
       <WifiOff className="w-4 h-4 shrink-0 text-amber-400" />
-      You're offline. You can calculate, but not save.
+      You're offline. The calculators still work.
     </div>
   )
 }

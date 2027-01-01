@@ -1,83 +1,47 @@
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts'
 import { Home, DollarSign, Percent, Calendar } from 'lucide-react'
 import StatCard from '../components/ui/StatCard'
 import NumInput from '../components/ui/NumInput'
 import ChartTooltip from '../components/ui/ChartTooltip'
 import { useCalculatorInputs } from '../hooks/useCalculatorInputs'
+import { useIsPhone } from '../hooks/useIsPhone'
 import { fmt } from '../utils/format'
+import { calculate, MORTGAGE_DEFAULTS } from './core/mortgage'
+import FieldsPhone from './phone/FieldsPhone'
+import { mortgagePhone } from './phone/mortgage'
 
-const DEFAULTS = {
-  version: 1,
-  home_price: 400000,
-  down_payment: 80000,
-  annual_rate: 6.5,
-  loan_term: 30,
-  property_tax_rate: 1.2,
-  insurance_monthly: 150,
-}
-
-export function calculate(inputs) {
-  const homePrice    = parseFloat(inputs.home_price) || 0
-  const downPayment  = parseFloat(inputs.down_payment) || 0
-  const annualRate   = parseFloat(inputs.annual_rate) / 100 || 0
-  const termYears    = parseFloat(inputs.loan_term) || 30
-  const taxRate      = parseFloat(inputs.property_tax_rate) / 100 || 0
-  const insurance    = parseFloat(inputs.insurance_monthly) || 0
-
-  // A down payment above the price means no loan — never a negative one.
-  const principal    = Math.max(0, homePrice - downPayment)
-  const monthlyRate  = annualRate / 12
-  const numPayments  = termYears * 12
-  const downPct      = homePrice > 0 ? (downPayment / homePrice) * 100 : 0
-
-  const monthlyMortgage = principal > 0 && monthlyRate > 0
-    ? principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / (Math.pow(1 + monthlyRate, numPayments) - 1)
-    : principal / numPayments
-
-  const monthlyTax   = (homePrice * taxRate) / 12
-  const totalMonthly = monthlyMortgage + monthlyTax + insurance
-  const totalCost    = totalMonthly * numPayments - monthlyTax * numPayments - insurance * numPayments + downPayment
-  const totalInterest = (monthlyMortgage * numPayments) - principal
-
-  // Build amortisation chart (yearly)
-  const chartData = []
-  let balance = principal
-  for (let y = 1; y <= termYears; y++) {
-    let yearInterest = 0
-    let yearPrincipal = 0
-    for (let m = 0; m < 12; m++) {
-      const interestPayment  = balance * monthlyRate
-      const principalPayment = monthlyMortgage - interestPayment
-      yearInterest  += interestPayment
-      yearPrincipal += principalPayment
-      balance = Math.max(0, balance - principalPayment)
-    }
-    chartData.push({
-      year: y,
-      balance: Math.round(balance),
-      principal: Math.round(yearPrincipal),
-      interest: Math.round(yearInterest),
-    })
-  }
-
-  return { monthlyMortgage, totalMonthly, totalInterest, totalCost, downPct, principal, chartData }
-}
-
-export default function MortgageCalculator({ initialData, onDataChange }) {
+export default function MortgageCalculator({ initialData, onDataChange, gradient }) {
   const { inputs, set } = useCalculatorInputs({
-    defaults: DEFAULTS,
+    defaults: MORTGAGE_DEFAULTS,
     initialData,
     onDataChange,
     calcType: 'mortgage',
   })
   const results = calculate(inputs)
+  const isPhone = useIsPhone()
+
+  if (isPhone) {
+    return (
+      <FieldsPhone
+        view={mortgagePhone}
+        inputs={inputs}
+        set={set}
+        results={results}
+        gradient={gradient}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6">
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Monthly Payment"
@@ -122,13 +86,22 @@ export default function MortgageCalculator({ initialData, onDataChange }) {
               { color: '#3b82f6', label: 'Remaining balance' },
               { color: '#ef4444', label: 'Annual interest', dashed: true },
               { color: '#10b981', label: 'Annual principal', dashed: true },
-            ].map(l => (
+            ].map((l) => (
               <div key={l.label} className="flex items-center gap-1.5">
                 <svg width="16" height="8">
-                  {l.dashed
-                    ? <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="1.5" strokeDasharray="4 2" />
-                    : <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="2" />
-                  }
+                  {l.dashed ? (
+                    <line
+                      x1="0"
+                      y1="4"
+                      x2="16"
+                      y2="4"
+                      stroke={l.color}
+                      strokeWidth="1.5"
+                      strokeDasharray="4 2"
+                    />
+                  ) : (
+                    <line x1="0" y1="4" x2="16" y2="4" stroke={l.color} strokeWidth="2" />
+                  )}
                 </svg>
                 {l.label}
               </div>
@@ -144,12 +117,50 @@ export default function MortgageCalculator({ initialData, onDataChange }) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-            <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#6b7280' }} tickLine={false} axisLine={false} tickFormatter={v => `Yr ${v}`} />
-            <YAxis tickFormatter={fmt} tick={{ fontSize: 12, fill: '#6b7280' }} tickLine={false} axisLine={false} width={54} />
+            <XAxis
+              dataKey="year"
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v) => `Yr ${v}`}
+            />
+            <YAxis
+              tickFormatter={fmt}
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              tickLine={false}
+              axisLine={false}
+              width={54}
+            />
             <Tooltip content={<ChartTooltip fmt={fmt} />} />
-            <Area type="monotone" dataKey="interest"  name="Annual interest"   stroke="#ef4444" strokeWidth={1.5} fill="none" strokeDasharray="5 3" dot={false} />
-            <Area type="monotone" dataKey="principal" name="Annual principal"  stroke="#10b981" strokeWidth={1.5} fill="none" strokeDasharray="5 3" dot={false} />
-            <Area type="monotone" dataKey="balance"   name="Remaining balance" stroke="#3b82f6" strokeWidth={2}   fill="url(#gBlueMort)" dot={false} />
+            <Area
+              type="monotone"
+              dataKey="interest"
+              name="Annual interest"
+              stroke="#ef4444"
+              strokeWidth={1.5}
+              fill="none"
+              strokeDasharray="5 3"
+              dot={false}
+            />
+            <Area
+              type="monotone"
+              dataKey="principal"
+              name="Annual principal"
+              stroke="#10b981"
+              strokeWidth={1.5}
+              fill="none"
+              strokeDasharray="5 3"
+              dot={false}
+            />
+            <Area
+              type="monotone"
+              dataKey="balance"
+              name="Remaining balance"
+              stroke="#3b82f6"
+              strokeWidth={2}
+              fill="url(#gBlueMort)"
+              dot={false}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -159,31 +170,79 @@ export default function MortgageCalculator({ initialData, onDataChange }) {
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-4">Property</h3>
           <div className="space-y-4">
-            <NumInput label="Home Price"         prefix="$"   value={inputs.home_price}    onChange={set('home_price')}    min={0} />
-            <NumInput label="Down Payment"       prefix="$"   value={inputs.down_payment}  onChange={set('down_payment')}  min={0} />
-            <NumInput label="Loan Term"          suffix="yrs" value={inputs.loan_term}     onChange={set('loan_term')}     min={1} max={30} step={1} />
+            <NumInput
+              label="Home Price"
+              prefix="$"
+              value={inputs.home_price}
+              onChange={set('home_price')}
+              min={0}
+            />
+            <NumInput
+              label="Down Payment"
+              prefix="$"
+              value={inputs.down_payment}
+              onChange={set('down_payment')}
+              min={0}
+            />
+            <NumInput
+              label="Loan Term"
+              suffix="yrs"
+              value={inputs.loan_term}
+              onChange={set('loan_term')}
+              min={1}
+              max={30}
+              step={1}
+            />
           </div>
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-4">Costs</h3>
           <div className="space-y-4">
-            <NumInput label="Annual Interest Rate"  suffix="%" value={inputs.annual_rate}          onChange={set('annual_rate')}          min={0} max={20} step={0.1} />
-            <NumInput label="Property Tax Rate"     suffix="%" value={inputs.property_tax_rate}    onChange={set('property_tax_rate')}    min={0} max={5}  step={0.1} hint="per year" />
-            <NumInput label="Home Insurance"        prefix="$" value={inputs.insurance_monthly}    onChange={set('insurance_monthly')}    min={0} hint="per month" />
+            <NumInput
+              label="Annual Interest Rate"
+              suffix="%"
+              value={inputs.annual_rate}
+              onChange={set('annual_rate')}
+              min={0}
+              max={20}
+              step={0.1}
+            />
+            <NumInput
+              label="Property Tax Rate"
+              suffix="%"
+              value={inputs.property_tax_rate}
+              onChange={set('property_tax_rate')}
+              min={0}
+              max={5}
+              step={0.1}
+              hint="per year"
+            />
+            <NumInput
+              label="Home Insurance"
+              prefix="$"
+              value={inputs.insurance_monthly}
+              onChange={set('insurance_monthly')}
+              min={0}
+              hint="per month"
+            />
           </div>
 
           <div className="mt-5 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
-            <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">Insight</p>
+            <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
+              Insight
+            </p>
             <p className="text-sm text-gray-600 leading-relaxed">
               Loan amount: <strong className="text-gray-800">{fmt(results.principal)}</strong>.
-              Total interest over {inputs.loan_term} years: <strong className="text-gray-800">{fmt(results.totalInterest)}</strong> —
-              {results.principal > 0 ? ` ${((results.totalInterest / results.principal) * 100).toFixed(0)}% of the loan principal.` : '.'}
+              Total interest over {inputs.loan_term} years:{' '}
+              <strong className="text-gray-800">{fmt(results.totalInterest)}</strong> —
+              {results.principal > 0
+                ? ` ${((results.totalInterest / results.principal) * 100).toFixed(0)}% of the loan principal.`
+                : '.'}
             </p>
           </div>
         </div>
       </div>
-
     </div>
   )
 }

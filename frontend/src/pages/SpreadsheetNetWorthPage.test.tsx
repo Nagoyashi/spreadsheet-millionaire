@@ -12,7 +12,7 @@ const stored = () => JSON.parse(localStorage.getItem(SPREADSHEET_NET_WORTH_KEY) 
 const show = () =>
   render(
     <MemoryRouter>
-      <SpreadsheetNetWorthPage auth={{ isAuthenticated: false }} />
+      <SpreadsheetNetWorthPage auth={{ isAuthenticated: false, loading: false, user: null }} />
     </MemoryRouter>
   )
 
