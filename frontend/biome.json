@@ -42,7 +42,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/**", "!src/api/**", "!**/*.test.*"],
+      "includes": ["src/**", "!src/api/**", "!src/pwa/sw.ts", "!**/*.test.*"],
       "linter": {
         "rules": {
           "style": {

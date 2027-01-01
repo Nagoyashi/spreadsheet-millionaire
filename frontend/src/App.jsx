@@ -5,6 +5,8 @@ import { authApi } from './api/authApi'
 import MarketingLandingPage from './pages/MarketingLandingPage'
 import SuperadminPreview from './marketing/SuperadminPreview'
 import LoadingScreen from './components/LoadingScreen'
+import NeedsConnection from './components/NeedsConnection'
+import AppSupport from './pwa/AppSupport'
 import ErrorBoundary from './components/ErrorBoundary'
 import { usePublishedState } from './calculators/usePublished'
 
@@ -37,11 +39,12 @@ function RequireGuest({ isAuthenticated, children }) {
   return children
 }
 
-function RequireAuth({ isAuthenticated, children }) {
+function RequireAuth({ auth, children }) {
   // Capture the actual path so login can bounce the user back where they were
   // headed (settings, the net-worth tracker, …), not a hardcoded destination.
   const location = useLocation()
-  if (!isAuthenticated) {
+  if (auth.unknown) return <NeedsConnection onRetry={auth.refresh} />
+  if (!auth.isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
   return children
@@ -91,11 +94,12 @@ export default function App() {
   const trackerRoute = (slug, page) => {
     if (!sessionReady || !publishedReady) return <LoadingScreen />
     if (!publishedTypes.includes(slug)) return <Navigate to={`/app/coming-soon/${slug}`} replace />
-    return <RequireAuth isAuthenticated={auth.isAuthenticated}>{page}</RequireAuth>
+    return <RequireAuth auth={auth}>{page}</RequireAuth>
   }
 
   return (
     <BrowserRouter>
+      <AppSupport />
       <ErrorBoundary>
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
@@ -173,7 +177,7 @@ export default function App() {
             <Route
               path="/app/settings"
               element={withSession(
-                <RequireAuth isAuthenticated={auth.isAuthenticated}>
+                <RequireAuth auth={auth}>
                   <SettingsPage auth={auth} />
                 </RequireAuth>
               )}
