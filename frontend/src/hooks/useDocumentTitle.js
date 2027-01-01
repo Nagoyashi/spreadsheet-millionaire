@@ -1,20 +1,18 @@
 import { useEffect } from 'react'
+import { SITE_NAME } from '../pageMeta'
 
-// Gives each SPA route a distinct <title>. This is the cheap half of SEO we can
-// do without SSR — see DECISIONS.md § "SPA SEO limitation accepted". Crawlers
-// that execute JS (Googlebot) pick up the per-route title; the static fallback
-// in index.html covers the rest. Call once near the top of a route component:
+// Keeps the browser tab's title right while moving around inside the app. Public
+// pages take their title from pageMeta.ts, which also feeds the prerendered HTML.
+// Call once near the top of a route component:
 //
-//   useDocumentTitle('FIRE Calculator — SpreadsheetMillionaire')
+//   useDocumentTitle(pageTitle('/privacy'))
 //
-// The title resets to the index.html default when the component unmounts so a
-// stale calculator title never lingers on a route that forgot to set its own.
-
-const DEFAULT_TITLE = 'SpreadsheetMillionaire — Free personal finance tools and calculators'
+// The title resets when the component unmounts, so a stale calculator title never
+// lingers on a route that forgot to set its own.
 
 export function useDocumentTitle(title) {
   useEffect(() => {
     if (title) document.title = title
-    return () => { document.title = DEFAULT_TITLE }
+    return () => { document.title = SITE_NAME }
   }, [title])
 }

@@ -28,14 +28,14 @@ const HEADERS = {
 }
 
 function useContainerScale(ref) {
-  const [scale, setScale] = useState(1)
+  const [scale, setScale] = useState(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return undefined
     const measure = () => {
       const next = Math.min(1, el.clientWidth / BASE_W)
       // Ignore sub-half-percent jitter so the observer can't ping-pong.
-      setScale((s) => (Math.abs(next - s) > 0.005 ? next : s))
+      setScale((s) => (s === null || Math.abs(next - s) > 0.005 ? next : s))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -265,7 +265,7 @@ const VIEW_BODIES = { calc: CompoundView, net: NetWorthView, inc: IncomeExpenseV
 export default function HeroAppPreview() {
   const wrapRef = useRef(null)
   const scale = useContainerScale(wrapRef)
-  const [view, setView] = useState('calc')
+  const [view, setView] = useState('net')
 
   const header = HEADERS[view]
   const Body = VIEW_BODIES[view]
@@ -274,12 +274,17 @@ export default function HeroAppPreview() {
     <div className="max-w-6xl mx-auto px-6 pt-14 pb-10">
       <div
         ref={wrapRef}
-        className="flex justify-center"
-        style={{ height: Math.round(BASE_H * scale) }}
+        className="flex justify-center mx-auto"
+        // The box has its final size before the scale is known, so nothing below jumps.
+        style={{ maxWidth: BASE_W, aspectRatio: `${BASE_W} / ${BASE_H}` }}
       >
         <div
           className="rounded-xl shadow-[0_24px_60px_-12px_rgba(17,24,39,0.25)]"
-          style={{ transform: `scale(${scale})`, transformOrigin: 'top center' }}
+          style={{
+            transform: `scale(${scale ?? 1})`,
+            transformOrigin: 'top center',
+            visibility: scale === null ? 'hidden' : undefined,
+          }}
         >
           <div
             aria-label="Preview of the SpreadsheetMillionaire app"

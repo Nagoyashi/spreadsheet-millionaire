@@ -5,11 +5,12 @@
 // the export + tracker-data language. If practices change, this page changes in
 // the same PR.
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import LegalLayout from '../marketing/LegalLayout'
 import { CONTACT_EMAIL } from '../marketing/links'
 
 export default function PrivacyPage({ auth }) {
-  useDocumentTitle('Privacy Policy — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/privacy'))
 
   return (
     <LegalLayout auth={auth} title="Privacy Policy" updated="1 January 2027">

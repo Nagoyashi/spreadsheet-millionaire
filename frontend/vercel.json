@@ -1,6 +1,17 @@
 {
   "rewrites": [
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+    { "source": "/app/:path*", "destination": "/shell.html" },
+    { "source": "/admin", "destination": "/shell.html" },
+    { "source": "/login", "destination": "/shell.html" },
+    { "source": "/register", "destination": "/shell.html" },
+    { "source": "/forgot-password", "destination": "/shell.html" },
+    { "source": "/reset-password/:token", "destination": "/shell.html" },
+    { "source": "/guide", "destination": "/shell.html" },
+    { "source": "/comparison", "destination": "/shell.html" },
+    { "source": "/etfs-stocks", "destination": "/shell.html" },
+    { "source": "/calculator/:type", "destination": "/shell.html" },
+    { "source": "/coming-soon/:slug", "destination": "/shell.html" },
+    { "source": "/settings", "destination": "/shell.html" }
   ],
   "headers": [
     {

@@ -542,7 +542,7 @@
 
 **TL;DR:** The `/api/*` proxy destination comes from a `BACKEND_ORIGIN` environment variable, read by a Vercel **Edge Middleware** at request time — not from a hardcoded URL in `vercel.json`. Vercel scopes the variable per environment, so the **same code** proxies to the production backend on `main` and to the staging backend on previews.
 
-**Decision:** A zero-dependency Vercel Edge Middleware (`frontend/middleware.js`, matcher `/api/:path*`) reads `process.env.BACKEND_ORIGIN` and rewrites each API request to `${BACKEND_ORIGIN}/api/...`. `vercel.json` keeps only the SPA fallback (`/(.*) → /index.html`); its old static `/api/*` rewrite is gone. The operator sets `BACKEND_ORIGIN` twice in the Vercel project — **Production** scope → the production Render URL, **Preview** scope → the staging Render URL.
+**Decision:** A zero-dependency Vercel Edge Middleware (`frontend/middleware.js`, matcher `/api/:path*`) reads `process.env.BACKEND_ORIGIN` and rewrites each API request to `${BACKEND_ORIGIN}/api/...`. `vercel.json` keeps only the page-shell rewrites; its old static `/api/*` rewrite is gone. The operator sets `BACKEND_ORIGIN` twice in the Vercel project — **Production** scope → the production Render URL, **Preview** scope → the staging Render URL.
 
 **Why the static `vercel.json` rewrite couldn't do it:** A `vercel.json` rewrite `destination` is a literal string baked into the committed config — it **cannot interpolate environment variables**. Because that file travels with the branch, a Preview (staging) deployment and the Production deployment would proxy to the *same* hardcoded backend. With two backends (production on `main`, staging on `develop`), that's wrong by construction: staging frontend would hit the production database, or vice versa. The proxy target has to be resolved per-environment, and only code at the edge can read a per-environment variable.
 
@@ -778,23 +778,28 @@
 
 **Design note — visual language defined here, font deferred.** Phase 6 establishes the public visual language on a `stone-950` base with a single amber accent. The product currently ships a `system-ui` font stack (no DM font in the Tailwind theme), so the literal "DM font family" direction was **deferred to the later app-wide design refresh** rather than introduced as a marketing-only divergence — adding a webfont to marketing alone would have made the click-through *less* consistent, not more. The refresh is the right place to adopt a brand typeface app-wide, if it adopts one at all.
 
-**When to revisit:** If the marketing page grows real CMS needs (non-developers editing copy) or organic search becomes a channel that SSR/prerender would materially help (see § "SPA SEO limitation accepted"), splitting marketing out to a static generator becomes worth the second deploy. Until then, one app is correct.
+**When to revisit:** If the marketing page grows real CMS needs (non-developers editing copy) or organic search becomes a channel that SSR/prerender would materially help (prerendering now exists, see § "Public pages are prerendered"), splitting marketing out to a static generator becomes worth the second deploy. Until then, one app is correct.
 
-## SPA SEO limitation accepted
+## Public pages are prerendered
 
-**TL;DR:** The marketing page is client-rendered. We accept the SEO ceiling that comes with that, and don't add SSR/prerender/helmet to paper over it.
+**TL;DR:** The build writes real HTML for every public page, so search engines and link previews see its text, title and description. It is still one app on static hosting; there is no server rendering.
 
-**Decision:** SEO for the marketing surface is limited to what a client-rendered SPA can do: a static `<title>` + meta description + Open Graph/Twitter tags in `index.html`, plus a `useDocumentTitle` hook giving each route a distinct title. No server-side rendering, no prerender/SSG step, and no `react-helmet` (a dependency for what two `<head>` tags and one hook already cover).
+**Decision (2027-01-01):** replaces "SPA SEO limitation accepted", whose own trigger was met: being found is now a goal (owner: promote the app better). `vite-plugins/prerender.ts` renders the pages listed in `src/pageMeta.ts` after the normal build, using React's own `react-dom/static`. In the browser `main.jsx` takes that HTML over. No new runtime dependency.
 
-**Why accept it:** The product's traffic isn't organic-search-led today — it comes from build-in-public channels (the GitHub repo, direct shares). JS-executing crawlers (Googlebot) do pick up the per-route titles. The cost of "proper" SEO — SSR or a static generator — is a second rendering path or a second site, which is real complexity for a channel that isn't yet load-bearing.
+- **`pageMeta.ts` is the single source** for titles, descriptions, canonical addresses and the sitemap. Calculators come from the registry. A new public page needs one entry there.
+- **Everything else gets `shell.html`,** an empty page marked `noindex`. `vercel.json` lists those routes, and any other address is a real 404. A new private route outside `/app/` needs an entry there; `pageMeta.test.ts` fails if it is forgotten.
+- **The HTML is what a signed-out visitor sees before the backend answers.** Parts that depend on the browser or today's date wait for `useHydrated()`, so calculators ship their heading and explainer with a skeleton in place of the numbers.
+- **Publish state stays at runtime.** The build uses the registry defaults. A calculator unpublished in `/admin` still sends visitors away, but its HTML and sitemap entry stay until its default changes too.
+- **Inline scripts are not allowed** by our Content-Security-Policy, so `prerender.tsx` turns off the way React splits large pages into inline scripts.
 
-**When to revisit:** If organic search becomes a channel we actually want to compete in, the marketing page (and only the marketing page) moves to a static generator or gains a prerender step. That's the trigger; until it fires, the SPA approach is intentional, not an oversight.
+**Why not a static site generator or a framework:** a second site would duplicate design and navigation, and Next.js or React Router's framework mode would mean moving the whole app for 18 mostly static pages.
+**When to revisit:** if guides or articles need a writing workflow.
 
 ## Marketing page invents nothing
 
 **TL;DR:** Everything on the marketing page must be true of the product today. No fabricated social proof, ever.
 
-**Decision:** A standing constraint on all marketing copy and UI: no testimonials, no user/download counts, no "as seen in" or partner logos, no stock-photo people, no claims that aren't verifiable against the current product. The calculator showcase derives from `PUBLISHED_CALCULATORS` and the coming-soon strip from `UPCOMING_FEATURES` — real features, never a hand-curated highlight reel. "Free while in beta" is the honest framing for the not-yet-existent pricing story; a `/pricing` page waits until a paid tier actually exists.
+**Decision:** A standing constraint on all marketing copy and UI: no testimonials, no user/download counts, no "as seen in" or partner logos, no stock-photo people, no claims that aren't verifiable against the current product. The calculator showcase derives from `PUBLISHED_CALCULATORS` and nothing that isn't available yet is advertised (Guide, Comparison and ETFs & Stocks left the menu on 2027-01-01) — real features, never a hand-curated highlight reel. "Free while in beta" is the honest framing for the not-yet-existent pricing story; a `/pricing` page waits until a paid tier actually exists.
 
 **Why:** A build-in-public product's credibility *is* its honesty — and the genuinely public GitHub repo means any fabrication is trivially falsifiable. Invented social proof is both an integrity problem and a liability the moment a visitor checks. The authentic signals (public code, usable with no signup, no data sale) are stronger than manufactured ones anyway.
 

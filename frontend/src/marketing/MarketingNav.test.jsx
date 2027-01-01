@@ -11,10 +11,13 @@ const renderNav = (auth, initialEntries = ['/']) =>
   )
 
 describe('MarketingNav', () => {
-  it('renders the four centered sections + the wordmark link home', () => {
+  it('links only to sections that work today + the wordmark link home', () => {
     renderNav({ isAuthenticated: false })
-    for (const label of ['Guide', 'Calculators', 'Comparison', 'ETFs and Stocks']) {
+    for (const label of ['Your spreadsheet', 'Calculators']) {
       expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
+    }
+    for (const label of ['Guide', 'Comparison', 'ETFs and Stocks']) {
+      expect(screen.queryByRole('link', { name: label })).toBeNull()
     }
     expect(screen.getByLabelText('SpreadsheetMillionaire home')).toHaveAttribute('href', '/')
   })
@@ -40,12 +43,12 @@ describe('MarketingNav', () => {
   })
 
   it('marks the current page section link as active', () => {
-    renderNav({ isAuthenticated: false }, ['/guide'])
-    const guide = screen.getByRole('link', { name: 'Guide' })
-    expect(guide).toHaveClass('text-gray-900', 'font-semibold')
-    expect(guide).toHaveAttribute('aria-current', 'page')
-    const comparison = screen.getByRole('link', { name: 'Comparison' })
-    expect(comparison).toHaveClass('text-gray-600')
-    expect(comparison).not.toHaveAttribute('aria-current')
+    renderNav({ isAuthenticated: false }, ['/app'])
+    const calculators = screen.getByRole('link', { name: 'Calculators' })
+    expect(calculators).toHaveClass('text-gray-900', 'font-semibold')
+    expect(calculators).toHaveAttribute('aria-current', 'page')
+    const spreadsheet = screen.getByRole('link', { name: 'Your spreadsheet' })
+    expect(spreadsheet).toHaveClass('text-gray-600')
+    expect(spreadsheet).not.toHaveAttribute('aria-current')
   })
 })

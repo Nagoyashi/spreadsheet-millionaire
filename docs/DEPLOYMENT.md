@@ -183,12 +183,12 @@ if it doesn't exist yet).
 | Production branch | `main` (after launch flip; was `develop` pre-launch) |
 
 How the proxy is wired (no dashboard rewrite config needed):
-- `frontend/vercel.json` is picked up automatically and contains **only the SPA
-  fallback** (`/(.*) → /index.html`) — that's what makes a hard refresh on a
-  client route (e.g. `/app/calculator/fire`) serve `index.html` instead of 404.
+- `frontend/vercel.json` is picked up automatically and sends app
+  routes without their own HTML (e.g. `/app/settings`) to `shell.html`. Public
+  pages are built files, and any other address gets `404.html` with status 404.
 - `frontend/middleware.js` is the Edge Middleware that intercepts `/api/*` and
-  rewrites it to `${BACKEND_ORIGIN}/api/...`. It runs before the SPA fallback, so
-  API calls never get rewritten to `index.html`.
+  rewrites it to `${BACKEND_ORIGIN}/api/...`. It runs before those rewrites, so
+  API calls never end up at a page.
 - Set `BACKEND_ORIGIN` for **both** scopes — this is § 1, the crux. Don't skip it.
 
 **Frontend env vars** — all `VITE_`-prefixed, so they're inlined into the client bundle at build time (set them in Vercel, then redeploy so the build picks them up):

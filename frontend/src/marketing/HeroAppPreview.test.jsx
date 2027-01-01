@@ -7,8 +7,10 @@ import HeroAppPreview from './HeroAppPreview'
 // irrelevant here — we only assert view content and switching.
 
 describe('HeroAppPreview', () => {
-  it('shows the Compound Interest view by default', () => {
+  it('opens on net worth and switches to the Compound Interest view', () => {
     render(<HeroAppPreview />)
+    expect(screen.getByText('Accounts')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Calculators' }))
     expect(screen.getByText('Compound Interest')).toBeInTheDocument()
     expect(screen.getByText('Final balance')).toBeInTheDocument()
     expect(screen.getByText('$641,200')).toBeInTheDocument()
@@ -17,6 +19,7 @@ describe('HeroAppPreview', () => {
 
   it('switches to the Net Worth view', () => {
     render(<HeroAppPreview />)
+    fireEvent.click(screen.getByRole('button', { name: 'Calculators' }))
     fireEvent.click(screen.getByRole('button', { name: 'Net worth' }))
     expect(screen.getByText('Net Worth')).toBeInTheDocument()
     expect(screen.getByText('Accounts')).toBeInTheDocument()

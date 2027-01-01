@@ -5,6 +5,7 @@ import { usePublishedCalculators } from '../calculators/usePublished'
 import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
 import { useFavourites } from '../hooks/useFavourites'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import AppShell from '../components/AppShell'
 import InstallHint from '../pwa/InstallHint'
 
@@ -20,7 +21,7 @@ function AuthToast({ visible }) {
 }
 
 export default function LandingPage({ auth }) {
-  useDocumentTitle('Calculators — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/app'))
   const navigate = useNavigate()
   const [activeCategory, setActiveCategory] = useState('All')
   const { favourites, toggle } = useFavourites(auth)

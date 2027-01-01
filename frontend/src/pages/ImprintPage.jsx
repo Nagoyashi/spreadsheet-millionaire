@@ -1,11 +1,12 @@
 // Imprint / "Impressum" — operator disclosure required for commercial sites in
 // several EU jurisdictions (notably Germany, §5 DDG / §18 MStV).
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import LegalLayout from '../marketing/LegalLayout'
 import { CONTACT_EMAIL } from '../marketing/links'
 
 export default function ImprintPage({ auth }) {
-  useDocumentTitle('Imprint — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/imprint'))
 
   return (
     <LegalLayout auth={auth} title="Imprint" updated="12 June 2026">

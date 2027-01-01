@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Share, Smartphone, X } from 'lucide-react'
 import { INSTALL_HINT_DISMISSED_KEY } from '../constants'
+import { useHydrated } from '../hooks/useHydrated'
 import { useInstallPrompt } from './installPrompt'
 
 // Tells phone visitors that the app can go on their home screen. Android gets a
@@ -22,6 +23,10 @@ function wasDismissed() {
 }
 
 export default function InstallHint() {
+  return useHydrated() ? <Hint /> : null
+}
+
+function Hint() {
   const [hidden, setHidden] = useState(() => !isPhone() || isInstalled() || wasDismissed())
   const install = useInstallPrompt()
 

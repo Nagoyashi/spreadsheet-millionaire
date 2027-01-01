@@ -48,28 +48,28 @@ export default function CtaBand() {
 
       <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-[104px] text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3.5">
-          Free · No signup to calculate
+          Free · No account needed
         </p>
         <h2 className="text-3xl sm:text-[40px] font-bold tracking-tight text-white">
           Your numbers are waiting.
         </h2>
         <p className="mt-4 mx-auto max-w-[460px] text-[17px] leading-relaxed text-slate-400">
-          Every calculator works without an account. Start in under a minute.
+          Open your own spreadsheet or try a calculator. Neither needs an account.
         </p>
 
         <div className="mt-[34px] flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
-            to="/app"
+            to="/app/net-worth/spreadsheet"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[50px] px-7 rounded-[10px] bg-white text-slate-900 text-[15px] font-semibold hover:bg-slate-200 transition"
           >
-            Try the calculators
+            Open your spreadsheet
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
-            to="/register"
+            to="/app"
             className="w-full sm:w-auto inline-flex items-center justify-center min-h-[50px] px-7 rounded-[10px] border border-white/25 text-white text-[15px] font-semibold hover:bg-white/5 transition"
           >
-            Create a free account
+            Try the calculators
           </Link>
         </div>
 

@@ -34,6 +34,6 @@ function getSnapshot() {
 // Returns [collapsed, toggle]. Mirrors the useState tuple shape so consumers read
 // naturally, but the value is shared across every mounted sidebar instance.
 export function useSidebarCollapse() {
-  const value = useSyncExternalStore(subscribe, getSnapshot)
+  const value = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
   return [value, () => setSidebarCollapsed((c) => !c)]
 }

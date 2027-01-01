@@ -1,10 +1,11 @@
 // Terms of Service. Load-bearing clause: "educational tools, not financial advice".
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import LegalLayout from '../marketing/LegalLayout'
 import { CONTACT_EMAIL } from '../marketing/links'
 
 export default function TermsPage({ auth }) {
-  useDocumentTitle('Terms of Service — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/terms'))
 
   return (
     <LegalLayout auth={auth} title="Terms of Service" updated="12 July 2026">

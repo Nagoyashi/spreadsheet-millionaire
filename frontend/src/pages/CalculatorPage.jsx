@@ -3,6 +3,8 @@ import { useParams, useNavigate, Navigate } from 'react-router'
 import { useCalculatorData } from '../hooks/useCalculatorData'
 import { useSave } from '../hooks/useSave'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useHydrated } from '../hooks/useHydrated'
+import { calculatorTitle, SITE_NAME } from '../pageMeta'
 import { CALC_MAP } from '../calculators/registry'
 import { usePublishedState } from '../calculators/usePublished'
 import { CALC_STORAGE_KEY } from '../constants'
@@ -38,7 +40,7 @@ export default function CalculatorPage({ auth }) {
   const isPublished = !!calc && publishedTypes.includes(type)
   const { component: CalcComponent, label, Icon, color, gradient, explainer } = calc ?? {}
 
-  useDocumentTitle(label ? `${label} — SpreadsheetMillionaire` : 'SpreadsheetMillionaire')
+  useDocumentTitle(calc ? calculatorTitle(calc) : SITE_NAME)
 
   const {
     savedCalcs,
@@ -101,6 +103,9 @@ export default function CalculatorPage({ auth }) {
   const isGuest = !auth.loading && !auth.isAuthenticated
   const saveLabel = isGuest ? 'Save (sign in)' : activeSavedCalcId ? 'Update' : 'Save'
 
+  // The numbers depend on today's date and the browser's number format, so the
+  // prerendered page has the heading and explainer, with a skeleton in their place.
+  const hydrated = useHydrated()
   const calculator = useMemo(
     () =>
       CalcComponent ? (
@@ -158,7 +163,7 @@ export default function CalculatorPage({ auth }) {
             <div className="max-w-5xl mx-auto space-y-6">
               <CalculatorExplainer Icon={Icon} gradient={gradient} explainer={explainer} />
               <Suspense fallback={<CalculatorSkeleton />}>
-                {calculator}
+                {hydrated ? calculator : <CalculatorSkeleton />}
               </Suspense>
             </div>
           </main>

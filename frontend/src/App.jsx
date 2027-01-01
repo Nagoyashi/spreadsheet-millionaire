@@ -6,6 +6,7 @@ import MarketingLandingPage from './pages/MarketingLandingPage'
 import SuperadminPreview from './marketing/SuperadminPreview'
 import LoadingScreen from './components/LoadingScreen'
 import NeedsConnection from './components/NeedsConnection'
+import CanonicalLink from './components/CanonicalLink'
 import AppSupport from './pwa/AppSupport'
 import ErrorBoundary from './components/ErrorBoundary'
 import { usePublishedState } from './calculators/usePublished'
@@ -31,6 +32,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const WealthPage = lazy(() => import('./pages/WealthPage'))
 const SpreadsheetNetWorthPage = lazy(() => import('./pages/SpreadsheetNetWorthPage'))
 const IncomeExpensePage = lazy(() => import('./pages/IncomeExpensePage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
 // Authenticated users hitting a guest-only door (login/register) bounce into the
@@ -74,7 +76,11 @@ function RedirectComingSoon() {
   return <Navigate to={`/app/coming-soon/${slug}`} replace />
 }
 
-export default function App() {
+/**
+ * The router is replaced only when public pages are rendered at build time (prerender.tsx).
+ * @param {{ router?: import('react').ComponentType<any>, routerProps?: object }} props
+ */
+export default function App({ router: Router = BrowserRouter, routerProps }) {
   const auth = useAuth()
   const { types: publishedTypes, ready: publishedReady } = usePublishedState()
   const [csrfReady, setCsrfReady] = useState(false)
@@ -102,15 +108,16 @@ export default function App() {
 
   // Needs no account and no answer about the session, so it also works offline.
   const spreadsheetRoute = () => {
-    if (!publishedReady) return <LoadingScreen />
     if (!publishedTypes.includes('net-worth')) {
+      if (!publishedReady) return <LoadingScreen />
       return <Navigate to="/app/coming-soon/net-worth" replace />
     }
     return <SpreadsheetNetWorthPage auth={auth} />
   }
 
   return (
-    <BrowserRouter>
+    <Router {...routerProps}>
+      <CanonicalLink />
       <AppSupport />
       <ErrorBoundary>
         <Suspense fallback={<LoadingScreen />}>
@@ -237,10 +244,10 @@ export default function App() {
             <Route path="/forgot-password" element={withSession(<ForgotPasswordPage />)} />
             <Route path="/reset-password/:token" element={withSession(<ResetPasswordPage />)} />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage auth={auth} />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
-    </BrowserRouter>
+    </Router>
   )
 }

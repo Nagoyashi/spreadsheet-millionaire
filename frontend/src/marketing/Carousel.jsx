@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 // Continuous one-card-at-a-time carousel. Shows `perView` cards (responsive) and
@@ -16,17 +16,17 @@ function perViewFor(width) {
   return 1
 }
 
-function usePerView() {
-  const [n, setN] = useState(() =>
-    typeof window === 'undefined' ? 4 : perViewFor(window.innerWidth)
-  )
-  useEffect(() => {
-    const onResize = () => setN(perViewFor(window.innerWidth))
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  return n
+function subscribe(onChange) {
+  window.addEventListener('resize', onChange)
+  return () => window.removeEventListener('resize', onChange)
 }
+
+const usePerView = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => perViewFor(window.innerWidth),
+    () => 4 // in the prerendered HTML
+  )
 
 export default function Carousel({ items, renderItem, label, autoMs = 3500 }) {
   const perView = usePerView()

@@ -6,6 +6,7 @@ import NetWorthResult from '../components/spreadsheet/NetWorthResult'
 import OpenSpreadsheet from '../components/spreadsheet/OpenSpreadsheet'
 import SheetPreview from '../components/spreadsheet/SheetPreview'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import { useSpreadsheetNetWorth } from '../hooks/useSpreadsheetNetWorth'
 
 interface Props {
@@ -20,7 +21,7 @@ const longDate = (iso: string) =>
 // The file is read in the browser and never sent anywhere; see DECISIONS.md
 // § "Net worth from a spreadsheet".
 export default function SpreadsheetNetWorthPage({ auth }: Props) {
-  useDocumentTitle('Net worth from your spreadsheet — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/app/net-worth/spreadsheet'))
   const nw = useSpreadsheetNetWorth()
   const { reading, source, isExample, problem } = nw
 

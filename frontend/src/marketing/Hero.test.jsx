@@ -14,27 +14,27 @@ describe('Hero', () => {
   it('renders the final headline, badge, and subline copy', () => {
     renderHero()
     expect(
-      screen.getByRole('heading', { name: /Understand your money\.\s*Plan what comes next\./ })
+      screen.getByRole('heading', { name: /Keep your spreadsheet\.\s*See where you stand\./ })
     ).toBeInTheDocument()
     expect(screen.getByText('Free while in beta')).toBeInTheDocument()
-    expect(screen.getByText(/Twelve free calculators/)).toBeInTheDocument()
+    expect(screen.getByText(/twelve free calculators/)).toBeInTheDocument()
   })
 
-  it('CTAs go straight to the app and to registration', () => {
+  it('CTAs open the spreadsheet page and the calculators', () => {
     renderHero()
-    expect(screen.getByRole('link', { name: /Try the calculators/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Open your spreadsheet/ })).toHaveAttribute(
+      'href',
+      '/app/net-worth/spreadsheet'
+    )
+    expect(screen.getByRole('link', { name: 'Try the calculators' })).toHaveAttribute(
       'href',
       '/app'
-    )
-    expect(screen.getByRole('link', { name: 'Create a free account' })).toHaveAttribute(
-      'href',
-      '/register'
     )
   })
 
   it('renders the trust row and the interactive app preview', () => {
     renderHero()
-    for (const item of ['No signup to calculate', 'No usage limits', 'Code on GitHub']) {
+    for (const item of ['No account needed', 'Your file stays on your device', 'Code on GitHub']) {
       expect(screen.getByText(item)).toBeInTheDocument()
     }
     // The preview's sidebar tabs are the interactive bit.

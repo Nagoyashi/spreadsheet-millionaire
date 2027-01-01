@@ -1,10 +1,11 @@
 import type { Plugin } from 'vite'
+import { SHELL } from './prerender.ts'
 
 // Builds src/pwa/sw.ts to /sw.js and tells it which files to keep for offline use.
 // The list comes from the finished build, so it can never drift from the real
 // file names. Build only: the dev server has no service worker.
 
-const SHELL = 'index.html'
+const ENTRY = 'index.html'
 
 // Chunks that are useless offline, so not worth a visitor's data: the admin portal
 // and the analytics SDK. Matched by source, because chunk names can change.
@@ -17,7 +18,9 @@ interface BuiltFile {
 
 export function filesToKeep(files: BuiltFile[]) {
   return files
-    .filter(({ fileName }) => fileName !== 'sw.js' && !fileName.endsWith('.map'))
+    .filter(
+      ({ fileName }) => fileName !== 'sw.js' && fileName !== ENTRY && !fileName.endsWith('.map')
+    )
     .filter(({ facadeModuleId }) => !ONLINE_ONLY.test(facadeModuleId ?? ''))
     .map(({ fileName }) => fileName)
     .sort()
@@ -31,7 +34,7 @@ export function serviceWorker(): Plugin {
     config: () => ({
       build: {
         rolldownOptions: {
-          input: { main: SHELL, sw: 'src/pwa/sw.ts' },
+          input: { main: ENTRY, sw: 'src/pwa/sw.ts' },
           output: {
             // The worker needs a fixed URL at the root, which also sets its scope.
             entryFileNames: (chunk: { name: string }) =>
@@ -46,7 +49,7 @@ export function serviceWorker(): Plugin {
         const worker = bundle['sw.js']
         const shell = bundle[SHELL]
         if (worker?.type !== 'chunk' || shell?.type !== 'asset') {
-          this.error('service-worker: sw.js or index.html is missing from the build')
+          this.error('service-worker: sw.js or the page shell is missing from the build')
         }
         if (worker.imports.length > 0) {
           this.error('service-worker: sw.ts must not share code with the app')

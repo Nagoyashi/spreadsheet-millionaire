@@ -1,9 +1,10 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import MarketingNav from '../marketing/MarketingNav'
 import Hero from '../marketing/Hero'
 import CalculatorShowcase from '../marketing/CalculatorShowcase'
+import SpreadsheetSteps from '../marketing/SpreadsheetSteps'
 import ValueProps from '../marketing/ValueProps'
-import ComingSoonStrip from '../marketing/ComingSoonStrip'
 import CtaBand from '../marketing/CtaBand'
 import MarketingFooter from '../marketing/MarketingFooter'
 
@@ -17,16 +18,16 @@ import MarketingFooter from '../marketing/MarketingFooter'
 // from the registry; a dark slate CTA band closes the page above the footer.
 
 export default function MarketingLandingPage({ auth }) {
-  useDocumentTitle('SpreadsheetMillionaire — Free personal finance tools and calculators')
+  useDocumentTitle(pageTitle('/'))
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
       <MarketingNav auth={auth} />
       <main>
         <Hero />
+        <SpreadsheetSteps />
         <CalculatorShowcase />
         <ValueProps />
-        <ComingSoonStrip />
         <CtaBand />
       </main>
       <MarketingFooter />

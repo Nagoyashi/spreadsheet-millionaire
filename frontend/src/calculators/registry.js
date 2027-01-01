@@ -31,6 +31,9 @@ import {
 //    runtime DB toggle. See DECISIONS.md § "MVP narrowing via `published` flag"
 //    and § "Runtime publish state".
 //
+//    `searchName` is optional: the name used in the page title when
+//    "<label> Calculator" reads wrong (see pageMeta.ts).
+//
 // 3. Add the new type string to VALID_CALC_TYPES in backend/calc_types.py.
 //    This is the single backend source — both schemas/calculator_schema.py
 //    and db_init.py import from it. Then run `python db_init.py` once to
@@ -77,6 +80,7 @@ export const CALCULATORS = [
     type: 'sankey',
     published: true,
     label: 'Cash Flow Sankey',
+    searchName: 'Cash Flow Sankey Diagram Maker',
     subtitle: 'Cash Flow Diagram',
     description:
       'Visualise where your money comes from and where it goes. Every dollar accounted for.',
