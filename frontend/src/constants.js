@@ -11,3 +11,6 @@ export const FAVOURITES_KEY = (userId) => `sm_favourites_${userId}`
 // one-shot guards for "first time ever" milestones (e.g. tracker_first_entry).
 export const ANALYTICS_SESSION_KEY = 'sm_analytics_session'
 export const ANALYTICS_ONCE_KEY = (name) => `sm_analytics_once_${name}`
+
+// Net worth read from the person's own spreadsheet, kept only if they ask for it.
+export const SPREADSHEET_NET_WORTH_KEY = 'sm_spreadsheet_net_worth'

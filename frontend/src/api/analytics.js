@@ -55,6 +55,9 @@ export const analytics = {
     once(ANALYTICS_ONCE_KEY(`tracker_first_entry_${tracker}`), () =>
       capture('tracker_first_entry', { tracker })
     ),
+  // result: the layout that was recognised, or why reading failed. Never the
+  // file's name, its contents or any amount.
+  spreadsheetOpened: (result) => capture('spreadsheet_opened', { result }),
   secondSession: () => capture('second_session'),
   upgradeViewed: (source) => capture('upgrade_viewed', { source }),
   upgradeClicked: (source) => capture('upgrade_clicked', { source }),

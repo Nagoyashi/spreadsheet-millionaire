@@ -12,7 +12,7 @@ export default function PrivacyPage({ auth }) {
   useDocumentTitle('Privacy Policy — SpreadsheetMillionaire')
 
   return (
-    <LegalLayout auth={auth} title="Privacy Policy" updated="12 July 2026">
+    <LegalLayout auth={auth} title="Privacy Policy" updated="1 January 2027">
       <p>
         This policy explains what SpreadsheetMillionaire ("we", "us") collects, why,
         and what you can do about it. We've written it against what the product
@@ -33,6 +33,13 @@ export default function PrivacyPage({ auth }) {
         the numbers you type are not sent to us unless you sign in and explicitly save
         a calculation. Calculator inputs you don't save are held only in your own
         browser.
+      </p>
+      <h3>If you open a spreadsheet</h3>
+      <p>
+        The net worth page reads your file inside your browser. The file, its name and the
+        amounts in it are not sent to us. If you choose "Remember this on this device", the
+        account names and balances are kept in your browser's storage until you turn that off,
+        close them on the page, or your browser clears them.
       </p>
       <h3>If you create an account</h3>
       <ul>
@@ -79,7 +86,7 @@ export default function PrivacyPage({ auth }) {
           something breaks. It is not analytics and does not track your behaviour.</li>
         <li><strong>PostHog (EU&nbsp;Cloud)</strong> — privacy-preserving product analytics,
           hosted in the EU. It records a small set of aggregate product events (for example,
-          that a calculator was used or an account was created) so we can see which features
+          that a calculator was used, a spreadsheet was opened or an account was created) so we can see which features
           help. It uses no automatic click or keystroke capture, does not record your screen
           or sessions, and never receives your saved calculations, financial inputs, email,
           or advertising profile.</li>

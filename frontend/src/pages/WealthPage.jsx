@@ -112,7 +112,15 @@ export default function WealthPage({ auth }) {
         <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-gray-800">Net Worth</h1>
-            <p className="text-gray-600 mt-1">Everything you own and owe, in one place.</p>
+            <p className="text-gray-600 mt-1">
+              Everything you own and owe, in one place. Prefer your own file?{' '}
+              <Link
+                to="/app/net-worth/spreadsheet"
+                className="text-blue-600 hover:text-blue-700 font-medium"
+              >
+                Open a spreadsheet
+              </Link>
+            </p>
           </div>
 
           {/* Sticky net-worth summary bar */}

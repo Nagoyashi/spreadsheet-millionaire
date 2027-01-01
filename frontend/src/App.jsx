@@ -20,6 +20,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import SettingsPage from './pages/SettingsPage'
 import WealthPage from './pages/WealthPage'
+import SpreadsheetNetWorthPage from './pages/SpreadsheetNetWorthPage'
 import IncomeExpensePage from './pages/IncomeExpensePage'
 import AdminPage from './pages/admin/AdminPage'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -166,10 +167,22 @@ export default function App() {
               // tracker (DB-backed, via /admin Overview); otherwise fall back to its
               // "coming soon" teaser. Replaces the old build-time flag. See
               // trackers.js / DECISIONS.md § "Runtime publish state".
+              // Without an account, the same address reads net worth from the
+              // person's own spreadsheet instead of asking them to sign in.
+              !publishedTypes.includes('net-worth') ? (
+                <Navigate to="/app/coming-soon/net-worth" replace />
+              ) : auth.isAuthenticated ? (
+                <WealthPage auth={auth} />
+              ) : (
+                <SpreadsheetNetWorthPage auth={auth} />
+              )
+            }
+          />
+          <Route
+            path="/app/net-worth/spreadsheet"
+            element={
               publishedTypes.includes('net-worth') ? (
-                <RequireAuth isAuthenticated={auth.isAuthenticated}>
-                  <WealthPage auth={auth} />
-                </RequireAuth>
+                <SpreadsheetNetWorthPage auth={auth} />
               ) : (
                 <Navigate to="/app/coming-soon/net-worth" replace />
               )
