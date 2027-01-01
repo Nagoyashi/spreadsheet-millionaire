@@ -40,8 +40,8 @@ tickets are pre-filed (#189–#197), not yet promoted to a milestone.
 > it for at-a-glance reading in the editor; if they disagree, the milestone wins.
 
 **Between cycles — Phase 15 shipped** (`v0.15.0` tagged 2026-07-14, milestone
-closed), followed by five build-in-public patches `v0.15.1`–`v0.15.5` (latest:
-`v0.15.5`, 2026-07-26 — snapshot editing + recurring overview; see the
+closed), followed by six build-in-public patches `v0.15.1`–`v0.15.6` (latest:
+`v0.15.6`, 2027-01-01 — calculator and tracker fixes; see the
 Patch-releases table). **Next up: Phase 16 — Billing (`v0.16.0`)**, pre-filed
 as #189–#197 plus the free/premium boundary decision (see `docs/ROADMAP.md`
 § Phase 16); deliberately **not yet opened as a milestone** — a marketing-copy
@@ -100,6 +100,7 @@ issues are the cycle's scope. Patches (`vX.Y.Z`, Z > 0) skip milestones.
 | `v0.15.3` | 2026-07-15 | Marketing redesign: the landing page moves to a light fintech design (white/gray-50/blue-600, amber brand accent) with rewritten copy, an interactive `HeroAppPreview` app miniature, light calculator showcase + tracker cards, a slate-900 CTA band, and a light restyle of the in-app sidebar (`AppSidebar`/`UserFooter`/`SavedCalculationsSidebar`). Publish defaults now mirror the completed rollout — all 12 calculators + both trackers default published (fallback + fresh-DB seed; live DBs untouched). Suite 237 frontend. → [v0.15.3](docs/releases/v0.15.3.md) |
 | `v0.15.4` | 2026-07-16 | Guide, Comparison & ETFs & Stocks draft pages (from the design handoff) live in the bundle behind a `SuperadminPreview` route gate — public visitors keep the coming-soon pages; superadmins see the drafts with an amber preview banner. Shared chrome: nav active-link state, slim footer variant, `MarketingPageHero`. Suite 257 frontend. → [v0.15.4](docs/releases/v0.15.4.md) |
 | `v0.15.5` | 2026-07-26 | Tracker history control: Net Worth snapshots become editable/deletable (`PUT`/`DELETE /snapshots/<id>`, net worth recomputed server-side, manage-list under the trend chart — #318) and the I&E Overview gains a **Recurring** panel (all active rules + next occurrence, one-click stop, edit handoff — #317). → [v0.15.5](docs/releases/v0.15.5.md) |
+| `v0.15.6` | 2027-01-01 | Calculator and tracker fixes: 0% expected return in the three FIRE calculators, Debt Payoff form without a balance, local-date snapshots (#285), in-app delete confirms (#284), single-source tracker cards (#286, #287), account session hardening. → [v0.15.6](docs/releases/v0.15.6.md) |
 
 ### ⬜ Future (prose only — not issues yet)
 
