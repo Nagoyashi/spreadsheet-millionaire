@@ -33,17 +33,23 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/90 backdrop-blur-xl border-t border-gray-200/70 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="h-16 px-2 max-w-xl mx-auto flex items-center gap-1">
+      <div className="h-16 px-2 max-w-xl mx-auto flex items-center">
         {tabs.map(({ to, label, Icon, active }) => (
           <Link
             key={to}
             to={to}
+            // Tapping the open tab again goes back to its top, as in other apps.
+            onClick={() => active && window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-current={active ? 'page' : undefined}
-            className={`flex-1 min-w-0 h-13 flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium ${active ? 'bg-blue-50 text-blue-700' : 'text-gray-600'}`}
+            className={`pressable flex-1 min-w-0 h-full flex flex-col items-center justify-center gap-1 text-[11px] leading-none font-semibold ${active ? 'text-blue-700' : 'text-gray-500'}`}
           >
-            <Icon className="w-5 h-5" />
+            <span
+              className={`w-15 h-8 rounded-full flex items-center justify-center transition-colors ${active ? 'bg-blue-100' : ''}`}
+            >
+              <Icon className="w-6 h-6" strokeWidth={active ? 2.4 : 2} />
+            </span>
             <span className="max-w-full truncate px-1">{label}</span>
           </Link>
         ))}

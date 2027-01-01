@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router'
 import { useLiveTrackers } from '../../trackers'
-import PhoneTopBar from './PhoneTopBar'
 
 // Top of the tracker pages on phones. The bottom bar has one tab for all
 // trackers, so this is where a person switches between them.
@@ -8,7 +7,7 @@ export default function TrackerTopBar() {
   const trackers = useLiveTrackers()
   return (
     <>
-      <PhoneTopBar />
+      <div className="lg:hidden pt-[env(safe-area-inset-top)]" />
       {trackers.length > 1 && (
         <nav aria-label="Trackers" className="lg:hidden px-4 pt-4">
           <div className="flex gap-1 p-1 rounded-xl bg-gray-200">

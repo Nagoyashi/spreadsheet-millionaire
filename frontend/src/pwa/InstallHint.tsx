@@ -37,7 +37,7 @@ export default function InstallHint() {
   }
 
   return (
-    <div className="mb-5 flex items-center gap-3 rounded-lg border border-gray-200 bg-white py-1 pl-4 pr-1 text-sm text-gray-700">
+    <div className="mb-5 flex items-center gap-3 rounded-2xl bg-white py-1 pl-4 pr-1 text-sm text-gray-700">
       <Smartphone className="w-4 h-4 shrink-0 text-amber-600" />
       {install ? (
         <>

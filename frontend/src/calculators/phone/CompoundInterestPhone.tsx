@@ -27,7 +27,7 @@ export default function CompoundInterestPhone({ inputs, set, results, gradient }
       results={results}
       gradient={gradient}
     >
-      <div className="bg-white rounded-lg shadow-md p-4 space-y-2.5">
+      <div className="bg-white rounded-2xl p-4 space-y-2.5">
         <p className="text-base text-gray-600">Interest is added</p>
         <SegmentedControl
           label="Interest is added"

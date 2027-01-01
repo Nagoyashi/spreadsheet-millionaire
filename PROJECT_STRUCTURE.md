@@ -174,7 +174,7 @@ frontend/
     │   ├── registry.js                     # ← ONLY file to touch when adding a calculator. Exports CALCULATORS/CALC_MAP/VALID_TYPES + DEFAULT_PUBLISHED_* (build-time fallback for the runtime publish surface)
     │   ├── usePublished.js                 # Runtime publish surface — usePublishedTypes/usePublishedCalculators (reads GET /api/calculators/published; module-store, no Context); registry defaults as fallback. invalidatePublished() after an admin toggle
     │   ├── usePublished.test.js            # vitest — fallback-to-defaults then adopt-fetched-set
-    │   ├── tileArt.ts                      # SVG pictures for the phone start screen, one per calculator
+    │   ├── CalculatorArt.tsx               # SVG pictures for phones, one per calculator, drawn to sit on its gradient
     │   ├── core/                           # Formulas as typed pure functions, shared by both layouts
     │   │   ├── types.ts                    # FieldValue + toNumber()
     │   │   ├── cashflow.ts                 # Cash Flow data shape, totals, and the guard for loaded or linked data
@@ -231,18 +231,21 @@ frontend/
     │   ├── AppFooter.jsx                  # Compact single-row legal footer (© line + Privacy/Terms/Imprint/Source) — rendered once by AppShell, so it appears on every /app page
     │   ├── phone/                         # Phone-only UI (below lg), see DECISIONS.md § "Phone layout"
     │   │   ├── BottomNav.tsx              # Main navigation on phones; the tracker tab follows the runtime publish state
-    │   │   ├── PhoneTopBar.tsx            # Brand bar of the main phone screens
-    │   │   ├── TrackerTopBar.tsx          # Same, plus a switch between the live trackers
-    │   │   ├── PhoneHome.tsx              # /app on phones: one suggestion + calculator tiles with filters
-    │   │   ├── CalculatorTile.tsx         # Picture tile (art from calculators/tileArt.ts)
+    │   │   ├── PhoneTopBar.tsx            # Large title at the top of a tab
+    │   │   ├── PhoneBackBar.tsx           # Back button + title for screens opened from a tab (settings, sign-in, coming-soon)
+    │   │   ├── TrackerTopBar.tsx          # Switch between the live trackers
+    │   │   ├── PhoneHome.tsx              # /app on phones: HomeHero + the calculators as icons, starred ones first
+    │   │   ├── HomeHero.tsx               # One calculator in its own colours: the last one opened, or a suggestion
+    │   │   ├── CalculatorTile.tsx         # A calculator as an app icon with a short name
     │   │   ├── PhoneCalculatorHeader.tsx  # Back, title, explanation sheet, save, save messages
     │   │   ├── ResultPanel.tsx            # Pinned result + chart you can drag along; chartShape.ts builds the SVG paths
     │   │   ├── SliderField.tsx            # Slider + tappable number
     │   │   ├── NumberPad.tsx              # Own number pad; numberField.ts has its rules (limits, decimals, formatting)
     │   │   ├── numberField.test.ts        # vitest — number pad rules
     │   │   ├── SegmentedControl.tsx       # Two to four choices in a row
-    │   │   ├── Sheet.tsx                  # Panel from the bottom, native <dialog>
-    │   │   └── PlanList.tsx               # Saved calculations with rename and delete (YouPage)
+    │   │   ├── Sheet.tsx                  # Panel from the bottom, native <dialog>, closes by pulling down
+    │   │   ├── PlanList.tsx               # Saved calculations with rename and delete (YouPage)
+    │   │   └── AboutList.tsx              # Legal and project links on the You tab, in place of the footer
     │   ├── AppShell.tsx                   # In-app layout shell — AppSidebar from lg up, BottomNav below, content, AppFooter. Wraps every /app page except settings and coming-soon
     │   ├── AppSidebar.jsx                 # THE shared desktop sidebar — three sibling top-level categories (Calculators expandable→muted calcs, Net Worth, Income & Expenses, all flag-gated) + collapse toggle + optional saved-calcs slot + UserFooter
     │   ├── CalculatorHeader.jsx           # Desktop header: title, save button, status pill, "New" button
@@ -259,6 +262,8 @@ frontend/
     │   ├── useAuth.js                 # login / logout / register / deleteAccount + session rehydration
     │   ├── useCalculatorData.js       # Saved-calculations CRUD via API
     │   ├── useDevicePlans.ts          # Same functions as useCalculatorData, for storage/devicePlans.ts
+    │   ├── useBack.ts                 # One screen back, or to /app when there is none
+    │   ├── useStatusBarColor.ts       # Colours the phone's status bar like the header below it (theme-color)
     │   ├── useIsPhone.ts              # True below lg; only for markup that differs, otherwise use lg: classes
     │   ├── useNetWorthData.js         # Net Worth data layer — fetches resources + summary + snapshots; CRUD methods that refetch on success
     │   ├── useIncomeExpenseData.js    # Income & Expense data layer — year/month-filtered transactions + summary + user categories; CRUD + saveMonth (monthly grid) + addCategory/setCategoryArchived/renameCategory/reorderCategories that refetch in the BACKGROUND (panels stay mounted — unsaved grid input survives)

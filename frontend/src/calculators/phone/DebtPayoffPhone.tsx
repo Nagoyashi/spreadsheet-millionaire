@@ -139,7 +139,7 @@ export default function DebtPayoffPhone({
           ]}
         />
 
-        <div className="bg-white rounded-lg shadow-md px-4 pt-1 pb-3">
+        <div className="bg-white rounded-2xl px-4 pt-1 pb-3">
           <SliderField
             field={EXTRA}
             value={inputs.extra_payment}
@@ -149,7 +149,7 @@ export default function DebtPayoffPhone({
           <p className="text-sm text-gray-600">{effect}</p>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md overflow-hidden divide-y divide-gray-100">
+        <div className="bg-white rounded-2xl overflow-hidden divide-y divide-gray-100">
           {inputs.debts.map((debt) => (
             <button
               key={debt.id}

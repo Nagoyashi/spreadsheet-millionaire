@@ -1,6 +1,7 @@
 import { Ellipsis } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import CalculatorArt from '../../calculators/CalculatorArt'
 import { CALC_MAP } from '../../calculators/registry'
 import Sheet from './Sheet'
 
@@ -44,7 +45,7 @@ export default function PlanList({ plans, onRename, onDelete }: Props) {
 
   return (
     <>
-      <ul className="bg-white rounded-xl shadow-sm divide-y divide-gray-100">
+      <ul className="bg-white rounded-2xl divide-y divide-gray-100">
         {plans.map((plan) => {
           const calc = CALC_MAP[plan.calc_type]
           return (
@@ -56,9 +57,9 @@ export default function PlanList({ plans, onRename, onDelete }: Props) {
               >
                 {calc && (
                   <span
-                    className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center text-white bg-linear-to-r ${calc.gradient}`}
+                    className={`w-12 h-12 shrink-0 rounded-xl p-1 bg-linear-to-br ${calc.gradient}`}
                   >
-                    <calc.Icon className="w-5 h-5" />
+                    <CalculatorArt type={calc.type} className="w-full h-full" />
                   </span>
                 )}
                 <span className="min-w-0">

@@ -1,6 +1,8 @@
 import { ChevronLeft, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
+import { useBack } from '../../hooks/useBack'
+import { useGradientStatusBar } from '../../hooks/useStatusBarColor'
 import Sheet from './Sheet'
 
 const TOAST_MS = 5000
@@ -32,8 +34,8 @@ export default function PhoneCalculatorHeader({
   onSave,
   onSaveAsNew,
 }: Props) {
-  const navigate = useNavigate()
-  const { key } = useLocation()
+  useGradientStatusBar(gradient, 0.85)
+  const back = useBack()
   const [sheet, setSheet] = useState<'explainer' | 'save' | null>(null)
   const [savedToast, setSavedToast] = useState(false)
 
@@ -59,10 +61,9 @@ export default function PhoneCalculatorHeader({
           <div className="h-14 max-w-xl mx-auto pl-1 pr-3 flex items-center">
             <button
               type="button"
-              // "default" means this is the first screen, so there is nothing to go back to.
-              onClick={() => (key === 'default' ? navigate('/app') : navigate(-1))}
+              onClick={back}
               aria-label="Back"
-              className="w-11 h-11 shrink-0 flex items-center justify-center"
+              className="pressable w-11 h-11 shrink-0 flex items-center justify-center"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -74,7 +75,7 @@ export default function PhoneCalculatorHeader({
               type="button"
               onClick={() => setSheet('explainer')}
               aria-label={explainer.heading}
-              className="w-11 h-11 shrink-0 flex items-center justify-center"
+              className="pressable w-11 h-11 shrink-0 flex items-center justify-center"
             >
               <Info className="w-5 h-5" />
             </button>
@@ -82,7 +83,7 @@ export default function PhoneCalculatorHeader({
               type="button"
               disabled={saveDisabled}
               onClick={() => (activeName ? setSheet('save') : onSave())}
-              className="ml-auto shrink-0 h-9 px-4 rounded-lg bg-white text-gray-900 text-sm font-semibold disabled:opacity-60"
+              className="pressable ml-auto shrink-0 h-9 px-4 rounded-full bg-white text-gray-900 text-sm font-semibold disabled:opacity-60"
             >
               {saveStatus === 'saving' ? 'Saving…' : 'Save'}
             </button>

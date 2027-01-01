@@ -135,7 +135,7 @@ export default function CashflowPhone(props: Props) {
       </ResultFrame>
 
       <div className="max-w-xl mx-auto p-4 space-y-4">
-        <section className="bg-white rounded-lg shadow-md overflow-hidden divide-y divide-gray-100">
+        <section className="bg-white rounded-2xl overflow-hidden divide-y divide-gray-100">
           <h2 className="min-h-13 px-4 flex items-center justify-between text-base font-bold text-gray-800">
             Income <span className="tabular-nums">{show(sums.income)}</span>
           </h2>
@@ -146,7 +146,7 @@ export default function CashflowPhone(props: Props) {
         {expenseGroups.map((group, i) => (
           <section
             key={group.id}
-            className="bg-white rounded-lg shadow-md overflow-hidden divide-y divide-gray-100"
+            className="bg-white rounded-2xl overflow-hidden divide-y divide-gray-100"
           >
             <h2>
               <button
@@ -170,10 +170,10 @@ export default function CashflowPhone(props: Props) {
           </section>
         ))}
 
-        <div className="bg-white rounded-lg shadow-md">{addRow('Add a group', groups.add)}</div>
+        <div className="bg-white rounded-2xl">{addRow('Add a group', groups.add)}</div>
 
         {sums.income > 0 && (
-          <section className="bg-white rounded-lg shadow-md p-4">
+          <section className="bg-white rounded-2xl p-4">
             <h2 className="text-base font-bold text-gray-800">Where it goes</h2>
             <SankeyChart
               incomeSources={incomeSources}
@@ -185,7 +185,7 @@ export default function CashflowPhone(props: Props) {
           </section>
         )}
 
-        <section className="bg-white rounded-lg shadow-md p-4 space-y-2.5">
+        <section className="bg-white rounded-2xl p-4 space-y-2.5">
           <p className="text-base text-gray-600">Currency</p>
           <SegmentedControl
             label="Currency"

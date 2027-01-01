@@ -62,11 +62,11 @@ export default function ThisMonthPage({ auth }: { auth: Auth }) {
 
   return (
     <AppShell auth={auth}>
-      <PhoneTopBar />
-      <main className="w-full max-w-xl mx-auto p-4 lg:p-6 space-y-4">
+      <PhoneTopBar title="This month" />
+      <main className="w-full max-w-xl mx-auto px-4 pb-6 lg:p-6 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">This month</h1>
-          <p className="mt-1 text-base text-gray-600">A short money check, once a month.</p>
+          <h1 className="hidden lg:block mb-1 text-2xl font-bold text-gray-800">This month</h1>
+          <p className="text-base text-gray-600">A short money check, once a month.</p>
         </div>
 
         <ol aria-label={`Months of ${year}`} className="grid grid-cols-6 gap-2">
@@ -86,7 +86,7 @@ export default function ThisMonthPage({ auth }: { auth: Auth }) {
           })}
         </ol>
 
-        <ul className="bg-white rounded-xl shadow-sm divide-y divide-gray-100">
+        <ul className="bg-white rounded-2xl divide-y divide-gray-100">
           {steps.map(({ id, title, text, to }) => {
             const checked = isDone(current, id)
             return (
@@ -96,7 +96,7 @@ export default function ThisMonthPage({ auth }: { auth: Auth }) {
                   checked={checked}
                   onChange={() => toggle(id)}
                   aria-label={`Done: ${title}`}
-                  className="w-6 h-6 my-5 ml-4 shrink-0 accent-blue-600"
+                  className="round-check my-5 ml-4 shrink-0"
                 />
                 <Link to={to} className="flex-1 min-h-18 px-4 flex items-center gap-3">
                   <span className="flex-1">

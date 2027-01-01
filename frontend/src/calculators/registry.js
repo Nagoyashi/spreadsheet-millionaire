@@ -31,7 +31,9 @@ import {
 //    runtime DB toggle. See DECISIONS.md § "MVP narrowing via `published` flag"
 //    and § "Runtime publish state".
 //
-//    `question` is the plain question the calculator answers, shown on phones.
+//    `question` is the plain question the calculator answers and `tileName` a
+//    plain name of one or two words, both shown on phones. The picture on the
+//    tile is in CalculatorArt.tsx.
 //    The phone layout fills the screen itself, see calculators/phone/.
 //    A calculator made of number fields only needs a view for FieldsPhone.
 //
@@ -46,6 +48,7 @@ export const CALCULATORS = [
   {
     type: 'fire',
     published: true,
+    tileName: 'Retire early',
     question: 'When can I stop working?',
     label: 'FIRE Calculator',
     subtitle: 'Financial Independence',
@@ -64,6 +67,7 @@ export const CALCULATORS = [
   {
     type: 'compound',
     published: true,
+    tileName: 'Grow savings',
     question: 'What will my savings grow to?',
     label: 'Compound Interest',
     subtitle: 'Wealth Growth',
@@ -82,6 +86,7 @@ export const CALCULATORS = [
   {
     type: 'sankey',
     published: true,
+    tileName: 'Cash flow',
     question: 'Where does my money go?',
     label: 'Cash Flow Sankey',
     subtitle: 'Cash Flow Diagram',
@@ -101,6 +106,7 @@ export const CALCULATORS = [
   {
     type: 'investment_fee',
     published: true,
+    tileName: 'Fund fees',
     question: 'What do fund fees cost me?',
     label: 'Investment Fee Impact',
     subtitle: 'Fee Comparison',
@@ -120,6 +126,7 @@ export const CALCULATORS = [
   {
     type: 'inflation',
     published: true,
+    tileName: 'Inflation',
     question: 'What will my money be worth?',
     label: 'Inflation Calculator',
     subtitle: 'Purchasing Power',
@@ -139,6 +146,7 @@ export const CALCULATORS = [
   {
     type: 'dividend',
     published: true,
+    tileName: 'Dividends',
     question: 'What income could I build?',
     label: 'Dividend Calculator',
     subtitle: 'Passive Income',
@@ -158,6 +166,7 @@ export const CALCULATORS = [
   {
     type: 'withdrawal',
     published: true,
+    tileName: 'Make it last',
     question: 'How long will my money last?',
     label: 'Withdrawal Plan',
     subtitle: 'Decumulation',
@@ -177,6 +186,7 @@ export const CALCULATORS = [
   {
     type: 'debt_payoff',
     published: true,
+    tileName: 'Clear debt',
     question: 'When will I be debt-free?',
     label: 'Debt Payoff',
     subtitle: 'Avalanche vs Snowball',
@@ -196,6 +206,7 @@ export const CALCULATORS = [
   {
     type: 'mortgage',
     published: true,
+    tileName: 'Mortgage',
     question: 'What would I pay a month?',
     label: 'Mortgage Calculator',
     subtitle: 'Home Loan',
@@ -214,6 +225,7 @@ export const CALCULATORS = [
   {
     type: 'coast_fire',
     published: true,
+    tileName: 'Stop saving',
     question: 'When can I stop saving?',
     label: 'Coast FIRE',
     subtitle: 'Semi-Retirement Path',
@@ -233,6 +245,7 @@ export const CALCULATORS = [
   {
     type: 'emergency_fund',
     published: true,
+    tileName: 'Safety net',
     question: 'How much should I keep aside?',
     label: 'Emergency Fund',
     subtitle: 'Financial Safety Net',
@@ -252,6 +265,7 @@ export const CALCULATORS = [
   {
     type: 'barista_fire',
     published: true,
+    tileName: 'Go part-time',
     question: 'What if I work part-time?',
     label: 'Barista FIRE',
     subtitle: 'Semi-Retirement',

@@ -1,16 +1,10 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router'
-
-// Top of the main phone screens. Desktop gets the brand from the sidebar.
-export default function PhoneTopBar({ children }: { children?: ReactNode }) {
+// The large title at the top of a tab on phones. It scrolls away with the page.
+export default function PhoneTopBar({ title }: { title: string }) {
   return (
-    <header className="lg:hidden bg-white border-b border-gray-200 pt-[env(safe-area-inset-top)]">
-      <div className="h-14 px-4 flex items-center justify-between gap-3">
-        <Link to="/" className="text-lg font-bold text-gray-900 tracking-tight">
-          Spreadsheet<span className="text-amber-600">Millionaire</span>
-        </Link>
-        {children}
-      </div>
+    <header className="lg:hidden pt-[env(safe-area-inset-top)]">
+      <h1 className="w-full max-w-xl mx-auto px-4 pt-5 pb-3 text-[32px] leading-10 font-bold tracking-tight text-gray-900">
+        {title}
+      </h1>
     </header>
   )
 }

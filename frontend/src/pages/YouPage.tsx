@@ -1,11 +1,13 @@
 import { Link } from 'react-router'
 import AppShell from '../components/AppShell'
+import AboutList from '../components/phone/AboutList'
 import PhoneTopBar from '../components/phone/PhoneTopBar'
 import PlanList, { type Plan } from '../components/phone/PlanList'
 import UserFooter from '../components/UserFooter'
 import { useCalculatorData } from '../hooks/useCalculatorData'
 import { useDevicePlans } from '../hooks/useDevicePlans'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import InstallHint from '../pwa/InstallHint'
 import type { Auth } from '../types'
 
 // Saved calculations and the account, in one place. On phones this is the last
@@ -19,9 +21,11 @@ export default function YouPage({ auth }: { auth: Auth }) {
 
   return (
     <AppShell auth={auth}>
-      <PhoneTopBar />
-      <main className="w-full max-w-xl mx-auto p-4 lg:p-6 space-y-6">
-        <h1 className="text-2xl font-bold text-gray-800">Your saved calculations</h1>
+      <PhoneTopBar title="You" />
+      <main className="w-full max-w-xl mx-auto px-4 pb-6 lg:p-6 space-y-6">
+        <h1 className="hidden lg:block text-2xl font-bold text-gray-800">
+          Your saved calculations
+        </h1>
 
         {auth.isAuthenticated && (
           <section className="space-y-2">
@@ -78,7 +82,7 @@ export default function YouPage({ auth }: { auth: Auth }) {
         )}
 
         {isGuest && !auth.unknown && (
-          <section className="bg-white rounded-xl shadow-sm p-5">
+          <section className="bg-white rounded-2xl p-5">
             <h2 className="text-lg font-bold text-gray-800">Use it on more than one device</h2>
             <p className="mt-1 text-base text-gray-600">
               With a free account you can open your saved calculations anywhere.
@@ -86,13 +90,13 @@ export default function YouPage({ auth }: { auth: Auth }) {
             <div className="mt-4 flex gap-3">
               <Link
                 to="/register"
-                className="flex-1 h-12 rounded-lg bg-blue-600 text-white font-semibold flex items-center justify-center"
+                className="flex-1 pressable h-12 rounded-xl bg-blue-600 text-white font-semibold flex items-center justify-center"
               >
                 Create account
               </Link>
               <Link
                 to="/login"
-                className="flex-1 h-12 rounded-lg border border-gray-300 text-gray-800 font-semibold flex items-center justify-center"
+                className="flex-1 pressable h-12 rounded-xl border border-gray-300 text-gray-800 font-semibold flex items-center justify-center"
               >
                 Sign in
               </Link>
@@ -101,10 +105,15 @@ export default function YouPage({ auth }: { auth: Auth }) {
         )}
 
         {auth.isAuthenticated && (
-          <section className="lg:hidden bg-white rounded-xl shadow-sm p-4">
+          <section className="lg:hidden bg-white rounded-2xl p-4">
             <UserFooter auth={auth} variant="roomy" />
           </section>
         )}
+
+        <div className="lg:hidden">
+          <InstallHint />
+          <AboutList />
+        </div>
       </main>
     </AppShell>
   )

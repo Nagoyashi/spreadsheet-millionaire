@@ -15,7 +15,7 @@ interface Props {
 }
 
 // The in-app layout shell, used by every /app page: the shared AppSidebar from
-// `lg` up, the BottomNav below it, and the page content with the footer.
+// `lg` up with the footer, the BottomNav below it, and the page content.
 
 export default function AppShell({ auth, sidebar = null, bottomNav = true, children }: Props) {
   const { pathname } = useLocation()
@@ -36,10 +36,19 @@ export default function AppShell({ auth, sidebar = null, bottomNav = true, child
 
       {/* `clip`, not `hidden`: hidden would stop sticky headers from sticking. */}
       <div
-        className={`flex-1 min-w-0 flex flex-col bg-gray-100 min-h-screen overflow-x-clip lg:pb-0 ${bottomNav ? 'pb-[calc(4rem+env(safe-area-inset-bottom))]' : 'pb-[env(safe-area-inset-bottom)]'}`}
+        className={`app-screen flex-1 min-w-0 flex flex-col bg-gray-100 min-h-screen overflow-x-clip lg:pb-0 ${bottomNav ? 'pb-[calc(4rem+env(safe-area-inset-bottom))]' : 'pb-[env(safe-area-inset-bottom)]'}`}
       >
-        {children}
-        <AppFooter />
+        {/* A calculator slides in over the start screen; tabs only fade. */}
+        <div
+          key={pathname}
+          className={`flex-1 flex flex-col ${bottomNav ? 'screen-fade' : 'screen-push'}`}
+        >
+          {children}
+        </div>
+        {/* Phones have these links on the "You" tab. */}
+        <div className="hidden lg:block">
+          <AppFooter />
+        </div>
       </div>
 
       {bottomNav && <BottomNav />}

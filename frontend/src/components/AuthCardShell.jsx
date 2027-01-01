@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import PhoneBackBar from './phone/PhoneBackBar'
 
 // Presentational shell for the auth-family pages: the gray full-height page,
 // the top bar with the logo, and the centered white card with a badge, title,
@@ -23,17 +24,18 @@ import { Link } from 'react-router'
 
 export default function AuthCardShell({ badge, badgeClass, title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
-      {/* Top bar */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+    <div className="app-screen min-h-screen bg-gray-100 flex flex-col overflow-x-clip">
+      {/* Phones get a way back and the form on the page itself, without a card. */}
+      <PhoneBackBar />
+      <header className="hidden lg:block bg-white border-b border-gray-200 px-6 py-4">
         <Link to="/" className="text-xl font-bold text-gray-800 tracking-tight">
           Spreadsheet<span className="text-amber-400">Millionaire</span>
         </Link>
       </header>
 
       {/* Centered card */}
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="bg-white rounded-lg shadow-md p-8 w-full max-w-sm">
+      <div className="screen-push flex-1 flex justify-center px-5 pt-4 pb-12 lg:items-center lg:px-4 lg:py-12">
+        <div className="w-full lg:bg-white lg:rounded-lg lg:shadow-md lg:p-8 max-w-sm">
           <div className="mb-6">
             {badge && (
               <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${badgeClass}`}>
