@@ -51,7 +51,7 @@ def register():
     Body: { email, password }
     Returns 201 + user object on success.
     """
-    if session.get("user_id"):
+    if get_current_user():
         return jsonify({"error": "Already logged in."}), 400
 
     try:
@@ -87,7 +87,7 @@ def login():
     Body: { email, password }
     Returns 200 + user object on success.
     """
-    if session.get("user_id"):
+    if get_current_user():
         return jsonify({"error": "Already logged in."}), 400
 
     try:
@@ -288,6 +288,9 @@ def change_password():
         return jsonify({"error": "Current password is incorrect."}), 401
 
     User.update_password(user.id, data["new_password"])
+    # The update revoked every session for this account; re-issue this one so the
+    # user stays logged in here while all other devices are logged out.
+    set_session(User.get_by_id(user.id))
     return jsonify({"message": "Password updated."}), 200
 
 

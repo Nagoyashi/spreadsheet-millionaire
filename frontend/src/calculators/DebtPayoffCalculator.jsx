@@ -90,45 +90,11 @@ function calculate(inputs) {
   return { avalanche, snowball, totalDebt, interestSaved, monthsSaved, chartData }
 }
 
-export default function DebtPayoffCalculator({ initialData, onDataChange }) {
-  // setInputs is exposed alongside set() for the array operations below
-  // (add/remove/update debt) which need to mutate a nested array.
-  const { inputs, setInputs } = useCalculatorInputs({
-    defaults: DEFAULTS,
-    initialData,
-    onDataChange,
-    calcType: 'debt_payoff',
-  })
-
-  const results = calculate(inputs)
-
-  function addDebt() {
-    setInputs(prev => ({
-      ...prev,
-      debts: [...prev.debts, { id: Date.now(), name: 'New Debt', balance: 0, rate: 0, minimum: 0 }],
-    }))
-  }
-
-  function removeDebt(id) {
-    setInputs(prev => ({ ...prev, debts: prev.debts.filter(d => d.id !== id) }))
-  }
-
-  function updateDebt(id, field, value) {
-    setInputs(prev => ({
-      ...prev,
-      debts: prev.debts.map(d => d.id === id ? { ...d, [field]: value } : d),
-    }))
-  }
-
-  if (!results) return (
-    <div className="bg-white rounded-lg shadow-md p-6 text-center text-gray-400 text-sm">
-      Add at least one debt with a balance to see results.
-    </div>
-  )
-
+// Everything derived from the debts. Separate from the inputs, which must stay
+// mounted when there is nothing to calculate yet.
+function DebtResults({ results }) {
   return (
-    <div className="space-y-6">
-
+    <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Total Debt"
@@ -224,6 +190,50 @@ export default function DebtPayoffCalculator({ initialData, onDataChange }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+    </>
+  )
+}
+
+export default function DebtPayoffCalculator({ initialData, onDataChange }) {
+  // setInputs is exposed alongside set() for the array operations below
+  // (add/remove/update debt) which need to mutate a nested array.
+  const { inputs, setInputs } = useCalculatorInputs({
+    defaults: DEFAULTS,
+    initialData,
+    onDataChange,
+    calcType: 'debt_payoff',
+  })
+
+  const results = calculate(inputs)
+
+  function addDebt() {
+    setInputs(prev => ({
+      ...prev,
+      debts: [...prev.debts, { id: Date.now(), name: 'New Debt', balance: 0, rate: 0, minimum: 0 }],
+    }))
+  }
+
+  function removeDebt(id) {
+    setInputs(prev => ({ ...prev, debts: prev.debts.filter(d => d.id !== id) }))
+  }
+
+  function updateDebt(id, field, value) {
+    setInputs(prev => ({
+      ...prev,
+      debts: prev.debts.map(d => d.id === id ? { ...d, [field]: value } : d),
+    }))
+  }
+
+  return (
+    <div className="space-y-6">
+
+      {results ? (
+        <DebtResults results={results} />
+      ) : (
+        <div className="bg-white rounded-lg shadow-md p-6 text-center text-gray-400 text-sm">
+          Add at least one debt with a balance to see results.
+        </div>
+      )}
 
       {/* Debt inputs */}
       <div className="bg-white rounded-lg shadow-md p-6">

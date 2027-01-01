@@ -90,9 +90,9 @@
 
 ## Account tiers, suspension & the admin audit log
 
-**TL;DR:** Tier is a single `users.tier` enum (`free`/`pro`/`elite`, single-sourced in `user_tiers.py`); `users.suspended` blocks login; every admin tier/suspend change appends to an `admin_audit_log` (write-only for now). Set from the admin Users screen.
+**TL;DR:** Tier is a single `users.tier` enum (`free`/`pro`/`elite`, single-sourced in `user_tiers.py`); `users.suspended` blocks login and live sessions; every admin tier/suspend change appends to an `admin_audit_log` (write-only for now). Set from the admin Users screen.
 
-**Decision:** `users.tier TEXT DEFAULT 'free'` (CHECK from `user_tiers.USER_TIERS`, the `calc_types.py` single-source pattern) + `users.suspended BOOLEAN` + `users.last_login_at TIMESTAMPTZ` (stamped on login). During beta everyone is `free` and billing is off — tiers are **manual comp** an admin sets, with **no entitlement enforcement yet** (the Freemium gate is the deferred `v0.14.0` product-review decision). Suspension is real: a suspended account is blocked at login (403, checked only after the password verifies so it doesn't leak which emails exist), and an admin can't suspend their own account (lockout guard). Tier/suspend mutations go through `PATCH /api/admin/users/:id` and each append an `admin_audit_log` row (`admin_user_id`, `action`, `target_user_id`, JSONB `detail` with before/after). The audit log is **write-only this phase** — surfacing "this account's history" is a later read-side feature (the `target_user_id` index is already there).
+**Decision:** `users.tier TEXT DEFAULT 'free'` (CHECK from `user_tiers.USER_TIERS`, the `calc_types.py` single-source pattern) + `users.suspended BOOLEAN` + `users.last_login_at TIMESTAMPTZ` (stamped on login). During beta everyone is `free` and billing is off — tiers are **manual comp** an admin sets, with **no entitlement enforcement yet** (the Freemium gate is the deferred `v0.14.0` product-review decision). Suspension is real: a suspended account is blocked at login (403, checked only after the password verifies so it doesn't leak which emails exist) and loses access on its live sessions at the next request (§ "Session revocation"), and an admin can't suspend their own account (lockout guard). Tier/suspend mutations go through `PATCH /api/admin/users/:id` and each append an `admin_audit_log` row (`admin_user_id`, `action`, `target_user_id`, JSONB `detail` with before/after). The audit log is **write-only this phase** — surfacing "this account's history" is a later read-side feature (the `target_user_id` index is already there).
 
 **Why store the audit detail as JSONB:** `{"from":"free","to":"pro"}` is queryable later without a column-per-action-type schema, and psycopg adapts a dict directly. The two user FKs are `ON DELETE SET NULL` so the trail outlives the accounts it describes.
 
@@ -571,6 +571,18 @@
 
 **Login timing (#35):** `login` short-circuited when the email didn't exist, skipping the bcrypt comparison — measurably faster, leaking account existence despite the uniform message. It now runs `User.dummy_password_check` (a `bcrypt.checkpw` against a fixed import-time dummy hash) on the not-found path, so both branches cost about the same. Response message/status unchanged; rate limiting (20/hr, 5/min) already bounds the channel.
 
+## Session revocation
+
+**TL;DR:** `users.session_version` is stamped into each session. A password change or reset increments it, so older sessions stop working. Suspension and deletion cut off live sessions too.
+
+**Decision:** `get_current_user()` is the single definition of a valid session: the account exists, isn't suspended, and the session's `session_version` matches the row. `login_required`, the admin gates, `/status`, login and register all go through it. An invalid session gets a 401 (the admin portal keeps its 404) and is cleared. `User.update_password` changes the hash and increments the version in one statement. `change-password` then re-issues the current session, so the user stays logged in on that device only.
+
+**Why:** Changing a password is what people do when they suspect someone else is in their account. This replaces two earlier choices: accepting that a reset left other sessions alive for up to 30 days, and enforcing suspension only at login. A version counter needs no index of sessions by user in Redis, which was the original reason not to revoke.
+
+**Cost:** One primary-key lookup per authenticated request, on the connection the request opens anyway.
+
+**Rollout:** Sessions without a stored version count as version 0, the column default, so deploying this logs nobody out.
+
 ## Account deletion requires password re-confirmation
 
 **TL;DR:** `DELETE /api/auth/account` checks the password. Deletion itself goes through the explicit service below (§ "Account deletion — explicit, verified cascade").
@@ -618,7 +630,7 @@
 
 **Accepted limitation — timing, not constant-time:** The uniform body is byte-identical, but the endpoint is not perfectly constant-time: a registered email incurs the Resend send latency that a non-existent one doesn't. Flattening that fully would require backgrounding the send (a job queue / thread), which we judged not worth new infrastructure for an endpoint already capped at `3/hour` per IP. This matches `login`'s existing posture (it also short-circuits when the user doesn't exist). The uniform body + tight rate limit are the primary protections; the residual timing side-channel is accepted. Revisit if a cheap background-send path appears.
 
-**Accepted limitation — sessions not force-revoked:** A successful reset updates the bcrypt hash and invalidates outstanding reset tokens, but does **not** revoke already-logged-in sessions elsewhere. Flask sessions live in Redis keyed by session id, not indexed per-user, so there's no efficient "log out all this user's sessions." The password change itself is the protection — an attacker with a live stolen session keeps it until it expires (30 days) or the user logs out, but can no longer re-authenticate. Revisit if per-user session revocation becomes a requirement (it would mean indexing sessions by user id).
+**Sessions after a reset:** every live session for the account is revoked. See § "Session revocation".
 
 **Reuse, not redefinition:** The new-password rules come from the existing `validate_password` in `user_schema.py` (extracted from `RegisterSchema` so there's exactly one copy). `change-email`'s duplicate-email response is byte-identical to `register`'s `409` — matching register's existing enumeration posture rather than inventing a new one.
 

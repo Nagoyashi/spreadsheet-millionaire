@@ -155,7 +155,8 @@ def init_db() -> None:
             # Account tier (freemium) + suspension + last-login — managed from the
             # admin Users screen (Phase 12). All additive/idempotent. tier defaults
             # to 'free' (beta: everyone free, billing off); the tier CHECK is
-            # rebuilt below from user_tiers.USER_TIERS. suspended blocks login.
+            # rebuilt below from user_tiers.USER_TIERS. suspended blocks login
+            # and every authenticated request on a live session.
             # last_login_at is stamped on each successful login (nullable until the
             # account's first post-migration login).
             cur.execute(
@@ -170,6 +171,13 @@ def init_db() -> None:
             cur.execute("""
                 ALTER TABLE users
                     ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ
+            """)
+            # Session generation: each session carries the value it was issued
+            # under, and a password change/reset increments it, which revokes every
+            # older session. See DECISIONS.md § "Session revocation".
+            cur.execute("""
+                ALTER TABLE users
+                    ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0
             """)
             _rebuild_check(cur, "users", "users_tier_check", _in_check("tier", USER_TIERS))
 
