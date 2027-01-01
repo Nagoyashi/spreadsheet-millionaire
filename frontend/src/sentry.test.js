@@ -5,6 +5,9 @@ import { describe, it, expect, vi } from 'vitest'
 // dev/CI. Mock the SDK so we can assert init is never called.
 vi.mock('@sentry/react', () => ({
   init: vi.fn(),
+  addBreadcrumb: vi.fn(),
+  captureException: vi.fn(),
+  setUser: vi.fn(),
 }))
 
 import * as SentrySDK from '@sentry/react'

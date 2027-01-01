@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { MailCheck } from 'lucide-react'
 import AuthCardShell from '../components/AuthCardShell'
 import { authApi } from '../api/authApi'
@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
             required
             autoFocus
             placeholder="you@example.com"
-            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
+            className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
           />
         </div>
 

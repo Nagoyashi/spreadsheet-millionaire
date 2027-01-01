@@ -1,9 +1,9 @@
-import { posthog } from '../posthog'
+import { withPostHog } from '../posthog'
 
 // Central activation-funnel instrumentation (#177). Every funnel event is a named
 // helper here so call sites stay declarative and the event names + payload shapes
-// live in one place. All helpers no-op unless PostHog actually loaded (no
-// VITE_POSTHOG_KEY → posthog.__loaded is false), so callers need no guard.
+// live in one place. All helpers no-op without VITE_POSTHOG_KEY (withPostHog
+// never runs its callback), so callers need no guard.
 // Payloads carry only non-PII dimensions (invariant 8): calc_type, tracker,
 // source — never an email or a financial value.
 //
@@ -14,12 +14,10 @@ import { posthog } from '../posthog'
 // storage needs the visitor's consent (§ 25 TDDDG), and the privacy page says
 // there is none. See DECISIONS.md § "Analytics store nothing on the device".
 
-const ready = () => Boolean(posthog.__loaded)
-
 function capture(event, props) {
-  if (!ready()) return
-  if (props === undefined) posthog.capture(event)
-  else posthog.capture(event, props)
+  withPostHog((posthog) =>
+    props === undefined ? posthog.capture(event) : posthog.capture(event, props)
+  )
 }
 
 export const analytics = {
@@ -27,10 +25,10 @@ export const analytics = {
   // connects calculator_used → account_created for one person. id only — no email
   // is ever sent to PostHog.
   identify: (userId) => {
-    if (ready() && userId != null) posthog.identify(String(userId))
+    if (userId != null) withPostHog((posthog) => posthog.identify(String(userId)))
   },
   reset: () => {
-    if (ready()) posthog.reset()
+    withPostHog((posthog) => posthog.reset())
   },
 
   calculatorUsed: (calcType) => capture('calculator_used', { calc_type: calcType }),

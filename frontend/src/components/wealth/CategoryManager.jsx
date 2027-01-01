@@ -120,7 +120,7 @@ export default function CategoryManager({ config, items, onAdd, onUpdate, onDele
                         <span className="inline-flex items-center gap-1">
                           <button
                             onClick={() => confirmDelete(row)}
-                            className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded bg-red-50"
+                            className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded-sm bg-red-50"
                           >
                             Delete?
                           </button>
@@ -199,7 +199,7 @@ export default function CategoryManager({ config, items, onAdd, onUpdate, onDele
                   <select
                     value={form[f.name]}
                     onChange={(e) => setField(f.name, e.target.value)}
-                    className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   >
                     {f.options.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -212,7 +212,7 @@ export default function CategoryManager({ config, items, onAdd, onUpdate, onDele
                     type={f.type === 'date' ? 'date' : 'text'}
                     value={form[f.name]}
                     onChange={(e) => setField(f.name, e.target.value)}
-                    className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                   />
                 )}
               </div>

@@ -46,7 +46,7 @@ function relative(iso) {
 function Badge({ label, color, bg }) {
   return (
     <span
-      className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide"
+      className="inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-wide"
       style={{ color, background: bg }}
     >
       {label}
@@ -311,7 +311,7 @@ export default function AdminUsers({ auth }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by email or name…"
-            className="w-full bg-white border border-[#e2e5e9] rounded-[10px] pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#f5b829]"
+            className="w-full bg-white border border-[#e2e5e9] rounded-[10px] pl-9 pr-3 py-2.5 text-sm outline-hidden focus:border-[#f5b829]"
           />
         </div>
         <div className="flex items-center gap-2">

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 
 // Dark closing CTA band above the footer: slate-900 canvas, one decorative
@@ -47,10 +47,10 @@ export default function CtaBand() {
       </svg>
 
       <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-[104px] text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber-400 mb-3.5">
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-3.5">
           Free · No signup to calculate
         </p>
-        <h2 className="text-3xl sm:text-[40px] font-bold tracking-[-0.025em] text-white">
+        <h2 className="text-3xl sm:text-[40px] font-bold tracking-tight text-white">
           Your numbers are waiting.
         </h2>
         <p className="mt-4 mx-auto max-w-[460px] text-[17px] leading-relaxed text-slate-400">

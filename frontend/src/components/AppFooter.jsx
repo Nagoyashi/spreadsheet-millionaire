@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import { Github } from 'lucide-react'
+import { Link } from 'react-router'
+import GithubIcon from './ui/GithubIcon'
 import { GITHUB_URL } from '../marketing/links'
 
 // Legal/footer chrome for the in-app surface. Rendered once by AppShell, so it
@@ -37,7 +37,7 @@ export default function AppFooter() {
             rel="noreferrer"
             className={`inline-flex items-center gap-1.5 ${linkCls}`}
           >
-            <Github className="w-3.5 h-3.5" />
+            <GithubIcon className="w-3.5 h-3.5" />
             Source
           </a>
         </nav>

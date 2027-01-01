@@ -147,7 +147,7 @@ export default function InflationCalculator({ initialData, onDataChange }) {
             <NumInput label="Time Period"    suffix="yrs"               value={inputs.years}           onChange={set('years')}           min={1} max={100} step={1} />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-red-50 to-amber-50 border border-red-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-red-50 to-amber-50 border border-red-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               At <strong className="text-gray-800">{inputs.inflation_rate}%</strong> inflation,

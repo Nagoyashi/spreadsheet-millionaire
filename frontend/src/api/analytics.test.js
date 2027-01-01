@@ -1,18 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-// Mock the SDK wrapper so we can assert on capture()/identify() without a real
-// PostHog client. __loaded=true simulates "a key was set and init ran"; the
-// no-op-without-key gate itself is covered in posthog.test.js.
-vi.mock('../posthog', () => ({
-  posthog: {
-    __loaded: true,
-    capture: vi.fn(),
-    identify: vi.fn(),
-    reset: vi.fn(),
-  },
-}))
+// Run withPostHog callbacks against a fake client so we can assert on
+// capture()/identify(). The no-op-without-key gate is covered in posthog.test.js.
+const posthog = vi.hoisted(() => ({ capture: vi.fn(), identify: vi.fn(), reset: vi.fn() }))
+vi.mock('../posthog', () => ({ withPostHog: (fn) => fn(posthog) }))
 
-import { posthog } from '../posthog'
 import { analytics } from './analytics'
 
 beforeEach(() => {

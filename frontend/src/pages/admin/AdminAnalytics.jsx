@@ -248,7 +248,7 @@ export default function AdminAnalytics() {
         <select
           value={range}
           onChange={(e) => setRange(e.target.value)}
-          className="bg-white border border-[#e2e5e9] rounded-[10px] px-3 py-2 text-sm outline-none focus:border-[#f5b829]"
+          className="bg-white border border-[#e2e5e9] rounded-[10px] px-3 py-2 text-sm outline-hidden focus:border-[#f5b829]"
         >
           {RANGES.map((r) => (
             <option key={r.id} value={r.id}>{r.label}</option>

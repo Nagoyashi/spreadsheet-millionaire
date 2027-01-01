@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { BarChart2, ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react'
 import { usePublishedCalculators } from '../calculators/usePublished'
 import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
@@ -108,7 +108,7 @@ export default function AppSidebar({ auth, onClose, children }) {
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={toggleCollapsed}
-            className="hidden lg:flex text-gray-400 hover:text-gray-900 p-1 rounded transition"
+            className="hidden lg:flex text-gray-400 hover:text-gray-900 p-1 rounded-sm transition"
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
           >
@@ -229,7 +229,7 @@ export default function AppSidebar({ auth, onClose, children }) {
       <div className="px-4 py-4 border-t border-gray-200 shrink-0">
         {auth.isAuthenticated ? (
           <UserFooter auth={auth} variant="compact" />
-        ) : (
+        ) : auth.loading ? null : (
           <div className="space-y-2">
             <Link
               to="/login"

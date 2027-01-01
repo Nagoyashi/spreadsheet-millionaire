@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight, Check } from 'lucide-react'
 import HeroAppPreview from './HeroAppPreview'
 
@@ -21,7 +21,7 @@ export default function Hero() {
           Free while in beta
         </span>
 
-        <h1 className="mt-7 mx-auto max-w-[760px] text-[40px] sm:text-6xl font-bold tracking-[-0.03em] text-gray-900 leading-[1.06] [text-wrap:balance]">
+        <h1 className="mt-7 mx-auto max-w-[760px] text-[40px] sm:text-6xl font-bold tracking-[-0.03em] text-gray-900 leading-[1.06] text-balance">
           Understand your money.
           <br />
           Plan what comes next.
@@ -36,7 +36,7 @@ export default function Hero() {
         <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             to="/app"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-[26px] rounded-[10px] bg-blue-600 text-white text-[15px] font-semibold shadow-sm hover:bg-blue-700 transition"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[48px] px-[26px] rounded-[10px] bg-blue-600 text-white text-[15px] font-semibold shadow-xs hover:bg-blue-700 transition"
           >
             Try the calculators
             <ArrowRight className="w-4 h-4" />

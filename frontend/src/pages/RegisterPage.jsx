@@ -1,4 +1,4 @@
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router'
 import AuthForm from '../components/AuthForm'
 
 export default function RegisterPage({ auth }) {

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 // Presentational shell for the auth-family pages: the gray full-height page,
 // the top bar with the logo, and the centered white card with a badge, title,
