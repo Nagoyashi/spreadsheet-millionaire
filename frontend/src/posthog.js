@@ -32,6 +32,9 @@ export function initPostHog() {
     capture_pageview: false,
     capture_pageleave: false,
     disable_session_recording: true,
+    // The site's CSP (vercel.json) allows sending events to PostHog but not
+    // running scripts from it, so the SDK must not try to load add-on scripts.
+    disable_external_dependency_loading: true,
     person_profiles: 'identified_only',
   })
 }
