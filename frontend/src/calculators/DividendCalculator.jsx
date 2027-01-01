@@ -164,7 +164,7 @@ export default function DividendCalculator({ initialData, onDataChange }) {
             <NumInput label="Dividend Tax Rate" suffix="%" value={inputs.tax_rate} onChange={set('tax_rate')} min={0} max={50} step={0.5} />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-emerald-50 to-blue-50 border border-emerald-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               Your portfolio generates <strong className="text-gray-800">{fmt(results.afterTaxMonthly)}/month</strong> today.

@@ -98,7 +98,7 @@ export default function LandingPage({ auth }) {
 
           <main className="p-6 max-w-7xl mx-auto">
             {/* Hero */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6">
+            <div className="bg-linear-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6">
               <div className="max-w-xl">
                 <h2 className="text-2xl font-bold mb-2">Numbers that tell the truth.</h2>
                 <p className="text-indigo-100 text-sm leading-relaxed">
@@ -132,7 +132,7 @@ export default function LandingPage({ auth }) {
                     onClick={() => setActiveCategory(tab)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-1.5 rounded-full text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-gray-900 text-white shadow-sm'
+                        ? 'bg-gray-900 text-white shadow-xs'
                         : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-400 hover:text-gray-900'
                     }`}
                   >
@@ -170,9 +170,9 @@ export default function LandingPage({ auth }) {
                       <div
                         key={type}
                         onClick={() => navigate(`/app/calculator/${type}`)}
-                        className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 hover:shadow-md hover:-translate-y-1 transition cursor-pointer group flex flex-col"
+                        className="bg-white rounded-lg shadow-xs border border-gray-100 p-5 hover:shadow-md hover:-translate-y-1 transition cursor-pointer group flex flex-col"
                       >
-                        <div className={`h-1 rounded-full bg-gradient-to-r ${gradient} mb-4`} />
+                        <div className={`h-1 rounded-full bg-linear-to-r ${gradient} mb-4`} />
                         <div className="flex items-start justify-between mb-3">
                           <div className="p-2 rounded-lg bg-gray-50">
                             <Icon className={`w-5 h-5 ${color}`} />
@@ -299,7 +299,7 @@ export default function LandingPage({ auth }) {
 
             {/* Auth nudge */}
             {isGuest && activeCategory !== 'Favourites' && (
-              <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center justify-between">
+              <div className="mt-6 bg-white rounded-lg shadow-xs border border-gray-100 p-6 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-gray-800">Save your calculations</h3>
                   <p className="text-sm text-gray-500 mt-1">

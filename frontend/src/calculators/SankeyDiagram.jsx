@@ -88,9 +88,9 @@ function ItemRow({ item, colour, currency, onLabelChange, onValueChange, onRemov
         onChange={e => onLabelChange(item.id, e.target.value)}
         maxLength={40}
         aria-label="Item name"
-        className="flex-1 min-w-0 text-sm text-gray-700 bg-transparent border-b border-gray-200 focus:border-blue-400 focus:outline-none px-1 py-0.5 transition-colors truncate"
+        className="flex-1 min-w-0 text-sm text-gray-700 bg-transparent border-b border-gray-200 focus:border-blue-400 focus:outline-hidden px-1 py-0.5 transition-colors truncate"
       />
-      <div className="flex rounded border border-gray-200 overflow-hidden focus-within:ring-1 focus-within:ring-blue-400 shrink-0">
+      <div className="flex rounded-sm border border-gray-200 overflow-hidden focus-within:ring-1 focus-within:ring-blue-400 shrink-0">
         <span className="px-2 py-1 bg-gray-50 text-gray-400 text-xs border-r border-gray-200 flex items-center">{currency}</span>
         <input
           type="number"
@@ -105,7 +105,7 @@ function ItemRow({ item, colour, currency, onLabelChange, onValueChange, onRemov
           }}
           min={0}
           aria-label={`${item.label || 'Item'} amount`}
-          className="w-16 px-2 py-1 text-xs text-gray-700 bg-white focus:outline-none text-right"
+          className="w-16 px-2 py-1 text-xs text-gray-700 bg-white focus:outline-hidden text-right"
         />
       </div>
       <button
@@ -302,7 +302,7 @@ function GroupEditor({ group, colour, currency, onGroupLabel, onItemLabel, onIte
           onChange={e => onGroupLabel(group.id, e.target.value)}
           maxLength={40}
           aria-label="Group name"
-          className="flex-1 min-w-0 text-sm font-semibold text-gray-700 bg-transparent border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-none px-1 py-0.5 transition-colors truncate"
+          className="flex-1 min-w-0 text-sm font-semibold text-gray-700 bg-transparent border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-hidden px-1 py-0.5 transition-colors truncate"
         />
         <button
           onClick={() => onGroupRemove(group.id)}
@@ -622,7 +622,7 @@ export default function SankeyDiagram({ initialData, onDataChange }) {
 // Local stat card (kept here — Sankey's `highlight` variant isn't in ui/StatCard)
 function SankeyStat({ label, value, Icon, iconClass, gradientClass, highlight }) {
   return (
-    <div className={`rounded-lg shadow-md p-5 hover:shadow-lg hover:-translate-y-1 transition ${highlight ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white' : 'bg-white'}`}>
+    <div className={`rounded-lg shadow-md p-5 hover:shadow-lg hover:-translate-y-1 transition ${highlight ? 'bg-linear-to-r from-emerald-500 to-teal-600 text-white' : 'bg-white'}`}>
       <div className="flex items-start justify-between mb-3">
         <p className={`text-sm font-medium ${highlight ? 'text-emerald-100' : 'text-gray-600'}`}>{label}</p>
         <div className={`p-2 rounded-lg ${highlight ? 'bg-white/20' : 'bg-gray-50'}`}>
@@ -630,7 +630,7 @@ function SankeyStat({ label, value, Icon, iconClass, gradientClass, highlight })
         </div>
       </div>
       <p className={`text-4xl font-bold ${highlight ? 'text-white' : 'text-gray-800'}`}>{value}</p>
-      {!highlight && <div className={`h-1 rounded-full bg-gradient-to-r ${gradientClass} mt-4`} />}
+      {!highlight && <div className={`h-1 rounded-full bg-linear-to-r ${gradientClass} mt-4`} />}
     </div>
   )
 }

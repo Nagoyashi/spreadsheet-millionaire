@@ -175,7 +175,7 @@ export default function CompoundInterestCalculator({ initialData, onDataChange }
               <select
                 value={inputs.compound_frequency}
                 onChange={e => set('compound_frequency')(e.target.value)}
-                className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-base sm:text-sm text-gray-800"
+                className="w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 bg-white text-base sm:text-sm text-gray-800"
               >
                 <option value={1}>Annually</option>
                 <option value={4}>Quarterly</option>
@@ -185,7 +185,7 @@ export default function CompoundInterestCalculator({ initialData, onDataChange }
             </div>
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-amber-50 to-blue-50 border border-amber-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-amber-50 to-blue-50 border border-amber-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               {results.totalContrib > 0 ? (

@@ -53,7 +53,7 @@ function RenameableItem({ calc, isActive, onLoad, onDeselect, onRename, onDelete
           }}
           autoFocus
           onClick={e => e.stopPropagation()}
-          className="w-full bg-white border border-blue-300 text-gray-900 text-xs px-2 py-0.5 rounded focus:outline-none focus:border-blue-500"
+          className="w-full bg-white border border-blue-300 text-gray-900 text-xs px-2 py-0.5 rounded-sm focus:outline-hidden focus:border-blue-500"
         />
       ) : (
         <div className="flex items-center justify-between gap-1 min-w-0">
@@ -68,7 +68,7 @@ function RenameableItem({ calc, isActive, onLoad, onDeselect, onRename, onDelete
           <div className="flex items-center gap-0.5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0">
             <button
               onClick={e => { e.stopPropagation(); setEditing(true) }}
-              className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+              className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1 rounded-sm hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
               title="Rename"
             >
               <Pencil className="w-3 h-3" />
@@ -76,7 +76,7 @@ function RenameableItem({ calc, isActive, onLoad, onDeselect, onRename, onDelete
             <button
               onClick={handleDelete}
               disabled={deleting}
-              className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-red-600 transition-colors disabled:opacity-40"
+              className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1 rounded-sm hover:bg-gray-100 text-gray-400 hover:text-red-600 transition-colors disabled:opacity-40"
               title="Delete"
             >
               <Trash2 className="w-3 h-3" />

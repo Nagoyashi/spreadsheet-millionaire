@@ -142,7 +142,7 @@ export default function EtfsStocksPage({ auth }) {
               type="text"
               placeholder="Search by name, ISIN or ticker…"
               aria-label="Search by name, ISIN or ticker"
-              className="w-full h-[54px] pl-11 pr-4 border border-gray-300 rounded-xl text-[15.5px] text-gray-900 placeholder-gray-400 outline-none focus:border-gray-400 shadow-[0_2px_8px_rgba(17,24,39,0.05)]"
+              className="w-full h-[54px] pl-11 pr-4 border border-gray-300 rounded-xl text-[15.5px] text-gray-900 placeholder-gray-400 outline-hidden focus:border-gray-400 shadow-[0_2px_8px_rgba(17,24,39,0.05)]"
             />
           </div>
 

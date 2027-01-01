@@ -52,7 +52,7 @@ export default function MarketingFooter({ slim = false }) {
               <Link to="/" className="text-[17px] font-bold tracking-[-0.02em] text-gray-900">
                 Spreadsheet<span className="text-amber-600">Millionaire</span>
               </Link>
-              <span className="px-[9px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.05em] rounded-full bg-amber-50 text-amber-700">
+              <span className="px-[9px] py-[3px] text-[11px] font-semibold uppercase tracking-wider rounded-full bg-amber-50 text-amber-700">
                 Beta
               </span>
             </div>

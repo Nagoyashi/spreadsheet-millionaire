@@ -216,7 +216,7 @@ export default function ComparisonPage({ auth }) {
                       <div className="flex items-center gap-2">
                         <span className="text-[15px] font-bold text-gray-900">{broker.name}</span>
                         {broker.topPick && (
-                          <span className="text-[10.5px] font-bold uppercase tracking-[0.05em] px-2 py-0.5 rounded-full bg-amber-600 text-white whitespace-nowrap">
+                          <span className="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-600 text-white whitespace-nowrap">
                             Our pick
                           </span>
                         )}

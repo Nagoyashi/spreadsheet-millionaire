@@ -45,7 +45,7 @@ export default function CalculatorExplainer({ Icon, gradient, explainer }) {
   const tintCls = bodyTintClass(gradient)
 
   return (
-    <div className={`bg-gradient-to-r ${gradient} rounded-lg p-5 text-white`}>
+    <div className={`bg-linear-to-r ${gradient} rounded-lg p-5 text-white`}>
       <div className="flex items-center gap-2 mb-2">
         {Icon && <Icon className="w-5 h-5" />}
         <h3 className="font-bold">{explainer.heading}</h3>

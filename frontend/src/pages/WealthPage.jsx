@@ -116,7 +116,7 @@ export default function WealthPage({ auth }) {
           </div>
 
           {/* Sticky net-worth summary bar */}
-          <div className="bg-gradient-to-r from-indigo-600 to-blue-700 rounded-lg shadow-lg p-6 mb-6 text-white sticky top-0 z-10">
+          <div className="bg-linear-to-r from-indigo-600 to-blue-700 rounded-lg shadow-lg p-6 mb-6 text-white sticky top-0 z-10">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
                 <p className="text-blue-100 text-sm mb-1">Net Worth</p>
@@ -142,7 +142,7 @@ export default function WealthPage({ auth }) {
           </div>
 
           {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6 flex items-center justify-between">
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-sm mb-6 flex items-center justify-between">
               <span>{error}</span>
               <button
                 onClick={() => setError('')}

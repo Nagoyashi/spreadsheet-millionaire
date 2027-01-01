@@ -44,13 +44,13 @@ function CalculatorCard({ type, label, subtitle, description, Icon, gradient, co
       to={`/app/calculator/${type}`}
       className="group flex flex-col h-full rounded-xl border border-gray-200 bg-white p-[22px] transition duration-150 hover:shadow-[0_8px_24px_-8px_rgba(17,24,39,0.15)] hover:-translate-y-0.5"
     >
-      <div className={`h-1 w-full rounded-full bg-gradient-to-r ${gradient} mb-[18px]`} />
+      <div className={`h-1 w-full rounded-full bg-linear-to-r ${gradient} mb-[18px]`} />
       <div
         className={`inline-flex w-[42px] h-[42px] items-center justify-center rounded-[10px] ${TILE_TINTS[color] || 'bg-gray-50'} mb-4`}
       >
         <Icon className={`w-5 h-5 ${color}`} />
       </div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-gray-400 mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
         {subtitle}
       </p>
       <h3 className="text-base font-bold text-gray-900 mb-2">{label}</h3>
@@ -92,7 +92,7 @@ export default function CalculatorShowcase() {
     <section id="calculators" className="border-t border-gray-100">
       <div className="max-w-6xl mx-auto px-6 py-20 sm:py-[88px]">
         <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-[0.1em] text-amber-600 mb-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-amber-600 mb-3">
             Calculators
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-gray-900">

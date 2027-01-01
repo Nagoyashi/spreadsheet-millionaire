@@ -270,7 +270,7 @@ export default function DebtPayoffCalculator({ initialData, onDataChange }) {
                       type="text"
                       value={debt.name}
                       onChange={e => updateDebt(debt.id, 'name', e.target.value)}
-                      className="w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                     />
                   </td>
                   <td className="py-2 pr-3">
@@ -286,7 +286,7 @@ export default function DebtPayoffCalculator({ initialData, onDataChange }) {
                     <button
                       onClick={() => removeDebt(debt.id)}
                       aria-label="Remove debt"
-                      className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1.5 text-gray-400 hover:text-red-500 transition-colors rounded"
+                      className="flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1.5 text-gray-400 hover:text-red-500 transition-colors rounded-sm"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

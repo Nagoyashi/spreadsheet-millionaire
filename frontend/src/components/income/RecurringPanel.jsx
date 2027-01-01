@@ -72,7 +72,7 @@ export default function RecurringPanel({ transactions = [], onUpdate, onEdit }) 
                 <button
                   onClick={() => stopRule(t)}
                   disabled={busy}
-                  className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded bg-red-50 disabled:opacity-50"
+                  className="text-xs font-medium text-red-600 hover:text-red-700 px-1.5 py-0.5 rounded-sm bg-red-50 disabled:opacity-50"
                 >
                   Stop repeating?
                 </button>
@@ -89,14 +89,14 @@ export default function RecurringPanel({ transactions = [], onUpdate, onEdit }) 
                 <button
                   onClick={() => onEdit(t)}
                   aria-label="Edit recurring transaction"
-                  className="p-1 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50"
+                  className="p-1 rounded-sm text-gray-400 hover:text-indigo-600 hover:bg-indigo-50"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setConfirmingId(t.id)}
                   aria-label="Stop recurring transaction"
-                  className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"
+                  className="p-1 rounded-sm text-gray-400 hover:text-red-500 hover:bg-red-50"
                 >
                   <Ban className="w-3.5 h-3.5" />
                 </button>

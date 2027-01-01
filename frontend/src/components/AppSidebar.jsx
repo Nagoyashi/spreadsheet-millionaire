@@ -108,7 +108,7 @@ export default function AppSidebar({ auth, onClose, children }) {
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={toggleCollapsed}
-            className="hidden lg:flex text-gray-400 hover:text-gray-900 p-1 rounded transition"
+            className="hidden lg:flex text-gray-400 hover:text-gray-900 p-1 rounded-sm transition"
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
           >

@@ -16,7 +16,7 @@ import DeleteAccountModal from '../components/ui/DeleteAccountModal'
 
 function SectionCard({ title, description, children }) {
   return (
-    <section className="bg-white rounded-lg shadow-sm border border-gray-200 p-5 sm:p-6">
+    <section className="bg-white rounded-lg shadow-xs border border-gray-200 p-5 sm:p-6">
       <h2 className="text-base font-semibold text-gray-800">{title}</h2>
       {description && <p className="text-sm text-gray-500 mt-1 mb-4">{description}</p>}
       {children}
@@ -25,7 +25,7 @@ function SectionCard({ title, description, children }) {
 }
 
 const inputCls =
-  'w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm'
+  'w-full px-3 py-2.5 sm:py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-base sm:text-sm'
 const labelCls = 'block text-sm font-medium text-gray-600 mb-1'
 const btnCls =
   'bg-blue-600 text-white px-4 py-2.5 sm:py-2 rounded-lg hover:bg-blue-700 transition font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] sm:min-h-0'
@@ -231,7 +231,7 @@ function DangerZone({ auth }) {
   }
 
   return (
-    <section className="bg-white rounded-lg shadow-sm border border-red-200 p-5 sm:p-6">
+    <section className="bg-white rounded-lg shadow-xs border border-red-200 p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
         <h2 className="text-base font-semibold text-red-700">Danger zone</h2>

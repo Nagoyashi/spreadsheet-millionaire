@@ -62,7 +62,7 @@ function Toggle({ on, onClick, disabled }) {
       style={{ background: on ? '#f5b829' : '#d6dade' }}
     >
       <span
-        className="absolute top-[2px] w-[19px] h-[19px] rounded-full bg-white shadow-sm transition-[left] duration-150"
+        className="absolute top-[2px] w-[19px] h-[19px] rounded-full bg-white shadow-xs transition-[left] duration-150"
         style={{ left: on ? '19px' : '2px' }}
       />
     </button>

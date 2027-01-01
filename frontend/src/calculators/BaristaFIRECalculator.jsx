@@ -178,7 +178,7 @@ export default function BaristaFIRECalculator({ initialData, onDataChange }) {
             <NumInput label="Withdrawal Rate"  suffix="%"   value={inputs.withdrawal_rate}  onChange={set('withdrawal_rate')}  min={0} max={10} step={0.1} />
           </div>
 
-          <div className="mt-5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-lg p-4">
+          <div className="mt-5 bg-linear-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-lg p-4">
             <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-1">Insight</p>
             <p className="text-sm text-gray-600 leading-relaxed">
               Your <strong className="text-gray-800">{fmt(parseFloat(inputs.part_time_income))}/yr</strong> part-time income

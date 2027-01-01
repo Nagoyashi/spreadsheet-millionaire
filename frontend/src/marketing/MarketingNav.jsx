@@ -106,7 +106,7 @@ export default function MarketingNav({ auth }) {
   )
 
   return (
-    <header className="sticky top-0 z-40 bg-white/[0.88] backdrop-blur border-b border-gray-200">
+    <header className="sticky top-0 z-40 bg-white/88 backdrop-blur-sm border-b border-gray-200">
       <nav className="max-w-6xl mx-auto px-6 h-16 grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] items-center">
         {/* Left — wordmark */}
         <Link

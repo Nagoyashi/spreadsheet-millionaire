@@ -52,7 +52,7 @@ export default function DeleteAccountModal({ onConfirm, onCancel, error, loading
             onChange={e => setPassword(e.target.value)}
             autoFocus
             placeholder="Your password"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-red-500 text-sm"
           />
           <div className="flex gap-2">
             <button

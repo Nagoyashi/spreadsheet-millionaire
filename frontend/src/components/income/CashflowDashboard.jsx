@@ -175,7 +175,7 @@ export default function CashflowDashboard({
             <select
               value={filters.year ?? summary.year}
               onChange={(e) => setFilters({ ...filters, year: Number(e.target.value) })}
-              className="px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>
@@ -296,7 +296,7 @@ export default function CashflowDashboard({
               <select
                 value={categoryMonth ?? ''}
                 onChange={(e) => setCategoryMonth(e.target.value ? Number(e.target.value) : null)}
-                className="px-2.5 py-1.5 text-xs text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="px-2.5 py-1.5 text-xs text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="">Full year</option>
                 {MONTHS_SHORT.map((m, i) => (

@@ -43,7 +43,7 @@ const SECTIONS = [
 ]
 
 const selectClass =
-  'px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500'
+  'px-3 py-2.5 sm:py-2 text-base sm:text-sm text-gray-800 bg-white rounded-lg border border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500'
 
 export default function MonthlyEntryPanel({
   availableYears,
@@ -309,7 +309,7 @@ export default function MonthlyEntryPanel({
       </div>
 
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded flex items-center justify-between">
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-sm flex items-center justify-between">
           <span>{error}</span>
           <button
             onClick={() => setError('')}
@@ -322,7 +322,7 @@ export default function MonthlyEntryPanel({
       )}
 
       {hasRecurring && !loading && (
-        <div className="bg-indigo-50 border border-indigo-200 text-indigo-800 px-4 py-3 rounded flex flex-wrap items-center gap-3 text-sm">
+        <div className="bg-indigo-50 border border-indigo-200 text-indigo-800 px-4 py-3 rounded-sm flex flex-wrap items-center gap-3 text-sm">
           <Repeat className="w-4 h-4 shrink-0" />
           <span>
             Your recurring transactions project amounts into {MONTH_NAMES[month - 1]} {year} — shown
@@ -385,7 +385,7 @@ export default function MonthlyEntryPanel({
                                 if (e.key === 'Escape') setRenaming(null)
                               }}
                               aria-label={`Rename ${o.label}`}
-                              className="flex-1 min-w-0 px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              className="flex-1 min-w-0 px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-emerald-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                             />
                             <button
                               type="button"
@@ -484,7 +484,7 @@ export default function MonthlyEntryPanel({
                       }}
                       placeholder={`New ${type} category…`}
                       aria-label={`New ${type} category name`}
-                      className="flex-1 min-w-0 px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-dashed border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="flex-1 min-w-0 px-3 py-2 text-sm text-gray-800 bg-white rounded-lg border border-dashed border-gray-300 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                     <button
                       type="button"
