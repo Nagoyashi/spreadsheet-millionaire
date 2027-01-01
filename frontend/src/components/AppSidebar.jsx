@@ -12,7 +12,7 @@ import UserFooter from './UserFooter'
 //
 // Light design language (white panel, border-r gray-200, blue-50/blue-700 active
 // state, amber reserved for the wordmark brand accent) — matches the marketing
-// redesign handoff and the HeroAppPreview mockup that imitates this sidebar.
+// redesign handoff.
 //
 // Structure: three SIBLING top-level categories, each icon + label, same tier:
 //   📊 Calculators        — expandable; its calculators render muted (sub-items)

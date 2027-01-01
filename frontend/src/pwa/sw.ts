@@ -23,7 +23,7 @@ declare const __FILES__: string[]
 
 const CACHE_PREFIX = 'sm-app-'
 const CACHE = CACHE_PREFIX + __BUILD_ID__
-const SHELL = '/index.html'
+const SHELL = '/shell.html'
 const PAGE_TIMEOUT_MS = 5_000
 
 const keptFiles = new Set(__FILES__)

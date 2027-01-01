@@ -12,17 +12,13 @@ import { Menu, X, ChevronDown } from 'lucide-react'
 // page is theirs to read too). `auth` arrives as a prop from App.jsx, per the
 // props-not-Context convention.
 //
-// Several sections (Guide, Comparison, ETFs & Stocks) are Beta "coming soon"
-// pages today — their full surfaces are later release cycles (see project.md
-// § Future). Mobile collapses everything into one disclosure panel.
+// Mobile collapses everything into one disclosure panel.
 
-// The centered section links. Guide / Comparison / ETFs route to their
-// coming-soon pages for now; Calculators goes straight to the app.
+// Only things that work today. Guide, Comparison and ETFs & Stocks come back here
+// when they ship; until then their routes still show admins the drafts.
 const SECTIONS = [
-  { label: 'Guide', to: '/guide' },
+  { label: 'Your spreadsheet', to: '/app/net-worth/spreadsheet' },
   { label: 'Calculators', to: '/app' },
-  { label: 'Comparison', to: '/comparison' },
-  { label: 'ETFs and Stocks', to: '/etfs-stocks' },
 ]
 
 function Wordmark() {

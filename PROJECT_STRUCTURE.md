@@ -111,18 +111,22 @@ is the committed template (and `frontend/.env.example` for the optional
 
 ```
 frontend/
-├── index.html
+├── index.html                  # Page template; the part between the "page head" comments is replaced per page at build time
 ├── package.json
 ├── vite.config.js              # Proxies /api/* → localhost:5000 (local dev only); `test` block sets the vitest jsdom env. `npm test` = vitest run
-├── vercel.json                 # SPA fallback (/(.*) → /index.html) + security headers block (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, HSTS) on document/asset routes. The /api/* proxy is in middleware.js
+├── vercel.json                 # Sends app routes without their own HTML to /shell.html + security headers block (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy, HSTS) on document/asset routes. The /api/* proxy is in middleware.js
 ├── middleware.js               # Vercel Edge Middleware — env-driven /api/* proxy. Reads BACKEND_ORIGIN at the edge, rewrites to ${BACKEND_ORIGIN}/api/*. NOT in the client bundle
 ├── biome.json                  # Biome lint + format config — recommended + React hooks rules; bans raw fetch outside src/api/ (Hard Rule #4). `npm run lint` / `npm run format`
 ├── tsconfig.json               # TypeScript, strict. allowJs without checkJs: .js/.jsx stay untyped until converted. `npm run typecheck`
-├── public/                     # Served as is: favicon.svg, manifest.webmanifest (name, icons, start page of the installed app), icons/ (PNG app icons)
+├── public/                     # Served as is: favicon.svg, manifest.webmanifest (name, icons, start page of the installed app), icons/ (PNG app icons), og.png (link preview image)
 ├── vite-plugins/
+│   ├── prerender.ts            # After the build: HTML per public page, shell.html, 404.html, sitemap.xml, robots.txt (DECISIONS.md § "Public pages are prerendered")
 │   ├── serviceWorker.ts        # Builds src/pwa/sw.ts to /sw.js with the list of files to keep offline
 │   └── serviceWorker.test.ts   # vitest — which files are kept
 └── src/
+    ├── pageMeta.ts             # Title + description of every public page; single source for tabs, search results, link previews and the sitemap
+    ├── pageMeta.test.ts        # vitest — page metadata, and that vercel.json serves every route in App.jsx
+    ├── prerender.tsx           # Renders one public page to HTML; build time only
     ├── pwa/                    # Installable app + offline support (DECISIONS.md § "Installable app with offline calculators")
     │   ├── sw.ts               # The service worker. Keeps one build's files, never touches /api
     │   ├── registerServiceWorker.ts # Starts it after page load, production builds only
@@ -157,6 +161,20 @@ frontend/
     │   ├── netWorthApi.js      # /api/net-worth/* — assets/liabilities/investments/realEstate CRUD + getSummary + snapshots
     │   ├── incomeExpenseApi.js # /api/income-expense/* — transactions CRUD (year/month filters) + getSummary + getMonth/putMonth (monthly grid) + listCategories/createCategory/patchCategory (archive/rename)/reorderCategories
     │   └── netWorthApi.test.js # vitest — asserts each endpoint's verb + path + body wiring
+    ├── spreadsheet/             # Net worth from a person's own file — pure/browser-only TypeScript, no React, no network (DECISIONS.md § "Net worth from a spreadsheet")
+    │   ├── types.ts            # Cell/Sheet/Reading/Source shapes, CATEGORIES, CURRENCIES, SpreadsheetError (message is shown to the person)
+    │   ├── openFile.ts         # File → sheets: picks the reader by content, size cap, friendly errors
+    │   ├── zip.ts · workbook.ts # Minimal .xlsx reader (DecompressionStream + DOMParser)
+    │   ├── delimited.ts        # CSV/TSV/pasted cells → sheet
+    │   ├── cells.ts · dates.ts # Amounts, currencies and date headers in English/German notations
+    │   ├── vocabulary.ts       # Words that hint at a category, a total, or a budget line (English + German)
+    │   ├── layouts.ts          # The three layouts: dates across, dates down/records, plain list
+    │   ├── interpret.ts        # Sheets → accounts, dates, skipped totals; joins one-sheet-per-year files
+    │   ├── figures.ts          # Net worth history, categories, changes, check against the sheet's own total
+    │   ├── corrections.ts      # Manual fixes by account name, re-applied to the next version of the file
+    │   ├── deviceStore.ts      # Opt-in copy in localStorage (version: 1 blob via migrate())
+    │   ├── example.ts          # Made-up sheet behind "Show me an example"
+    │   └── *.test.ts · fixtures/ # Unit tests + small .xlsx files with made-up numbers
     ├── utils/
     │   ├── format.js           # Shared fmt() — replaces 12 local copies, supports custom currency
     │   ├── dates.js            # localIsoDate() — the ONE client-side "today → YYYY-MM-DD" (user-local, never toISOString()/UTC; #285)
@@ -209,6 +227,7 @@ frontend/
     │   │   ├── DeleteAccountModal.jsx     # Password-confirmed account deletion modal
     │   │   ├── GithubIcon.tsx             # GitHub mark (lucide dropped brand icons)
     │   │   └── CalculatorSkeleton.jsx     # Loading skeleton for lazy calculator chunks
+    │   ├── spreadsheet/                   # OpenSpreadsheet, NetWorthResult, SheetPreview, AccountList (consumed by SpreadsheetNetWorthPage)
     │   ├── wealth/                        # Net Worth tracker components (consumed by WealthPage)
     │   │   ├── categories.js              # Per-tab field/column configs + enum options (values mirror backend net_worth_types.py); gain/loss columns use derive() from overviewSelectors
     │   │   ├── overviewSelectors.js       # Pure Overview derivation — per-item gain (asset/investment/property, mirrors backend), debtToAssetRatio, snapshotDelta, liabilitiesBreakdown (incl. mortgages slice)
@@ -251,6 +270,7 @@ frontend/
     │   ├── AuthCardShell.jsx              # Presentational chrome (gray page + top bar + white card + badge/title/subtitle/footer) for the auth family; used by AuthForm + Forgot/Reset pages
     │   ├── AuthForm.jsx                   # Shared email+password form for LoginPage + RegisterPage (renders inside AuthCardShell)
     │   ├── NeedsConnection.tsx            # Shown instead of an account page when the session check got no answer
+    │   ├── CanonicalLink.tsx              # Keeps the canonical address right while navigating
     │   ├── LoadingScreen.tsx              # Full-page spinner for page chunks and the session check
     │   ├── ErrorBoundary.jsx              # Top-level render-error boundary (wraps Routes in App.jsx) — fallback with Reload + Back-to-calculators instead of a white screen (#23); reports the crash to Sentry (#174)
     │   ├── ErrorBoundary.test.jsx         # vitest — fallback on a thrown child, children pass through otherwise, and the crash is reported to Sentry
@@ -261,26 +281,30 @@ frontend/
     │   ├── useDevicePlans.ts          # Same functions as useCalculatorData, for storage/devicePlans.ts
     │   ├── useIsPhone.ts              # True below lg; only for markup that differs, otherwise use lg: classes
     │   ├── useNetWorthData.js         # Net Worth data layer — fetches resources + summary + snapshots; CRUD methods that refetch on success
+    │   ├── useSpreadsheetNetWorth.ts  # State for the no-account net worth page — open file, corrections, opt-in device copy
     │   ├── useIncomeExpenseData.js    # Income & Expense data layer — year/month-filtered transactions + summary + user categories; CRUD + saveMonth (monthly grid) + addCategory/setCategoryArchived/renameCategory/reorderCategories that refetch in the BACKGROUND (panels stay mounted — unsaved grid input survives)
     │   ├── useCalculatorInputs.js     # Input state plumbing (state + sync + onChange + version migration)
     │   ├── useSave.js                 # Save flow + status states. Strips version key before sending. Resets on type change.
     │   ├── useFavourites.js           # Per-user favourites via localStorage
     │   ├── useSidebarCollapse.js      # Session-scoped sidebar collapse state — module-level boolean via useSyncExternalStore, persists across navigation (no storage/Context/store)
-    │   └── useDocumentTitle.js        # Sets a distinct document.title per route (SPA SEO); resets to default on unmount
+    │   ├── useHydrated.ts             # False until React has taken over prerendered HTML
+    │   └── useDocumentTitle.js        # Sets document.title per route; public pages read it from pageMeta.ts
     ├── marketing/                     # Public marketing surface (parallel to calculators/) — consumed only by the landing + legal pages
     │   ├── links.js                   # Single source for GITHUB_URL + CONTACT_EMAIL placeholder (used by nav/strip/footer/legal)
-    │   ├── MarketingNav.jsx           # Sticky light 3-col top nav (max-w-6xl): wordmark left · centered sections (Guide/Calculators/Comparison/ETFs and Stocks, current page gray-900 semibold + aria-current) · "Log in" + blue "Open app" right ("Open app" only when authed); mobile disclosure menu
+    │   ├── MarketingNav.jsx           # Sticky light 3-col top nav (max-w-6xl): wordmark left · centered sections (Your spreadsheet/Calculators, current page gray-900 semibold + aria-current) · "Log in" + blue "Open app" right ("Open app" only when authed); mobile disclosure menu
     │   ├── MarketingNav.test.jsx      # vitest/RTL — sections + auth control + active-state marking
     │   ├── MarketingPageHero.jsx      # Shared hero for the section pages (Guide/Comparison/ETFs): amber eyebrow → 44px H1 → gray sub, centered, 72px top pad; page extras via children
     │   ├── SuperadminPreview.jsx      # Route-level gate for marketing drafts (auth.user.is_superadmin → preview, else fallback) + SuperadminPreviewBanner (amber under-nav notice). UI-only content preview — no backend data, deliberately not three-layer gated
     │   ├── SuperadminPreview.test.jsx # vitest/RTL — anonymous/normal/admin → coming-soon; superadmin → draft page + banner
-    │   ├── Carousel.jsx               # Paginated card carousel (responsive N-per-page, autoplay + arrows; no cut-off cards) — used by CalculatorShowcase
-    │   ├── Hero.jsx                   # Badge + headline + subline + CTAs (primary → /app, secondary → /register) + trust row; mounts HeroAppPreview
-    │   ├── HeroAppPreview.jsx         # Interactive 1060×420 miniature of the app (3 switchable views via local state, inline-SVG charts); scales whole via ResizeObserver below ~1108px
-    │   ├── CalculatorShowcase.jsx     # One card per published calculator (usePublishedCalculators + registry); links straight to /app/calculator/:type; + two live tracker cards + "see all" link
-    │   ├── ComingSoonStrip.jsx        # "More than calculators" — the four site surfaces (Guide/Calculators/Comparison/ETFs & Stocks) with Live/Coming-soon status pills
+    │   ├── exampleSheet.ts            # The app's example spreadsheet, prepared for the homepage drawings
+    │   ├── exampleAnswers.ts          # What each calculator answers with its starting numbers, calculated by calculators/core/
+    │   ├── exampleAnswers.test.ts     # vitest — every calculator has an answer; the example accounts add up
+    │   ├── Hero.jsx                   # Badge + headline + subline + CTAs (primary → /app/net-worth/spreadsheet, secondary → /app) + trust row; shows SpreadsheetPicture
+    │   ├── SpreadsheetPicture.tsx     # Homepage picture: the example spreadsheet and the net worth it gives
+    │   ├── CalculatorShowcase.tsx     # A sheet with one row per published calculator (usePublishedCalculators + registry): question and example answer, links straight to /app/calculator/:type; + the live tracker cards
+    │   ├── SpreadsheetSteps.tsx       # "Nothing to type in one by one" — how opening your own spreadsheet works, in three steps
     │   ├── ValueProps.jsx             # Four true value props (free, no-signup, save, privacy) on a gray-50 band
-    │   ├── CtaBand.jsx                # Dark slate-900 closing CTA band (decorative emerald growth curve + amber target line SVG)
+    │   ├── CtaBand.jsx                # Closing call to action
     │   ├── MarketingFooter.jsx        # Privacy/Terms/Imprint links + "View source on GitHub" button, © line, not-financial-advice line; `slim` prop = one-row variant (wordmark + legal links + ©) for the section pages
     │   └── LegalLayout.jsx            # Shared prose chrome for legal pages (reuses MarketingNav + MarketingFooter)
     └── pages/
@@ -300,12 +324,14 @@ frontend/
         ├── ThisMonthPage.tsx      # /app/this-month — three monthly steps to tick off (stored on the device)
         ├── YouPage.tsx            # /app/you — saved calculations (account + this device) and the account
         ├── ComingSoonPage.jsx     # /app/coming-soon/:slug — build-in-public teaser page for an upcoming tracker; unknown slug redirects to /app like an unknown calc type
-        ├── WealthPage.jsx         # /app/net-worth (auth-guarded) — Net Worth tracker: sticky NW/assets/liabilities bar + tabs + Overview dashboard + category panels
+        ├── SpreadsheetNetWorthPage.tsx # /app/net-worth without an account, and /app/net-worth/spreadsheet for everyone — net worth from the person's own file (+ .test.tsx)
+        ├── WealthPage.jsx         # /app/net-worth when signed in — Net Worth tracker: sticky NW/assets/liabilities bar + tabs + Overview dashboard + category panels
         ├── WealthPage.test.jsx    # RTL — sticky summary, default Overview, tab switch renders the category manager
         ├── IncomeExpensePage.jsx  # /app/income-expenses (auth-guarded, ships dark) — Income & Expense tracker: sticky Income/Expense/Net bar + tabs (Overview #124, Transactions #123)
         ├── LoginPage.jsx          # Thin wrapper around AuthForm (+ "Forgot password?" link)
         ├── RegisterPage.jsx       # Thin wrapper around AuthForm
         ├── ForgotPasswordPage.jsx # /forgot-password — email field; always shows the same neutral "check your inbox" state
+        ├── NotFoundPage.tsx       # Unknown address
         ├── ResetPasswordPage.jsx  # /reset-password/:token — new password + confirm; success / generic-invalid-link / weak-password states
         ├── SettingsPage.jsx       # /app/settings (auth-guarded) — account email + Premium teaser (#177 upgrade events) + change password + change email + "Your data" export download (#180) + danger zone (DeleteAccountModal)
         └── admin/                 # /admin — internal admin-only portal (RequireAdmin gate; invisible to non-admins). Phase 12 — Admin Control Center
@@ -331,8 +357,8 @@ is baked into the client bundle. The one deploy-time variable is read at the edg
 Defined in `frontend/src/App.jsx`. The marketing surface owns `/`; the app lives
 under `/app/*`; the auth doors stay top-level (shared between marketing and app).
 Every old top-level app path redirects (param-preserving) to its `/app` home so
-existing links and staging bookmarks survive. The Vercel SPA fallback
-(`vercel.json`) serves all of these on a hard refresh.
+existing links and staging bookmarks survive. Public pages are served as
+built HTML, the rest as `shell.html` (`vercel.json`); unknown addresses are a 404.
 
 | Path | Page / behaviour | Guard |
 |------|------------------|-------|
@@ -353,7 +379,7 @@ existing links and staging bookmarks survive. The Vercel SPA fallback
 | `/calculator/:type` | → `/app/calculator/:type` | redirect (param-preserving) |
 | `/coming-soon/:slug` | → `/app/coming-soon/:slug` | redirect (param-preserving) |
 | `/settings` | → `/app/settings` | redirect |
-| `*` | → `/` | catch-all redirect |
+| `*` | `NotFoundPage` (status 404) | — |
 
 **Auth return-to flow:** an anonymous user who clicks Save on a calculator has
 their inputs stashed in `sessionStorage` (keyed by calc *type*, so it's

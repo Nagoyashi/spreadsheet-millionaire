@@ -214,6 +214,21 @@
 
 **Why this shape:** It is the most boring choice that satisfies every hard rule. Reusing the `saved_calculators` storage/versioning/IDOR machinery means no new persistence patterns to review; the only genuinely new surface is the time-series page-level UI. Normalised tables and a tracker registry are both real options — they're just deferred to the point where a second tracker proves they're needed, exactly as the open question framed it.
 
+## Net worth from a spreadsheet — read in the browser, no account
+
+**TL;DR:** Anyone can open an `.xlsx`/`.csv` file, or paste cells, and see their net worth. The file is read in the browser and never uploaded. Keeping the result on the device is opt-in. An account is only needed for the server-side tracker.
+
+**Decision (owner, 2027-01-01: "No account, sync optional"):** user feedback was that people don't want to sign up, already track in Excel, and find adding items one by one too complicated. So `/app/net-worth` shows `SpreadsheetNetWorthPage` to anonymous visitors and the existing tracker to signed-in users, who also reach the spreadsheet page at `/app/net-worth/spreadsheet`. Both follow the tracker's runtime publish toggle. Syncing the result to an account is a later step.
+
+**What this changes in earlier plans:** reading *net worth* files is free and, by roadmap invariant 9, stays free. It also answers the deferred "local-only storage" question for this page. Bank-statement import into Income & Expense is not affected.
+
+**The spreadsheet is the record, the browser copy is a convenience.** "Remember this on this device" stores recognised balances and corrections under `SPREADSHEET_NET_WORTH_KEY`, never the file, as a `version: 1` blob that passes through `migrate()` (hard rule #5). Browsers may evict it, and the page says so.
+
+**How a sheet is understood** (`frontend/src/spreadsheet/`, no React and no network): three layouts are tried on every sheet (dates across, dates down or as records, plain list) and the one that explains the most amounts wins. Totals, percentages and prepared future months are left out. The sheet's own total is then compared with ours and the result shown, along with the marked-up sheet, because a silently wrong net worth is worse than none. A sheet that looks like a budget is refused with an explanation.
+
+**Why our own `.xlsx` reader:** it needs saved values, number formats and "is this a SUM", about 230 lines on top of the browser's `DecompressionStream` and `DOMParser`. The npm build of SheetJS (`xlsx` 0.18.5) has published advisories fixed only in releases outside npm, `exceljs` was last published in 2024, and both are large for a read-only job. Files are size-capped before and during unpacking. Revisit if real files fail in ways that are not worth handling here.
+
+
 ## Income & Expense Tracker — data model, API, and the tracker-registry decision
 
 **TL;DR:** The second tracker. A single normalised `ie_transactions` table (income/expense rows with a typed category), a `/api/income-expense/*` blueprint with a SQL-aggregated monthly/yearly summary, and a page that reuses the Net Worth UI primitives. **No shared "tracker framework" is extracted** — `trackers.js` stays the only shared abstraction. Ships dark behind its own flag. Recurring transactions were added as a post-cycle follow-up (two columns on the row + read-time forecast — see below); the monthly grid bulk-entry mode landed in the `v0.15.0` cycle (aggregate `source='monthly'` rows — see below); budgets remain **deferred**.
@@ -541,7 +556,7 @@
 
 **TL;DR:** The `/api/*` proxy destination comes from a `BACKEND_ORIGIN` environment variable, read by a Vercel **Edge Middleware** at request time — not from a hardcoded URL in `vercel.json`. Vercel scopes the variable per environment, so the **same code** proxies to the production backend on `main` and to the staging backend on previews.
 
-**Decision:** A zero-dependency Vercel Edge Middleware (`frontend/middleware.js`, matcher `/api/:path*`) reads `process.env.BACKEND_ORIGIN` and rewrites each API request to `${BACKEND_ORIGIN}/api/...`. `vercel.json` keeps only the SPA fallback (`/(.*) → /index.html`); its old static `/api/*` rewrite is gone. The operator sets `BACKEND_ORIGIN` twice in the Vercel project — **Production** scope → the production Render URL, **Preview** scope → the staging Render URL.
+**Decision:** A zero-dependency Vercel Edge Middleware (`frontend/middleware.js`, matcher `/api/:path*`) reads `process.env.BACKEND_ORIGIN` and rewrites each API request to `${BACKEND_ORIGIN}/api/...`. `vercel.json` keeps only the page-shell rewrites; its old static `/api/*` rewrite is gone. The operator sets `BACKEND_ORIGIN` twice in the Vercel project — **Production** scope → the production Render URL, **Preview** scope → the staging Render URL.
 
 **Why the static `vercel.json` rewrite couldn't do it:** A `vercel.json` rewrite `destination` is a literal string baked into the committed config — it **cannot interpolate environment variables**. Because that file travels with the branch, a Preview (staging) deployment and the Production deployment would proxy to the *same* hardcoded backend. With two backends (production on `main`, staging on `develop`), that's wrong by construction: staging frontend would hit the production database, or vice versa. The proxy target has to be resolved per-environment, and only code at the edge can read a per-environment variable.
 
@@ -777,27 +792,35 @@
 
 **Design note — visual language defined here, font deferred.** Phase 6 establishes the public visual language on a `stone-950` base with a single amber accent. The product currently ships a `system-ui` font stack (no DM font in the Tailwind theme), so the literal "DM font family" direction was **deferred to the later app-wide design refresh** rather than introduced as a marketing-only divergence — adding a webfont to marketing alone would have made the click-through *less* consistent, not more. The refresh is the right place to adopt a brand typeface app-wide, if it adopts one at all.
 
-**When to revisit:** If the marketing page grows real CMS needs (non-developers editing copy) or organic search becomes a channel that SSR/prerender would materially help (see § "SPA SEO limitation accepted"), splitting marketing out to a static generator becomes worth the second deploy. Until then, one app is correct.
+**When to revisit:** If the marketing page grows real CMS needs (non-developers editing copy) or organic search becomes a channel that SSR/prerender would materially help (prerendering now exists, see § "Public pages are prerendered"), splitting marketing out to a static generator becomes worth the second deploy. Until then, one app is correct.
 
-## SPA SEO limitation accepted
+## Public pages are prerendered
 
-**TL;DR:** The marketing page is client-rendered. We accept the SEO ceiling that comes with that, and don't add SSR/prerender/helmet to paper over it.
+**TL;DR:** The build writes real HTML for every public page, so search engines and link previews see its text, title and description. It is still one app on static hosting; there is no server rendering.
 
-**Decision:** SEO for the marketing surface is limited to what a client-rendered SPA can do: a static `<title>` + meta description + Open Graph/Twitter tags in `index.html`, plus a `useDocumentTitle` hook giving each route a distinct title. No server-side rendering, no prerender/SSG step, and no `react-helmet` (a dependency for what two `<head>` tags and one hook already cover).
+**Decision (2027-01-01):** replaces "SPA SEO limitation accepted", whose own trigger was met: being found is now a goal (owner: promote the app better). `vite-plugins/prerender.ts` renders the pages listed in `src/pageMeta.ts` after the normal build, using React's own `react-dom/static`. In the browser `main.jsx` takes that HTML over. No new runtime dependency.
 
-**Why accept it:** The product's traffic isn't organic-search-led today — it comes from build-in-public channels (the GitHub repo, direct shares). JS-executing crawlers (Googlebot) do pick up the per-route titles. The cost of "proper" SEO — SSR or a static generator — is a second rendering path or a second site, which is real complexity for a channel that isn't yet load-bearing.
+- **`pageMeta.ts` is the single source** for titles, descriptions, canonical addresses and the sitemap. Calculators come from the registry. A new public page needs one entry there.
+- **Everything else gets `shell.html`,** an empty page marked `noindex`. `vercel.json` lists those routes, and any other address is a real 404. A new private route outside `/app/` needs an entry there; `pageMeta.test.ts` fails if it is forgotten.
+- **The HTML is what a signed-out visitor sees before the backend answers.** Parts that depend on the browser or today's date wait for `useHydrated()`, so calculators ship their heading and explainer with a skeleton in place of the numbers.
+- **The HTML holds the desktop layout.** `/app` and the calculators have different markup on phones (`useIsPhone`), so phones keep that HTML hidden and render their own (`hasPhoneLayout` in `pageMeta.ts`). Search engines still read it.
+- **Publish state stays at runtime.** The build uses the registry defaults. A calculator unpublished in `/admin` still sends visitors away, but its HTML and sitemap entry stay until its default changes too.
+- **Inline scripts are not allowed** by our Content-Security-Policy, so `prerender.tsx` turns off the way React splits large pages into inline scripts.
 
-**When to revisit:** If organic search becomes a channel we actually want to compete in, the marketing page (and only the marketing page) moves to a static generator or gains a prerender step. That's the trigger; until it fires, the SPA approach is intentional, not an oversight.
+**Why not a static site generator or a framework:** a second site would duplicate design and navigation, and Next.js or React Router's framework mode would mean moving the whole app for 18 mostly static pages.
+**When to revisit:** if guides or articles need a writing workflow.
 
 ## Marketing page invents nothing
 
 **TL;DR:** Everything on the marketing page must be true of the product today. No fabricated social proof, ever.
 
-**Decision:** A standing constraint on all marketing copy and UI: no testimonials, no user/download counts, no "as seen in" or partner logos, no stock-photo people, no claims that aren't verifiable against the current product. The calculator showcase derives from `PUBLISHED_CALCULATORS` and the coming-soon strip from `UPCOMING_FEATURES` — real features, never a hand-curated highlight reel. "Free while in beta" is the honest framing for the not-yet-existent pricing story; a `/pricing` page waits until a paid tier actually exists.
+**Decision:** A standing constraint on all marketing copy and UI: no testimonials, no user/download counts, no "as seen in" or partner logos, no stock-photo people, no claims that aren't verifiable against the current product. The calculator showcase derives from `PUBLISHED_CALCULATORS` and nothing that isn't available yet is advertised (Guide, Comparison and ETFs & Stocks left the menu on 2027-01-01) — real features, never a hand-curated highlight reel. "Free while in beta" is the honest framing for the not-yet-existent pricing story; a `/pricing` page waits until a paid tier actually exists.
 
 **Why:** A build-in-public product's credibility *is* its honesty — and the genuinely public GitHub repo means any fabrication is trivially falsifiable. Invented social proof is both an integrity problem and a liability the moment a visitor checks. The authentic signals (public code, usable with no signup, no data sale) are stronger than manufactured ones anyway.
 
 **No ads-or-trackers promise (owner, 2027-01-01):** the landing page no longer says "no ads" or "no trackers", because PostHog is analytics and ads are not ruled out. "Open source" is also gone until the repo has a licence file; "Code on GitHub" is true either way.
+
+**Pictures (2027-01-01):** the homepage has its own look, a spreadsheet, and shares no pictures with the app. Everything it shows is real: the sheet and its net worth come from the example visitors can open themselves, and the answer next to each question is what that calculator gives with the numbers it starts with (`marketing/exampleAnswers.ts`). The older miniature of the desktop app is gone.
 
 **When to revisit:** Never as a relaxation. When real proof exists (actual testimonials with permission, real metrics worth citing), it can be added *because it's true* — the constraint is "nothing fabricated," not "nothing persuasive."
 

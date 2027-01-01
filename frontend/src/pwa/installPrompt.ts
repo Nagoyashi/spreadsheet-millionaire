@@ -33,7 +33,11 @@ function subscribe(onChange: () => void) {
 // The browser's install dialog, or null while it can't be offered. An event can
 // open the dialog only once, so it is used up by the call.
 export function useInstallPrompt() {
-  const event = useSyncExternalStore(subscribe, () => pending)
+  const event = useSyncExternalStore(
+    subscribe,
+    () => pending,
+    () => null
+  )
   if (!event) return null
   return () => {
     setPending(null)

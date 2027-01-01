@@ -5,6 +5,8 @@ import { useDevicePlans } from '../hooks/useDevicePlans'
 import { useIsPhone } from '../hooks/useIsPhone'
 import { useSave } from '../hooks/useSave'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useHydrated } from '../hooks/useHydrated'
+import { calculatorTitle, SITE_NAME } from '../pageMeta'
 import { CALC_MAP } from '../calculators/registry'
 import { usePublishedState } from '../calculators/usePublished'
 import { CALC_STORAGE_KEY } from '../constants'
@@ -50,7 +52,7 @@ export default function CalculatorPage({ auth }) {
     phoneLayout,
   } = calc ?? {}
 
-  useDocumentTitle(label ? `${label} — SpreadsheetMillionaire` : 'SpreadsheetMillionaire')
+  useDocumentTitle(calc ? calculatorTitle(calc) : SITE_NAME)
 
   // The page renders before the session resolves; until then "Save" is disabled
   // (below) so a signed-in user is never sent to the login page by mistake.
@@ -152,6 +154,9 @@ export default function CalculatorPage({ auth }) {
 
   const saveLabel = isGuest ? 'Save (sign in)' : activeSavedCalcId ? 'Update' : 'Save'
 
+  // The numbers depend on today's date and the browser's number format, so the
+  // prerendered page has the heading and explainer, with a skeleton in their place.
+  const hydrated = useHydrated()
   const calculator = useMemo(
     () =>
       CalcComponent ? (
@@ -222,7 +227,9 @@ export default function CalculatorPage({ auth }) {
           {!isPhone && (
             <CalculatorExplainer Icon={Icon} gradient={gradient} explainer={explainer} />
           )}
-          <Suspense fallback={<CalculatorSkeleton />}>{calculator}</Suspense>
+          <Suspense fallback={<CalculatorSkeleton />}>
+            {hydrated ? calculator : <CalculatorSkeleton />}
+          </Suspense>
         </div>
       </main>
 

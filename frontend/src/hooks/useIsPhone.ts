@@ -13,6 +13,8 @@ function subscribe(onChange: () => void) {
   return () => query?.removeEventListener('change', onChange)
 }
 
+export const isPhone = () => media()?.matches ?? false
+
 export function useIsPhone(): boolean {
-  return useSyncExternalStore(subscribe, () => media()?.matches ?? false)
+  return useSyncExternalStore(subscribe, isPhone, () => false) // prerendered HTML is the desktop layout
 }

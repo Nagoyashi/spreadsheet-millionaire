@@ -5,6 +5,7 @@ import { usePublishedCalculators } from '../calculators/usePublished'
 import { useLiveTrackers, useVisibleUpcoming } from '../trackers'
 import { useFavourites } from '../hooks/useFavourites'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { pageTitle } from '../pageMeta'
 import { useIsPhone } from '../hooks/useIsPhone'
 import AppShell from '../components/AppShell'
 import PhoneHome from '../components/phone/PhoneHome'
@@ -21,7 +22,7 @@ function AuthToast({ visible }) {
 }
 
 export default function LandingPage({ auth }) {
-  useDocumentTitle('Calculators — SpreadsheetMillionaire')
+  useDocumentTitle(pageTitle('/app'))
   const isPhone = useIsPhone()
   return (
     <AppShell auth={auth}>

@@ -6,6 +6,7 @@ import MarketingLandingPage from './pages/MarketingLandingPage'
 import SuperadminPreview from './marketing/SuperadminPreview'
 import LoadingScreen from './components/LoadingScreen'
 import NeedsConnection from './components/NeedsConnection'
+import CanonicalLink from './components/CanonicalLink'
 import AppSupport from './pwa/AppSupport'
 import ErrorBoundary from './components/ErrorBoundary'
 import { usePublishedState } from './calculators/usePublished'
@@ -29,7 +30,9 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const WealthPage = lazy(() => import('./pages/WealthPage'))
+const SpreadsheetNetWorthPage = lazy(() => import('./pages/SpreadsheetNetWorthPage'))
 const IncomeExpensePage = lazy(() => import('./pages/IncomeExpensePage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const ThisMonthPage = lazy(() => import('./pages/ThisMonthPage'))
 const YouPage = lazy(() => import('./pages/YouPage'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
@@ -75,7 +78,11 @@ function RedirectComingSoon() {
   return <Navigate to={`/app/coming-soon/${slug}`} replace />
 }
 
-export default function App() {
+/**
+ * The router is replaced only when public pages are rendered at build time (prerender.tsx).
+ * @param {{ router?: import('react').ComponentType<any>, routerProps?: object }} props
+ */
+export default function App({ router: Router = BrowserRouter, routerProps }) {
   const auth = useAuth()
   const { types: publishedTypes, ready: publishedReady } = usePublishedState()
   const [csrfReady, setCsrfReady] = useState(false)
@@ -93,14 +100,26 @@ export default function App() {
 
   // Trackers also need the real publish set: acting on the build-time default
   // would strand a freshly published tracker on direct navigation.
-  const trackerRoute = (slug, page) => {
+  // `guestPage` is what a visitor without an account gets instead of the login.
+  const trackerRoute = (slug, page, guestPage) => {
     if (!sessionReady || !publishedReady) return <LoadingScreen />
     if (!publishedTypes.includes(slug)) return <Navigate to={`/app/coming-soon/${slug}`} replace />
+    if (guestPage && !auth.isAuthenticated && !auth.unknown) return guestPage
     return <RequireAuth auth={auth}>{page}</RequireAuth>
   }
 
+  // Needs no account and no answer about the session, so it also works offline.
+  const spreadsheetRoute = () => {
+    if (!publishedTypes.includes('net-worth')) {
+      if (!publishedReady) return <LoadingScreen />
+      return <Navigate to="/app/coming-soon/net-worth" replace />
+    }
+    return <SpreadsheetNetWorthPage auth={auth} />
+  }
+
   return (
-    <BrowserRouter>
+    <Router {...routerProps}>
+      <CanonicalLink />
       <AppSupport />
       <ErrorBoundary>
         <Suspense fallback={<LoadingScreen />}>
@@ -172,8 +191,13 @@ export default function App() {
             <Route path="/app/coming-soon/:slug" element={<ComingSoonPage />} />
             <Route
               path="/app/net-worth"
-              element={trackerRoute('net-worth', <WealthPage auth={auth} />)}
+              element={trackerRoute(
+                'net-worth',
+                <WealthPage auth={auth} />,
+                <SpreadsheetNetWorthPage auth={auth} />
+              )}
             />
+            <Route path="/app/net-worth/spreadsheet" element={spreadsheetRoute()} />
             <Route
               path="/app/income-expenses"
               element={trackerRoute('income-expenses', <IncomeExpensePage auth={auth} />)}
@@ -224,10 +248,10 @@ export default function App() {
             <Route path="/forgot-password" element={withSession(<ForgotPasswordPage />)} />
             <Route path="/reset-password/:token" element={withSession(<ResetPasswordPage />)} />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage auth={auth} />} />
           </Routes>
         </Suspense>
       </ErrorBoundary>
-    </BrowserRouter>
+    </Router>
   )
 }
