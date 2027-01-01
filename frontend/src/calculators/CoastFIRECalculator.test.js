@@ -22,6 +22,10 @@ describe('CoastFIRECalculator rising coast threshold', () => {
     expect(r.coastAge).toBe(34)
   })
 
+  it('a 0% return means the coast number is the full FIRE number', () => {
+    expect(calculate({ ...base, expected_return: 0 }).coastNumber).toBe(1_000_000)
+  })
+
   it('zero contributions below the coast number never coast (ratio is constant)', () => {
     const r = calculate({ ...base, annual_contribution: 0 })
     expect(r.yearsToCoast).toBeNull()

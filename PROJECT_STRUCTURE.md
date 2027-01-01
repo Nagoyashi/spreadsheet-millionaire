@@ -33,6 +33,7 @@ money-calculators/
 ```
 backend/
 ├── .env                        # Secret key + Neon/Upstash/Resend config — never committed
+├── .env.example                # Committed template: every var config.py reads, required vs optional, placeholder values
 ├── requirements.txt            # flask, flask-cors, flask-session, flask-limiter, flask-talisman, bcrypt, marshmallow, python-dotenv, psycopg, redis, resend, gunicorn
 ├── requirements-dev.txt        # Test deps (pytest) — pulls in requirements.txt; never installed in prod
 ├── pytest.ini                  # pytest config — testpaths=tests; run as `cd backend && pytest`
@@ -45,7 +46,7 @@ backend/
 ├── user_tiers.py               # Single source of truth for account tiers (USER_TIERS = free/pro/elite, DEFAULT_TIER) — imported by admin route + db_init (users.tier CHECK)
 ├── publishable.py              # The toggleable surface = VALID_CALC_TYPES + TRACKER_TYPES (net-worth, income-expenses). Seeds calculator_publish (trackers default unpublished); admin publish route validates against it
 ├── db.py                       # Per-request psycopg connection on Flask g, closed on teardown (no in-process pool)
-├── db_init.py                  # Postgres schema creation + idempotent CHECK-constraint rebuild (users [+is_admin/tier/suspended/last_login_at], saved_calculators, password_reset_tokens, nw_* Net Worth tables, ie_transactions, calculator_publish [seeded from DEFAULT_PUBLISHED_TYPES], admin_audit_log); advisory-locked so concurrent boots serialise
+├── db_init.py                  # Postgres schema creation + idempotent CHECK-constraint rebuild (users [+is_admin/tier/suspended/last_login_at/session_version], saved_calculators, password_reset_tokens, nw_* Net Worth tables, ie_transactions, calculator_publish [seeded from DEFAULT_PUBLISHED_TYPES], admin_audit_log); advisory-locked so concurrent boots serialise
 ├── pooling_check.py            # Standalone load check (#187) — N workers of connect→SELECT 1→close (the app's exact per-request pattern) against a DATABASE_URL; warns on non-'-pooler' Neon hosts; exit 0 only on zero errors. DEPLOYMENT.md § 7
 ├── gunicorn.conf.py            # Auto-loaded by gunicorn (run from backend/) — on_starting hook runs db_init once in the master before workers fork, so every deploy self-migrates (DECISIONS.md § "Schema migrations run on boot")
 ├── __pycache__/
@@ -77,13 +78,14 @@ backend/
 │   ├── analytics.py            # Admin Analytics assembler — DB signups/funnel (always) + GA4 traffic proxy (optional) + PostHog activation funnel/top-calculators (optional, #178); per-vendor empty-state
 │   └── posthog_analytics.py    # PostHog read-back (#178) — HogQL Query API via stdlib urllib, personal API key (secret, server-side); fetch()=activation_funnel + top_calculators; PostHogError on failure
 ├── utils/
-│   └── auth_helpers.py         # login_required, admin_required (404 for non-admins), csrf_protect, set/clear session, generate_csrf_token
+│   └── auth_helpers.py         # get_current_user (the single session-validity check), login_required, admin_required (404 for non-admins), csrf_protect, set/clear session, generate_csrf_token
 └── tests/
     ├── conftest.py             # Hermetic test env (forced before import) + app/client/get_csrf_token fixtures; db/auth_client skip without TEST_DATABASE_URL
     ├── test_health.py          # /api/health liveness smoke test + /api/health/ready readiness (DB-up 200 needs TEST_DATABASE_URL; DB-down 503 + failure-logging via monkeypatch, no DB)
     ├── test_db_smoke.py        # DB-path wiring proof (register + truncation isolation); skips without TEST_DATABASE_URL, runs in CI
     ├── test_migrations.py      # db_init contract (#184) — idempotent re-run preserves data, older schema migrates forward (dropped columns re-added w/ defaults), CHECKs rebuild from Python source, publish seeding backfills but never resets admin toggles; DB-backed
-    ├── test_entitlements.py    # Entitlement boundary (#185) — suspension blocks login AFTER password check (no email leak), suspended/revoked admin loses portal mid-session (fresh DB reads), suspended normal session pinned as still-served, tier = no enforcement yet; DB-backed
+    ├── test_entitlements.py    # Entitlement boundary (#185) — suspension blocks login AFTER password check (no email leak), suspended/revoked admin loses portal mid-session (fresh DB reads), suspended normal session gets 401, tier = no enforcement yet; DB-backed
+    ├── test_session_revocation.py # Password change/reset revokes other sessions; dead sessions can log in again; DB-backed
     ├── test_auth_rate_limits.py # Auth rate-limit audit (#188) — login 5/min, register 10/h, forgot-password 3/h, reset-password 5/min pinned live (own limits-ON app; failures count too); verify-resend N/A (no email-verification flow); DB-backed
     ├── test_auth.py            # End-to-end auth-flow tests (register/login/logout/forgot+reset/delete/change-pw/change-email); email mocked, DB-backed
     ├── test_idor.py            # Tenant-isolation tests for saved_calculators (Hard Rule #6) — route + model layer, two users, unauth 401
@@ -99,8 +101,9 @@ backend/
 ### Backend .env variables
 
 The canonical env-var reference (dev vs prod values, generation, and config
-nuances) lives in `README.md` § "Environment variables". `backend/.env` is
-git-ignored — never commit it.
+nuances) lives in `README.md` § "Environment variables"; `backend/.env.example`
+is the committed template (and `frontend/.env.example` for the optional
+`VITE_*` vars). `backend/.env` is git-ignored — never commit it.
 
 ---
 
@@ -127,7 +130,7 @@ frontend/
     ├── posthog.test.js         # vitest — initPostHog() no-ops without a key
     ├── index.css               # Tailwind directives + base styles
     ├── constants.js            # Shared storage key generators (CALC_STORAGE_KEY, FAVOURITES_KEY, ANALYTICS_SESSION_KEY, ANALYTICS_ONCE_KEY)
-    ├── upcomingFeatures.js     # UPCOMING_FEATURES tracker teasers (Net Worth, Income/Expense) — deliberately NOT in the calculator registry; raw source for trackers.js
+    ├── upcomingFeatures.js     # UPCOMING_FEATURES tracker metadata (Net Worth, Income/Expense): label, Icon, one-line `description` (card copy), coming-soon `blurb` — deliberately NOT in the calculator registry; raw source for trackers.js
     ├── setupTests.js           # vitest setup — jest-dom matchers + a ResizeObserver stub (for recharts in jsdom); wired via vite.config test.setupFiles
     ├── trackers.js             # Published-tracker surface: useLiveTrackers() + useVisibleUpcoming() — runtime hooks over usePublishedTypes (DB-backed publish), replacing the deleted build-time featureFlags.js. Every nav/grid consumer derives from these, never re-filters UPCOMING_FEATURES
     ├── api/
@@ -144,6 +147,7 @@ frontend/
     │   └── netWorthApi.test.js # vitest — asserts each endpoint's verb + path + body wiring
     ├── utils/
     │   ├── format.js           # Shared fmt() — replaces 12 local copies, supports custom currency
+    │   ├── dates.js            # localIsoDate() — the ONE client-side "today → YYYY-MM-DD" (user-local, never toISOString()/UTC; #285)
     │   ├── format.test.js      # vitest unit tests for fmt() (compact ladder, currency, display ceiling)
     │   ├── migrateCalcData.js  # migrate() / stripVersion() / injectVersion() — saved-data versioning
     │   └── migrateCalcData.test.js # vitest unit tests for the migration engine (sankey v1→v2, idempotency, version guards)

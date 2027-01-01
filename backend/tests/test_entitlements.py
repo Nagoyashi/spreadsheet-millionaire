@@ -3,9 +3,8 @@ Entitlement-boundary tests (#185) — pin every documented access-control claim.
 
 The entitlement surface today (DECISIONS § "Account tiers, suspension & the
 admin audit log"): tiers exist as data with deliberately NO feature enforcement
-until billing; suspension is the real gate and is enforced at LOGIN; the admin
-portal additionally re-checks admin/suspended fresh from the DB on every
-request. These tests pin each claim, including two that were documented but
+until billing; suspension is the real gate and is enforced at login AND on
+every authenticated request, like the admin flag. These tests pin each claim, including two that were documented but
 never tested:
 
   - suspension is checked only AFTER the password verifies, so a suspension
@@ -14,10 +13,8 @@ never tested:
     suspending an admin takes effect on their very next request, live session
     or not.
 
-Also pinned as documented-current-behavior (not a bug, the login-gate design):
-a suspended NORMAL user's live session keeps working until it ends — only the
-login door closes. If that trade-off is ever revisited, this test is the one
-to flip.
+A suspended NORMAL user's live session is cut off the same way (DECISIONS
+§ "Session revocation").
 
 DB-backed (skipped without TEST_DATABASE_URL; hard-fail in CI, #183).
 """
@@ -67,29 +64,27 @@ def test_suspension_blocks_login_after_password_check(app, auth_client, get_csrf
     assert "suspended" in right.get_json()["error"].lower()
 
 
-def test_suspended_live_session_keeps_app_access(auth_client, get_csrf_token):
-    """Documented current behavior (login-gate design): suspending a normal
-    user does NOT kill their live session — the app surface still serves them
-    until the session ends. Pinned so any future change is deliberate."""
+def test_suspended_live_session_loses_app_access(auth_client, get_csrf_token):
+    """Suspending a normal user cuts off their live session on the very next
+    request, for reads and writes alike, and /status reports logged out."""
     client, user = auth_client
     _set(user["email"], suspended=True)
-
-    status = client.get("/api/auth/status")
-    assert status.status_code == 200 and status.get_json()["logged_in"] is True
-
     token = get_csrf_token(client)
+
     save = client.post(
         "/api/calculators",
         headers={"X-CSRF-Token": token},
-        json={"name": "still works", "calc_type": "fire", "data": {"version": 1}},
+        json={"name": "blocked", "calc_type": "fire", "data": {"version": 1}},
     )
-    assert save.status_code == 201
+    assert save.status_code == 401
+    assert client.get("/api/net-worth/summary").status_code == 401
+    assert client.get("/api/auth/status").get_json()["logged_in"] is False
 
 
 def test_suspended_admin_loses_portal_immediately(auth_client, get_csrf_token):
     """The admin portal re-checks suspended per request: a suspended admin's
-    LIVE session gets 404 on the very next admin call (unlike the app surface
-    above — the portal is the sharper boundary)."""
+    LIVE session gets 404 on the very next admin call — 404 rather
+    than 401, so the portal stays invisible."""
     client, user = auth_client
     _set(user["email"], is_admin=True)
     assert client.get("/api/admin/calculators").status_code == 200
