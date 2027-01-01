@@ -68,8 +68,10 @@ describe('Excel files', () => {
 
 describe('text', () => {
   it('reads a simple German list with section words, in Windows encoding', async () => {
-    const text = 'Konto;Stand\nCafé-Sparen;1.000,50 €\nHypothek;200.000 €\nHaus;310.000 €\n'
-    const latin1 = Uint8Array.from(text, (ch) => (ch === '€' ? 0x80 : ch.charCodeAt(0)))
+    const text = 'Konto;Stand\nCafé-Sparen;1.000,50 EUR\nHypothek;200.000 EUR\nHaus;310.000 EUR\n'
+    // EUR, not €: Node 20 (CI) decodes windows-1252 as Latin-1, where byte 0x80 isn't €.
+    // Browsers follow the standard and get it right.
+    const latin1 = Uint8Array.from(text, (ch) => ch.charCodeAt(0))
     const r = read(await openSpreadsheet(new File([latin1], 'liste.csv')))
     expect(r.reading.layout).toBe('list')
     expect(r.reading.dates).toEqual([today])
