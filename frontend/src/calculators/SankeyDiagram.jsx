@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import * as d3 from 'd3'
+import { select } from 'd3-selection'
 import { sankey, sankeyLinkHorizontal, sankeyJustify } from 'd3-sankey'
 import { TrendingUp, TrendingDown, PiggyBank, Percent, Plus, Link2, Check, Trash2 } from 'lucide-react'
 import { fmt } from '../utils/format'
@@ -136,7 +136,7 @@ function SankeyChart({ incomeSources, expenseGroups, currency, mode, totalIncome
   }, [])
 
   useEffect(() => {
-    const svg = d3.select(svgRef.current)
+    const svg = select(svgRef.current)
     svg.selectAll('*').remove()
 
     const { width: W, height: H } = dims

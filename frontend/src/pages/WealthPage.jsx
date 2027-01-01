@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { Wallet, DollarSign, TrendingUp, Home, Gem, CreditCard, Menu } from 'lucide-react'
 import { useNetWorthData } from '../hooks/useNetWorthData'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'

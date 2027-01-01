@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router'
 import { useAuth } from './hooks/useAuth'
 import { authApi } from './api/authApi'
 import MarketingLandingPage from './pages/MarketingLandingPage'

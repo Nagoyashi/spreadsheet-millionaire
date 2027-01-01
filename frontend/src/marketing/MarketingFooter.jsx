@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import { Github } from 'lucide-react'
+import { Link } from 'react-router'
+import GithubIcon from '../components/ui/GithubIcon'
 import { GITHUB_URL } from './links'
 
 // Footer for the public surface: legal links, GitHub, the copyright line, and
@@ -77,7 +77,7 @@ export default function MarketingFooter({ slim = false }) {
               rel="noreferrer"
               className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-lg border border-gray-300 text-[13.5px] font-semibold text-gray-900 hover:border-gray-400 transition"
             >
-              <Github className="w-4 h-4" />
+              <GithubIcon className="w-4 h-4" />
               View source on GitHub
             </a>
           </nav>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 
 // Dark closing CTA band above the footer: slate-900 canvas, one decorative

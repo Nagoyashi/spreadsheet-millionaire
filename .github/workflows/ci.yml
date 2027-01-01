@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: "20"            # >= the README's Node 18 floor; bump to match Vercel if needed
+          node-version: "22"            # matches package.json "engines" (React Router 8 needs >= 22.22)
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci                      # reproducible install; requires frontend/package-lock.json committed

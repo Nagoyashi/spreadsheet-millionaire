@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { BookOpen, TrendingUp, Columns2, LineChart } from 'lucide-react'
 
 // "More than calculators" — the four connected site surfaces (Guide /

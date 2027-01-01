@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { MailCheck } from 'lucide-react'
 import AuthCardShell from '../components/AuthCardShell'
 import { authApi } from '../api/authApi'

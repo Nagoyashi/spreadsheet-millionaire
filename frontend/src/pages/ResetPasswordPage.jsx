@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 import { CheckCircle2 } from 'lucide-react'
 import AuthCardShell from '../components/AuthCardShell'
 import { authApi } from '../api/authApi'

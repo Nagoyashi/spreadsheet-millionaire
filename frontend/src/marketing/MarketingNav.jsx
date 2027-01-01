@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { Menu, X, ChevronDown } from 'lucide-react'
 
 // Top navigation for the public marketing surface — light fintech restyle.
