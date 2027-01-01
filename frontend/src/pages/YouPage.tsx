@@ -63,8 +63,7 @@ export default function YouPage({ auth }: { auth: Auth }) {
               </>
             ) : (
               <p className="text-base text-gray-600">
-                Nothing saved yet. Open a calculator on your phone and tap Save. You don't need an
-                account.
+                Nothing saved yet. Open a calculator and choose Save. You don't need an account.
               </p>
             )}
           </section>

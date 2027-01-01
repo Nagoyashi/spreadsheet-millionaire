@@ -459,7 +459,7 @@
 
 ## Phone layout — bottom bar, pinned result, saving on the device
 
-**TL;DR:** Below `lg` the app has its own navigation and calculator header. Calculators can add a phone layout where the result stays in view. Guests on phones save to the browser, without an account.
+**TL;DR:** Below `lg` the app has its own navigation and calculator header. Calculators can add a phone layout where the result stays in view. Guests save to the browser, without an account.
 
 **Decision:**
 - **Navigation:** `AppShell` renders `BottomNav` instead of the sidebar below `lg`. The former hamburger drawer is gone. Everything it held is still reachable: calculators on the start screen, trackers in their tab (`TrackerTopBar` switches between them), saved calculations and account on `/app/you`. Inside a calculator the bar is hidden and the header has a back button.
@@ -469,7 +469,7 @@
 
 **Why:** On a phone the first input was 1.5 to 2.9 screens below the top, so a person could not see what a change did. People also told us they do not want to sign up.
 **Trade-off:** Device records are lost when the browser's data is cleared. The "You" page says so.
-**When to revisit:** Desktop guests are still sent to sign in when they save. If saving on the device is liked, offer it there too.
+**On computers too (2027-01-01):** `CalculatorPage` picks where to save: `useCalculatorData` when signed in, `useDevicePlans` otherwise. Desktop asks for a name, phones name the record themselves. Saving no longer leads to the login page. Device records are not moved on sign-in, because the computer may be shared; the sidebar then links to them on `/app/you`.
 
 ## Save logic in `useSave` with `activeSavedCalcId` reset on type change
 

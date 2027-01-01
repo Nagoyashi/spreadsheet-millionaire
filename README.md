@@ -1,6 +1,6 @@
 # SpreadsheetMillionaire
 
-A personal-finance web app. Use the calculators without an account; sign in to save your inputs.
+A personal-finance web app. Use the calculators and save inputs in your browser without an account; sign in to open them on every device.
 
 **All 12 calculators are live:** FIRE, Barista FIRE, Coast FIRE, Compound Interest, Cash Flow Sankey, Investment Fee Impact, Inflation, Dividend, Withdrawal Plan, Debt Payoff, Mortgage, Emergency Fund — plus the Net Worth and Income & Expenses trackers. (Publish state is runtime/DB-backed and admin-toggleable, so this reflects production today, not a build-time constant.)
 

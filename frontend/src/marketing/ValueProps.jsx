@@ -14,12 +14,12 @@ const PROPS = [
   {
     Icon: UserCheck,
     title: 'No signup to calculate',
-    body: "Run any calculator anonymously. An account only saves your inputs — it's never a wall in front of the math.",
+    body: "Run any calculator anonymously. Save your inputs in your browser, no account needed.",
   },
   {
     Icon: Save,
     title: 'Save your scenarios',
-    body: 'A free account lets you save, rename and revisit your plans as life changes. Stored privately, per account.',
+    body: 'Save, rename and revisit your plans as life changes. With a free account you can open them on every device.',
   },
   {
     Icon: Lock,

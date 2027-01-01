@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react'
-import { useLocation, useParams, useNavigate, Navigate } from 'react-router'
+import { useLocation, useParams, Navigate } from 'react-router'
 import { useCalculatorData } from '../hooks/useCalculatorData'
 import { useDevicePlans } from '../hooks/useDevicePlans'
 import { useIsPhone } from '../hooks/useIsPhone'
@@ -7,7 +7,6 @@ import { useSave } from '../hooks/useSave'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { CALC_MAP } from '../calculators/registry'
 import { usePublishedState } from '../calculators/usePublished'
-import { CALC_STORAGE_KEY } from '../constants'
 import { setLastCalculator } from '../storage/lastCalculator'
 import LoadingScreen from '../components/LoadingScreen'
 import AppShell from '../components/AppShell'
@@ -26,7 +25,6 @@ import SaveNameModal from '../components/ui/SaveNameModal'
 
 export default function CalculatorPage({ auth }) {
   const { type } = useParams()
-  const navigate = useNavigate()
 
   // A type that is unknown OR exists but is unpublished redirects to the landing
   // page — but the redirect is returned only AFTER every hook below has run (see
@@ -57,8 +55,8 @@ export default function CalculatorPage({ auth }) {
   const isGuest = !auth.loading && !auth.isAuthenticated
   const isPhone = useIsPhone()
 
-  // A guest on a phone saves on the device. Everyone else saves to the account.
-  const savesOnDevice = isGuest && isPhone
+  // Without an account, calculations are saved in this browser.
+  const savesOnDevice = isGuest
   const accountPlans = useCalculatorData(auth.isAuthenticated, type)
   const devicePlans = useDevicePlans(type)
   const {
@@ -72,19 +70,6 @@ export default function CalculatorPage({ auth }) {
 
   const [initialData, setInitialData] = useState(null)
   const currentDataRef = useRef({})
-
-  // Restore inputs saved to sessionStorage before an auth redirect
-  useEffect(() => {
-    const stored = sessionStorage.getItem(CALC_STORAGE_KEY(type))
-    if (stored) {
-      try {
-        setInitialData(JSON.parse(stored))
-      } catch {
-        /* ignore malformed stored payload */
-      }
-      sessionStorage.removeItem(CALC_STORAGE_KEY(type))
-    }
-  }, [type])
 
   const {
     activeSavedCalcId,
@@ -101,14 +86,12 @@ export default function CalculatorPage({ auth }) {
     handleSaveAsNew,
   } = useSave({
     type,
-    auth,
     saveCalc,
-    navigate,
     currentDataRef,
     onLoad: (calc) => {
       setInitialData(calc.data)
     },
-    guestSaveName: savesOnDevice ? deviceSaveName(label) : null,
+    quickName: savesOnDevice && isPhone ? deviceSaveName(label) : null,
   })
 
   useEffect(() => {
@@ -150,7 +133,7 @@ export default function CalculatorPage({ auth }) {
 
   const activeCalc = savedCalcs.find((c) => c.id === activeSavedCalcId)
 
-  const saveLabel = isGuest ? 'Save (sign in)' : activeSavedCalcId ? 'Update' : 'Save'
+  const saveLabel = activeSavedCalcId ? 'Update' : 'Save'
 
   const calculator = useMemo(
     () =>
@@ -171,8 +154,8 @@ export default function CalculatorPage({ auth }) {
   if (!isPublished && calc && !publishedReady) return <LoadingScreen />
   if (!isPublished) return <Navigate to="/app" replace />
 
-  // Saved-calcs slot for the desktop sidebar (authenticated only).
-  const savedCalcsSlot = auth.isAuthenticated ? (
+  // Saved-calcs slot for the desktop sidebar, once we know where saving goes.
+  const savedCalcsSlot = auth.loading ? null : (
     <SavedCalculationsSidebar
       savedCalcs={savedCalcs}
       loading={calcsLoading}
@@ -182,8 +165,10 @@ export default function CalculatorPage({ auth }) {
       onDeselect={handleNew} // click active record in sidebar = detach
       onRename={(id, name) => updateCalc(id, { name })}
       onDelete={handleDeleteCalc}
+      onDevice={savesOnDevice}
+      otherOnDevice={savesOnDevice ? 0 : devicePlans.savedCalcs.length}
     />
-  ) : null
+  )
 
   const activeCalcName = activeCalc?.name ?? null
   return (

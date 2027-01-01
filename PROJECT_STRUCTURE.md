@@ -355,11 +355,10 @@ existing links and staging bookmarks survive. The Vercel SPA fallback
 | `/settings` | → `/app/settings` | redirect |
 | `*` | → `/` | catch-all redirect |
 
-**Auth return-to flow:** an anonymous user who clicks Save on a calculator has
-their inputs stashed in `sessionStorage` (keyed by calc *type*, so it's
-path-independent), then is sent to `/login` with `state.from =
-/app/calculator/:type`. On success they're returned there and `CalculatorPage`
-rehydrates the inputs. The `from` fallback for a bare nav "Sign in" is `/app`.
+**Auth return-to flow:** a guest who opens a page that needs an account is sent to
+`/login` with `state.from` set to that page and returned there on success. The
+fallback for a bare nav "Sign in" is `/app`. Saving a calculator never leads to
+`/login`: without an account it is saved in the browser.
 
 ## Registry entry shape
 

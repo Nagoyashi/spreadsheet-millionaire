@@ -1,14 +1,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { CALC_STORAGE_KEY } from '../constants'
 import { stripVersion } from '../utils/migrateCalcData'
 
 // Encapsulates all save-related state and logic for CalculatorPage.
 //
 // Usage:
-//   const save = useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad })
+//   const save = useSave({ type, saveCalc, currentDataRef, onLoad, quickName })
 //
-// guestSaveName — when set, a guest's save goes through saveCalc under this name
-//   right away (saved on the device). Without it, a guest is sent to sign in.
+// saveCalc decides where a record goes: the account (useCalculatorData) or this
+// browser (useDevicePlans). quickName, when set, names a new record right away
+// instead of asking for a name.
 //
 // Returns:
 //   activeSavedCalcId  — id of the currently loaded/saved record, or null
@@ -33,12 +33,10 @@ import { stripVersion } from '../utils/migrateCalcData'
 
 export function useSave({
   type,
-  auth,
   saveCalc,
-  navigate,
   currentDataRef,
   onLoad,
-  guestSaveName = null,
+  quickName = null,
 }) {
   const [activeSavedCalcId, setActiveSavedCalcId] = useState(null)
   const [saveStatus, setSaveStatus]               = useState(null)
@@ -70,24 +68,12 @@ export function useSave({
   const handleSaveClick = useCallback(() => {
     if (isSaving) return
 
-    if (!auth.isAuthenticated && guestSaveName) {
-      doSave(guestSaveName, currentDataRef.current)
-      return
-    }
-
-    if (!auth.isAuthenticated) {
-      const cleanData = stripVersion(currentDataRef.current)
-      sessionStorage.setItem(CALC_STORAGE_KEY(type), JSON.stringify(cleanData))
-      navigate('/login', { state: { from: `/app/calculator/${type}` } })
-      return
-    }
-
-    if (activeSavedCalcId) {
-      doSave(null, currentDataRef.current)
+    if (activeSavedCalcId || quickName) {
+      doSave(quickName, currentDataRef.current)
     } else {
       setShowNameModal(true)
     }
-  }, [isSaving, auth.isAuthenticated, activeSavedCalcId, type, guestSaveName])
+  }, [isSaving, activeSavedCalcId, type, quickName, saveCalc])
 
   async function doSave(name, data, activeId = activeSavedCalcId) {
     setIsSaving(true)
@@ -116,7 +102,7 @@ export function useSave({
   const handleNameConfirm = useCallback((name) => {
     setShowNameModal(false)
     doSave(name, currentDataRef.current)
-  }, [activeSavedCalcId, type])
+  }, [activeSavedCalcId, type, saveCalc])
 
   const handleNameCancel = useCallback(() => setShowNameModal(false), [])
 
@@ -142,7 +128,7 @@ export function useSave({
   function handleSaveAsNew() {
     if (isSaving) return
     handleNew()
-    if (!auth.isAuthenticated && guestSaveName) doSave(guestSaveName, currentDataRef.current, null)
+    if (quickName) doSave(quickName, currentDataRef.current, null)
     else setShowNameModal(true)
   }
 

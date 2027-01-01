@@ -14,7 +14,7 @@ export default function CalculatorHeader({
   activeCalcName,        // string | null — name of currently loaded saved record
   saveStatus,            // 'saving' | 'saved' | 'error' | null
   saveError,             // string | null
-  saveLabel,             // 'Save' | 'Update' | 'Save (sign in)'
+  saveLabel,             // 'Save' | 'Update'
   isSaving,
   onSaveClick,
   onNewClick,            // () => void | null — when present and an active record exists, "New" button is shown
