@@ -1,15 +1,19 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react'
-import { useParams, useNavigate, Navigate } from 'react-router'
+import { useLocation, useParams, useNavigate, Navigate } from 'react-router'
 import { useCalculatorData } from '../hooks/useCalculatorData'
+import { useDevicePlans } from '../hooks/useDevicePlans'
+import { useIsPhone } from '../hooks/useIsPhone'
 import { useSave } from '../hooks/useSave'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { CALC_MAP } from '../calculators/registry'
 import { usePublishedState } from '../calculators/usePublished'
 import { CALC_STORAGE_KEY } from '../constants'
+import { setLastCalculator } from '../storage/lastCalculator'
 import LoadingScreen from '../components/LoadingScreen'
 import AppShell from '../components/AppShell'
 import SavedCalculationsSidebar from '../components/SavedCalculationsSidebar'
 import CalculatorHeader from '../components/CalculatorHeader'
+import PhoneCalculatorHeader from '../components/phone/PhoneCalculatorHeader'
 import CalculatorExplainer from '../components/CalculatorExplainer'
 import CalculatorSkeleton from '../components/ui/CalculatorSkeleton'
 import SaveNameModal from '../components/ui/SaveNameModal'
@@ -36,10 +40,27 @@ export default function CalculatorPage({ auth }) {
   const { types: publishedTypes, ready: publishedReady } = usePublishedState()
   const calc = CALC_MAP[type]
   const isPublished = !!calc && publishedTypes.includes(type)
-  const { component: CalcComponent, label, Icon, color, gradient, explainer } = calc ?? {}
+  const {
+    component: CalcComponent,
+    label,
+    Icon,
+    color,
+    gradient,
+    explainer,
+    phoneLayout,
+  } = calc ?? {}
 
   useDocumentTitle(label ? `${label} — SpreadsheetMillionaire` : 'SpreadsheetMillionaire')
 
+  // The page renders before the session resolves; until then "Save" is disabled
+  // (below) so a signed-in user is never sent to the login page by mistake.
+  const isGuest = !auth.loading && !auth.isAuthenticated
+  const isPhone = useIsPhone()
+
+  // A guest on a phone saves on the device. Everyone else saves to the account.
+  const savesOnDevice = isGuest && isPhone
+  const accountPlans = useCalculatorData(auth.isAuthenticated, type)
+  const devicePlans = useDevicePlans(type)
   const {
     savedCalcs,
     loading: calcsLoading,
@@ -47,16 +68,20 @@ export default function CalculatorPage({ auth }) {
     saveCalc,
     updateCalc,
     deleteCalc,
-  } = useCalculatorData(auth.isAuthenticated, type)
+  } = savesOnDevice ? devicePlans : accountPlans
 
   const [initialData, setInitialData] = useState(null)
-  const currentDataRef                = useRef({})
+  const currentDataRef = useRef({})
 
   // Restore inputs saved to sessionStorage before an auth redirect
   useEffect(() => {
     const stored = sessionStorage.getItem(CALC_STORAGE_KEY(type))
     if (stored) {
-      try { setInitialData(JSON.parse(stored)) } catch { /* ignore malformed stored payload */ }
+      try {
+        setInitialData(JSON.parse(stored))
+      } catch {
+        /* ignore malformed stored payload */
+      }
       sessionStorage.removeItem(CALC_STORAGE_KEY(type))
     }
   }, [type])
@@ -73,6 +98,7 @@ export default function CalculatorPage({ auth }) {
     handleLoad,
     handleDelete,
     handleNew,
+    handleSaveAsNew,
   } = useSave({
     type,
     auth,
@@ -82,31 +108,55 @@ export default function CalculatorPage({ auth }) {
     onLoad: (calc) => {
       setInitialData(calc.data)
     },
+    guestSaveName: savesOnDevice ? deviceSaveName(label) : null,
   })
 
-  const handleDeleteCalc = useCallback(async (id) => {
-    await deleteCalc(id)
-    handleDelete(id)
-    if (activeSavedCalcId === id) setInitialData(null)
-  }, [deleteCalc, handleDelete, activeSavedCalcId])
+  useEffect(() => {
+    if (isPublished) setLastCalculator(type)
+  }, [isPublished, type])
+
+  // Opened from the "You" page: load that saved calculation once it is there.
+  const planId = useLocation().state?.planId
+  const openedPlanRef = useRef(null)
+  useEffect(() => {
+    if (!planId || auth.loading || openedPlanRef.current === planId) return
+    const plan = savedCalcs.find((c) => c.id === planId)
+    // Signed in, but the plan is on the device: fill in its numbers only, so
+    // saving makes a copy in the account.
+    const onDevice = devicePlans.savedCalcs.find((c) => c.id === planId)
+    if (!plan && !onDevice) return
+    openedPlanRef.current = planId
+    if (plan) handleLoad(plan)
+    else setInitialData(onDevice.data)
+  }, [planId, auth.loading, savedCalcs, devicePlans.savedCalcs, handleLoad])
+
+  const handleDeleteCalc = useCallback(
+    async (id) => {
+      await deleteCalc(id)
+      handleDelete(id)
+      if (activeSavedCalcId === id) setInitialData(null)
+    },
+    [deleteCalc, handleDelete, activeSavedCalcId]
+  )
 
   const handleDataChange = useCallback((data) => {
     currentDataRef.current = data
   }, [])
 
-  const activeCalc = savedCalcs.find(c => c.id === activeSavedCalcId)
+  const activeCalc = savedCalcs.find((c) => c.id === activeSavedCalcId)
 
-  // The page renders before the session resolves; until then "Save" is disabled
-  // (below) so a signed-in user is never sent to the login page by mistake.
-  const isGuest = !auth.loading && !auth.isAuthenticated
   const saveLabel = isGuest ? 'Save (sign in)' : activeSavedCalcId ? 'Update' : 'Save'
 
   const calculator = useMemo(
     () =>
       CalcComponent ? (
-        <CalcComponent initialData={initialData} onDataChange={handleDataChange} />
+        <CalcComponent
+          initialData={initialData}
+          onDataChange={handleDataChange}
+          gradient={gradient}
+        />
       ) : null,
-    [CalcComponent, initialData, handleDataChange]
+    [CalcComponent, initialData, handleDataChange, gradient]
   )
 
   // Every hook above runs unconditionally; only now is it safe to bail out for an
@@ -116,58 +166,70 @@ export default function CalculatorPage({ auth }) {
   if (!isPublished && calc && !publishedReady) return <LoadingScreen />
   if (!isPublished) return <Navigate to="/app" replace />
 
-  // Saved-calcs slot for the sidebar (authenticated only). The function form
-  // receives `onClose` so loading a record dismisses the mobile drawer.
-  const savedCalcsSlot = auth.isAuthenticated
-    ? (onClose) => (
-        <SavedCalculationsSidebar
-          savedCalcs={savedCalcs}
-          loading={calcsLoading}
-          error={calcsError}
-          activeSavedCalcId={activeSavedCalcId}
-          onLoad={(calc) => {
-            handleLoad(calc)
-            onClose?.()
-          }}
-          onDeselect={handleNew}            // click active record in sidebar = detach
-          onRename={(id, name) => updateCalc(id, { name })}
-          onDelete={handleDeleteCalc}
-        />
-      )
-    : null
+  // Saved-calcs slot for the desktop sidebar (authenticated only).
+  const savedCalcsSlot = auth.isAuthenticated ? (
+    <SavedCalculationsSidebar
+      savedCalcs={savedCalcs}
+      loading={calcsLoading}
+      error={calcsError}
+      activeSavedCalcId={activeSavedCalcId}
+      onLoad={handleLoad}
+      onDeselect={handleNew} // click active record in sidebar = detach
+      onRename={(id, name) => updateCalc(id, { name })}
+      onDelete={handleDeleteCalc}
+    />
+  ) : null
+
+  const activeCalcName = activeCalc?.name ?? null
+  // These calculators fill the phone screen themselves, edge to edge.
+  const fillsPhone = isPhone && phoneLayout
 
   return (
-    <AppShell auth={auth} sidebar={savedCalcsSlot}>
-      {({ openSidebar }) => (
-        <>
-          <CalculatorHeader
-            Icon={Icon}
-            iconColor={color}
-            label={label}
-            activeCalcName={activeSavedCalcId && activeCalc ? activeCalc.name : null}
-            saveStatus={saveStatus}
-            saveError={saveError}
-            saveLabel={saveLabel}
-            isSaving={isSaving || auth.loading}
-            onSaveClick={handleSaveClick}
-            onNewClick={handleNew}
-            onMobileMenuClick={openSidebar}
-          />
-
-          <main className="flex-1 overflow-y-auto p-6">
-            <div className="max-w-5xl mx-auto space-y-6">
-              <CalculatorExplainer Icon={Icon} gradient={gradient} explainer={explainer} />
-              <Suspense fallback={<CalculatorSkeleton />}>
-                {calculator}
-              </Suspense>
-            </div>
-          </main>
-
-          {showNameModal && (
-            <SaveNameModal onConfirm={handleNameConfirm} onCancel={handleNameCancel} />
-          )}
-        </>
+    <AppShell auth={auth} sidebar={savedCalcsSlot} bottomNav={false}>
+      {isPhone ? (
+        <PhoneCalculatorHeader
+          label={label}
+          gradient={gradient}
+          explainer={explainer}
+          activeName={activeCalcName}
+          saveStatus={saveStatus}
+          saveError={saveError}
+          saveDisabled={isSaving || auth.loading}
+          savedMessage={savesOnDevice ? 'Saved on this phone' : 'Saved to your account'}
+          onSave={handleSaveClick}
+          onSaveAsNew={handleSaveAsNew}
+        />
+      ) : (
+        <CalculatorHeader
+          Icon={Icon}
+          iconColor={color}
+          label={label}
+          activeCalcName={activeCalcName}
+          saveStatus={saveStatus}
+          saveError={saveError}
+          saveLabel={saveLabel}
+          isSaving={isSaving || auth.loading}
+          onSaveClick={handleSaveClick}
+          onNewClick={handleNew}
+        />
       )}
+
+      <main className={`flex-1 lg:overflow-y-auto ${fillsPhone ? '' : 'p-4 lg:p-6'}`}>
+        <div className={fillsPhone ? '' : 'max-w-5xl mx-auto space-y-6'}>
+          {!isPhone && (
+            <CalculatorExplainer Icon={Icon} gradient={gradient} explainer={explainer} />
+          )}
+          <Suspense fallback={<CalculatorSkeleton />}>{calculator}</Suspense>
+        </div>
+      </main>
+
+      {showNameModal && <SaveNameModal onConfirm={handleNameConfirm} onCancel={handleNameCancel} />}
     </AppShell>
   )
+}
+
+// Saving on the phone asks for no name. It can be changed on the "You" page.
+function deviceSaveName(label) {
+  const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return `${label}, ${day}`
 }

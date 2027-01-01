@@ -11,3 +11,12 @@ export const FAVOURITES_KEY = (userId) => `sm_favourites_${userId}`
 // one-shot guards for "first time ever" milestones (e.g. tracker_first_entry).
 export const ANALYTICS_SESSION_KEY = 'sm_analytics_session'
 export const ANALYTICS_ONCE_KEY = (name) => `sm_analytics_once_${name}`
+
+// Calculations a guest saves on a phone stay in this browser (storage/devicePlans.ts).
+export const DEVICE_PLANS_KEY = 'sm_device_plans'
+
+// The calculator opened last, offered again at the top of the phone start screen.
+export const LAST_CALCULATOR_KEY = 'sm_last_calculator'
+
+// Ticked steps of the "This month" page.
+export const MONTH_STEPS_KEY = 'sm_month_steps'

@@ -123,7 +123,7 @@ export default function CoastFIRECalculator({ initialData, onDataChange }) {
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <h3 className="text-xl font-bold text-gray-800">Path to Coast FIRE</h3>
-          <div className="flex gap-4 text-xs text-gray-400">
+          <div className="flex flex-wrap justify-end gap-x-4 text-xs text-gray-400">
             {[
               { color: '#3b82f6', label: 'With contributions', dashed: false },
               { color: '#10b981', label: 'Coast only (no contributions)', dashed: true },

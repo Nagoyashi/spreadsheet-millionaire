@@ -32,7 +32,8 @@ export default function PrivacyPage({ auth }) {
         Nothing that identifies you. The calculators run entirely in your browser, and
         the numbers you type are not sent to us unless you sign in and explicitly save
         a calculation. Calculator inputs you don't save are held only in your own
-        browser.
+        browser. If you save a calculation on your phone without an account, it is
+        stored in that browser and not sent to us.
       </p>
       <h3>If you create an account</h3>
       <ul>
