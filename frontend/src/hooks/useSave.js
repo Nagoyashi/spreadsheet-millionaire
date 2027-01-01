@@ -7,6 +7,9 @@ import { stripVersion } from '../utils/migrateCalcData'
 // Usage:
 //   const save = useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad })
 //
+// guestSaveName — when set, a guest's save goes through saveCalc under this name
+//   right away (saved on the device). Without it, a guest is sent to sign in.
+//
 // Returns:
 //   activeSavedCalcId  — id of the currently loaded/saved record, or null
 //   setActiveSavedCalcId
@@ -28,7 +31,15 @@ import { stripVersion } from '../utils/migrateCalcData'
 //   JSON stays clean. The version is re-injected on load via injectVersion()
 //   in useCalculatorInputs / migrateCalcData.
 
-export function useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad }) {
+export function useSave({
+  type,
+  auth,
+  saveCalc,
+  navigate,
+  currentDataRef,
+  onLoad,
+  guestSaveName = null,
+}) {
   const [activeSavedCalcId, setActiveSavedCalcId] = useState(null)
   const [saveStatus, setSaveStatus]               = useState(null)
   const [saveError, setSaveError]                 = useState(null)
@@ -59,6 +70,11 @@ export function useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad
   const handleSaveClick = useCallback(() => {
     if (isSaving) return
 
+    if (!auth.isAuthenticated && guestSaveName) {
+      doSave(guestSaveName, currentDataRef.current)
+      return
+    }
+
     if (!auth.isAuthenticated) {
       const cleanData = stripVersion(currentDataRef.current)
       sessionStorage.setItem(CALC_STORAGE_KEY(type), JSON.stringify(cleanData))
@@ -71,15 +87,15 @@ export function useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad
     } else {
       setShowNameModal(true)
     }
-  }, [isSaving, auth.isAuthenticated, activeSavedCalcId, type])
+  }, [isSaving, auth.isAuthenticated, activeSavedCalcId, type, guestSaveName])
 
-  async function doSave(name, data) {
+  async function doSave(name, data, activeId = activeSavedCalcId) {
     setIsSaving(true)
     setSaveStatus('saving')
     setSaveError(null)
 
     const cleanData = stripVersion(data)
-    const result = await saveCalc(name, type, cleanData, activeSavedCalcId)
+    const result = await saveCalc(name, type, cleanData, activeId)
 
     setIsSaving(false)
 
@@ -122,6 +138,14 @@ export function useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad
     setSaveError(null)
   }, [])
 
+  // Keep the open record as it is and save the current inputs as another one.
+  function handleSaveAsNew() {
+    if (isSaving) return
+    handleNew()
+    if (!auth.isAuthenticated && guestSaveName) doSave(guestSaveName, currentDataRef.current, null)
+    else setShowNameModal(true)
+  }
+
   return {
     activeSavedCalcId,
     setActiveSavedCalcId,
@@ -135,5 +159,6 @@ export function useSave({ type, auth, saveCalc, navigate, currentDataRef, onLoad
     handleLoad,
     handleDelete,
     handleNew,
+    handleSaveAsNew,
   }
 }

@@ -3,7 +3,7 @@ import { prerender } from 'react-dom/static'
 import { StaticRouter } from 'react-router'
 import App from './App.jsx'
 
-export { PUBLIC_PAGES, SITE_NAME, SITE_ORIGIN } from './pageMeta'
+export { hasPhoneLayout, PUBLIC_PAGES, SITE_NAME, SITE_ORIGIN } from './pageMeta'
 
 // Runs at build time only, called by vite-plugins/prerender.ts. Renders a page the
 // way a signed-out visitor sees it before the backend has answered.

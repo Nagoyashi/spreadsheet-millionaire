@@ -6,6 +6,7 @@ import { initPostHog } from './posthog'
 import { watchInstallPrompt } from './pwa/installPrompt'
 import { reloadOnNewRelease } from './pwa/reloadOnNewRelease'
 import App from './App.jsx'
+import { isPhone } from './hooks/useIsPhone'
 import { normalizePath } from './pageMeta'
 
 // Before first render so the SDK is armed for any error the app throws on mount.
@@ -24,6 +25,13 @@ const app = (
     <App />
   </StrictMode>
 )
+
+// Some pages have another layout on phones, and their HTML is the desktop one.
+// index.css keeps it hidden there; drop it and render the phone layout instead.
+if (root.dataset.layout === 'desktop' && isPhone()) {
+  delete root.dataset.layout
+  delete root.dataset.page
+}
 
 // Public pages arrive with their HTML already written (vite-plugins/prerender.ts).
 // Take it over, unless it was written for another address (the 404 page).

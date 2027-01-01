@@ -33,8 +33,9 @@ export default function PrivacyPage({ auth }) {
         No name, email or account. The calculators run entirely in your browser, and the
         numbers you type are not sent to us unless you sign in and explicitly save
         a calculation. Calculator inputs you don't save are held only in your own
-        browser. We do record that a calculator was used, as described under "Usage
-        analytics" below.
+        browser. If you save a calculation on your phone without an account, it is
+        stored in that browser and not sent to us. We do record
+        that a calculator was used, as described under "Usage analytics" below.
       </p>
       <h3>If you open a spreadsheet</h3>
       <p>
@@ -63,9 +64,10 @@ export default function PrivacyPage({ auth }) {
       <p>
         We use one cookie: the session cookie that keeps you signed in and protects forms.
         Your browser also keeps your starred calculators, the inputs you were about to save
-        while you sign in, whether you closed the install hint, the balances from a
-        spreadsheet if you asked it to remember them, and a copy of the app's own files so
-        the calculators work offline. Our analytics store nothing on your device, neither cookies
+        while you sign in, the calculations you save without an account, the calculator you
+        opened last, the steps you ticked on "This month", whether you closed the install
+        hint, the balances from a spreadsheet if you asked it to remember them, and a copy of
+        the app's own files so the calculators work offline. Our analytics store nothing on your device, neither cookies
         nor browser storage, which is why we don't show a consent banner.
       </p>
 

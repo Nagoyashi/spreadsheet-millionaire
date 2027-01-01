@@ -70,6 +70,10 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = { ...PAGES, ...CALCULATOR_
 
 export const pageTitle = (path: keyof typeof PAGES) => PAGES[path].title
 
+/** Pages that render different markup on phones (useIsPhone), not just other CSS. */
+export const hasPhoneLayout = (path: string) =>
+  path === '/app' || path.startsWith('/app/calculator/')
+
 /** The path without a trailing slash, which is how pages are listed above. */
 export const normalizePath = (pathname: string) => pathname.replace(/(.)\/+$/, '$1')
 

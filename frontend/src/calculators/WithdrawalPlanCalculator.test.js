@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculate } from './WithdrawalPlanCalculator'
+import { calculate } from './core/withdrawalPlan'
 
 const base = {
   version: 1,

@@ -26,6 +26,7 @@ interface PageMeta {
 
 interface ServerEntry {
   renderPage: (path: string) => Promise<string>
+  hasPhoneLayout: (path: string) => boolean
   PUBLIC_PAGES: Record<string, PageMeta>
   SITE_NAME: string
   SITE_ORIGIN: string
@@ -65,8 +66,11 @@ function replaceOnce(html: string, pattern: RegExp, replacement: string) {
 const withHead = (html: string, head: string) =>
   replaceOnce(html, /<!-- page head -->[\s\S]*<!-- \/page head -->/, head)
 
-const withBody = (html: string, path: string, body: string) =>
-  replaceOnce(html, /<div id="root"><\/div>/, `<div id="root" data-page="${path}">${body}</div>`)
+function withBody(html: string, path: string, body: string, desktopOnly = false) {
+  const layout = desktopOnly ? ' data-layout="desktop"' : ''
+  const root = `<div id="root" data-page="${path}"${layout}>${body}</div>`
+  return replaceOnce(html, /<div id="root"><\/div>/, root)
+}
 
 export const sitemap = (paths: string[], origin: string) =>
   [
@@ -127,13 +131,13 @@ export function prerender(): Plugin {
         })
         // The query avoids a stale module when one process builds twice.
         const entry = `${pathToFileURL(join(serverDir, 'entry.js')).href}?${Date.now()}`
-        const { renderPage, PUBLIC_PAGES, SITE_NAME, SITE_ORIGIN }: ServerEntry = await import(
-          entry
-        )
+        const server: ServerEntry = await import(entry)
+        const { renderPage, hasPhoneLayout, PUBLIC_PAGES, SITE_NAME, SITE_ORIGIN } = server
 
         for (const [path, page] of Object.entries(PUBLIC_PAGES)) {
           const head = publicHead(path, page, SITE_ORIGIN, SITE_NAME)
-          const html = withBody(withHead(template, head), path, await renderPage(path))
+          const withMeta = withHead(template, head)
+          const html = withBody(withMeta, path, await renderPage(path), hasPhoneLayout(path))
           await write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, html)
         }
         const missing = withHead(template, privateHead(`Page not found — ${SITE_NAME}`))

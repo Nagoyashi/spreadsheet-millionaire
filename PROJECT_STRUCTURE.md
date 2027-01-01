@@ -144,7 +144,8 @@ frontend/
     ├── index.css               # Tailwind 4 import + base styles (no tailwind.config.js; theme lives in CSS)
     ├── palette.css             # The app's colours (Tailwind 3 values, pinned so the v4 upgrade did not shift them)
     ├── App.test.jsx            # vitest — public pages render without the backend; session-gated pages wait for it
-    ├── constants.js            # Shared storage key generators (CALC_STORAGE_KEY, FAVOURITES_KEY)
+    ├── constants.js            # Storage keys: calculators, favourites, install hint, device plans, last calculator, month steps
+    ├── types.ts                # Shared types (Auth)
     ├── upcomingFeatures.js     # UPCOMING_FEATURES tracker metadata (Net Worth, Income/Expense): label, Icon, one-line `description` (card copy), coming-soon `blurb` — deliberately NOT in the calculator registry; raw source for trackers.js
     ├── setupTests.js           # vitest setup — jest-dom matchers + a ResizeObserver stub (for recharts in jsdom); wired via vite.config test.setupFiles
     ├── trackers.js             # Published-tracker surface: useLiveTrackers() + useVisibleUpcoming() — runtime hooks over usePublishedTypes (DB-backed publish), replacing the deleted build-time featureFlags.js. Every nav/grid consumer derives from these, never re-filters UPCOMING_FEATURES
@@ -182,12 +183,31 @@ frontend/
     │   ├── format.test.js      # vitest unit tests for fmt() (compact ladder, currency, display ceiling)
     │   ├── migrateCalcData.js  # migrate() / stripVersion() / injectVersion() — saved-data versioning
     │   └── migrateCalcData.test.js # vitest unit tests for the migration engine (sankey v1→v2, idempotency, version guards)
+    ├── storage/                # What the app keeps in this browser (versioned, validated on load)
+    │   ├── devicePlans.ts      # Calculations saved without an account
+    │   ├── devicePlans.test.ts
+    │   ├── lastCalculator.ts   # Which calculator was open last (no numbers)
+    │   └── monthSteps.ts       # Ticked steps of the "This month" page
     ├── calculators/
     │   ├── registry.js                     # ← ONLY file to touch when adding a calculator. Exports CALCULATORS/CALC_MAP/VALID_TYPES + DEFAULT_PUBLISHED_* (build-time fallback for the runtime publish surface)
     │   ├── usePublished.js                 # Runtime publish surface — usePublishedTypes/usePublishedCalculators (reads GET /api/calculators/published; module-store, no Context); registry defaults as fallback. invalidatePublished() after an admin toggle
     │   ├── usePublished.test.js            # vitest — fallback-to-defaults then adopt-fetched-set
+    │   ├── tileArt.ts                      # SVG pictures for the phone start screen, one per calculator
+    │   ├── core/                           # Formulas as typed pure functions, shared by both layouts
+    │   │   ├── types.ts                    # FieldValue + toNumber()
+    │   │   ├── cashflow.ts                 # Cash Flow data shape, totals, and the guard for loaded or linked data
+    │   │   └── <calculator>.ts             # One per calculator: X_DEFAULTS, XInputs, XResult, calculate()
+    │   ├── phone/                          # Phone layouts: FieldsPhone + one spec per calculator; own views for Debt Payoff and Cash Flow
+    │   │   ├── FieldsPhone.tsx             # Shared view for calculators made only of number fields
+    │   │   ├── <calculator>.ts             # Its spec: fields, chart, answer, text per chart point
+    │   │   ├── fields.ts, format.ts        # Field builders and number/time wording for the specs
+    │   │   ├── CompoundInterestPhone.tsx   # FieldsPhone plus the contribution switch
+    │   │   ├── DebtPayoffPhone.tsx
+    │   │   ├── CashflowPhone.tsx
+    │   │   └── views.test.ts               # Every spec at default, empty, smallest and largest inputs
     │   ├── FIRECalculator.jsx
     │   ├── CompoundInterestCalculator.jsx
+    │   ├── SankeyChart.jsx                # The d3 drawing, used by both layouts
     │   ├── SankeyDiagram.jsx              # v2: nested income/expense_groups, 4-col diagram, currency+%/permalink. Two-slice state, calls migrate/stripVersion directly
     │   ├── InvestmentFeeCalculator.jsx
     │   ├── InflationCalculator.jsx
@@ -228,9 +248,23 @@ frontend/
     │   │   ├── recurrence.js              # Pure forecast projection — projectRecurring/forecastByMonth + recurringByCategoryForMonth (per-category sums for one month, feeds the grid's recurring display): read-time only, never persisted
     │   │   └── CashflowDashboard.jsx      # Overview tab — recharts: per-month income AND expenses (one avg/median toggle), monthly income-vs-expense bar (with recurrence forecast), category pie with Expenses/Income toggle (year or month-scoped; forecast-only months explained), windowed year selector
     │   ├── AppFooter.jsx                  # Compact single-row legal footer (© line + Privacy/Terms/Imprint/Source) — rendered once by AppShell, so it appears on every /app page
-    │   ├── AppShell.jsx                   # In-app layout shell — renders AppSidebar (desktop slot + mobile drawer) + content + AppFooter; render-prop children get { openSidebar }. Wraps every /app page
-    │   ├── AppSidebar.jsx                 # THE shared sidebar — three sibling top-level categories (Calculators expandable→muted calcs, Net Worth, Income & Expenses, all flag-gated) + collapse toggle + optional saved-calcs slot + UserFooter
-    │   ├── CalculatorHeader.jsx           # Header: title, save button, status pill, mobile menu, "New" button
+    │   ├── phone/                         # Phone-only UI (below lg), see DECISIONS.md § "Phone layout"
+    │   │   ├── BottomNav.tsx              # Main navigation on phones; the tracker tab follows the runtime publish state
+    │   │   ├── PhoneTopBar.tsx            # Brand bar of the main phone screens
+    │   │   ├── TrackerTopBar.tsx          # Same, plus a switch between the live trackers
+    │   │   ├── PhoneHome.tsx              # /app on phones: one suggestion + calculator tiles with filters
+    │   │   ├── CalculatorTile.tsx         # Picture tile (art from calculators/tileArt.ts)
+    │   │   ├── PhoneCalculatorHeader.tsx  # Back, title, explanation sheet, save, save messages
+    │   │   ├── ResultPanel.tsx            # Pinned result + chart you can drag along; chartShape.ts builds the SVG paths
+    │   │   ├── SliderField.tsx            # Slider + tappable number
+    │   │   ├── NumberPad.tsx              # Own number pad; numberField.ts has its rules (limits, decimals, formatting)
+    │   │   ├── numberField.test.ts        # vitest — number pad rules
+    │   │   ├── SegmentedControl.tsx       # Two to four choices in a row
+    │   │   ├── Sheet.tsx                  # Panel from the bottom, native <dialog>
+    │   │   └── PlanList.tsx               # Saved calculations with rename and delete (YouPage)
+    │   ├── AppShell.tsx                   # In-app layout shell — AppSidebar from lg up, BottomNav below, content, AppFooter. Wraps every /app page except settings and coming-soon
+    │   ├── AppSidebar.jsx                 # THE shared desktop sidebar — three sibling top-level categories (Calculators expandable→muted calcs, Net Worth, Income & Expenses, all flag-gated) + collapse toggle + optional saved-calcs slot + UserFooter
+    │   ├── CalculatorHeader.jsx           # Desktop header: title, save button, status pill, "New" button
     │   ├── CalculatorExplainer.jsx        # ← "What is X?" gradient banner, driven by registry data
     │   ├── SavedCalculationsSidebar.jsx   # List of saved calcs with click-to-deselect on active item (injected into AppSidebar's slot by CalculatorPage)
     │   ├── AuthCardShell.jsx              # Presentational chrome (gray page + top bar + white card + badge/title/subtitle/footer) for the auth family; used by AuthForm + Forgot/Reset pages
@@ -244,6 +278,8 @@ frontend/
     ├── hooks/
     │   ├── useAuth.js                 # login / logout / register / deleteAccount + session rehydration
     │   ├── useCalculatorData.js       # Saved-calculations CRUD via API
+    │   ├── useDevicePlans.ts          # Same functions as useCalculatorData, for storage/devicePlans.ts
+    │   ├── useIsPhone.ts              # True below lg; only for markup that differs, otherwise use lg: classes
     │   ├── useNetWorthData.js         # Net Worth data layer — fetches resources + summary + snapshots; CRUD methods that refetch on success
     │   ├── useSpreadsheetNetWorth.ts  # State for the no-account net worth page — open file, corrections, opt-in device copy
     │   ├── useIncomeExpenseData.js    # Income & Expense data layer — year/month-filtered transactions + summary + user categories; CRUD + saveMonth (monthly grid) + addCategory/setCategoryArchived/renameCategory/reorderCategories that refetch in the BACKGROUND (panels stay mounted — unsaved grid input survives)
@@ -282,7 +318,9 @@ frontend/
         ├── TermsPage.jsx          # /terms — terms of service on LegalLayout; educational-tools-not-advice disclaimer
         ├── ImprintPage.jsx        # /imprint — imprint/Impressum on LegalLayout; placeholder operator details to complete before launch
         ├── CalculatorPage.jsx     # /app/calculator/:type — orchestrator; renders explainer + lazy calc inside Suspense
-        ├── LandingPage.jsx        # /app — the *in-app* landing: calculator grid + filter tabs + favourites + coming-soon teaser cards. Wrapped in AppShell (shared sidebar + mobile drawer)
+        ├── LandingPage.jsx        # /app — desktop: calculator grid + filter tabs + favourites + coming-soon cards; phones: components/phone/PhoneHome
+        ├── ThisMonthPage.tsx      # /app/this-month — three monthly steps to tick off (stored on the device)
+        ├── YouPage.tsx            # /app/you — saved calculations (account + this device) and the account
         ├── ComingSoonPage.jsx     # /app/coming-soon/:slug — build-in-public teaser page for an upcoming tracker; unknown slug redirects to /app like an unknown calc type
         ├── SpreadsheetNetWorthPage.tsx # /app/net-worth without an account, and /app/net-worth/spreadsheet for everyone — net worth from the person's own file (+ .test.tsx)
         ├── WealthPage.jsx         # /app/net-worth when signed in — Net Worth tracker: sticky NW/assets/liabilities bar + tabs + Overview dashboard + category panels
@@ -402,7 +440,7 @@ See `DECISIONS.md` § "MVP narrowing via `published` flag".
 | Shared UI | All reusable primitives live in `src/components/ui/`. Larger composed components (sidebar, header, explainer, footer, auth form) live one level up in `src/components/` |
 | Auth state | Owned by `App.jsx` via `useAuth`, passed down as props — no Context |
 | Auth pages | Both `LoginPage` and `RegisterPage` are thin wrappers around `<AuthForm>` — only badge, copy, and submit handler differ |
-| User footer | The authenticated-user block (email + sign out + delete account modal) is `<UserFooter>` — rendered once inside the shared `AppSidebar` (`variant="compact"`). Owns the delete-modal state internally. |
+| User footer | The authenticated-user block (email + sign out + delete account modal) is `<UserFooter>` — rendered in `AppSidebar` (`variant="compact"`) and on `YouPage` for phones (`variant="roomy"`). Owns the delete-modal state internally. |
 | Save logic | Fully encapsulated in `src/hooks/useSave.js`. Uses `stripVersion()` so the internal `__v` key never reaches the backend. Resets `activeSavedCalcId` on calculator type change |
 | New / deselect | "New" button on header (visible only when a record is loaded) and click-on-active in saved sidebar both detach from `activeSavedCalcId` without resetting inputs |
 | Favourites | Stored in `localStorage` keyed by `sm_favourites_${user.id}` — per-user, no backend needed. Logic in `useFavourites.js` |
@@ -412,8 +450,8 @@ See `DECISIONS.md` § "MVP narrowing via `published` flag".
 | Sidebar nav | Grouped by category, collapsible — active category expanded by default |
 | API calls | All go through `httpClient.createApi(baseUrl)`. Never call `fetch` directly from a feature module. New API namespaces just add one file in `src/api/` |
 | CSRF | Token fetched on app mount via `authApi.fetchCsrfToken()`, stored in memory in `authApi`. `httpClient` injects it as `X-CSRF-Token` on all mutating requests via a getter registered by `authApi` at load time |
-| Mobile-first floors | Base classes target the 375px phone; `sm:`/`lg:` prefixes restore the current desktop look (desktop stays visually unchanged). Body text ≥ `text-sm` on mobile (`text-xs` only for true captions); interactive elements ≥ 44px hit area on mobile (`min-h-[44px]` / `py-2.5`, reverted at `sm:`); numeric & text inputs use `text-base sm:text-sm` + an `inputMode` so phones show the right keypad and iOS doesn't zoom on focus. The single app-wide sidebar drawer is hidden below `lg` and opens from a header hamburger |
-| Sidebar drawer | One drawer pattern for the whole app: the dark sidebar is `hidden lg:block` with a `lg:hidden` overlay + backdrop, opened from a header hamburger, closed by backdrop tap / close button / navigation. `LandingPage` and `CalculatorPage` both use it (drawer open/close is local `useState`, no global state) |
+| Mobile-first floors | Base classes target the 375px phone; `sm:`/`lg:` prefixes restore the current desktop look (desktop stays visually unchanged). Body text ≥ `text-sm` on mobile (`text-xs` only for true captions); interactive elements ≥ 44px hit area on mobile (`min-h-[44px]` / `py-2.5`, reverted at `sm:`); numeric & text inputs use `text-base sm:text-sm` + an `inputMode` so phones show the right keypad and iOS doesn't zoom on focus. |
+| Phone navigation | Below `lg` there is no sidebar: `AppShell` shows `BottomNav`, or nothing inside a calculator (`bottomNav={false}`), where `PhoneCalculatorHeader` has a back button. Fixed and sticky bars add `env(safe-area-inset-*)` |
 
 ### Backend
 

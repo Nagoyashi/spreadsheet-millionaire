@@ -460,17 +460,31 @@
 
 **TL;DR:** One component, two variants (`compact`, `roomy`). Owns the delete-modal state internally.
 
-**Decision:** The authenticated-user footer block (email, sign-out, delete account modal) is one component with two variants (`compact`, `roomy`). Owns the delete-confirmation modal state internally. As of the shared-sidebar work it renders in exactly one place — `AppSidebar`'s footer (`variant="compact"`).
+**Decision:** The authenticated-user footer block (email, sign-out, delete account modal) is one component with two variants (`compact`, `roomy`). Owns the delete-confirmation modal state internally. It renders in `AppSidebar`'s footer (`variant="compact"`) and, on phones, on the "You" page (`variant="roomy"`).
 **Why:** The block was duplicated across two sidebar forks, *and* both owned their own copy of the delete-modal state with identical handlers. Extraction collapsed both; the shared sidebar then collapsed the call site too.
 
 ## Shared collapsible sidebar — `AppSidebar` + `AppShell`
 
 **TL;DR:** One sidebar for the calculator landing, every calculator page, and both trackers. Three sibling top-level categories. Collapse state persists across navigation via a module-level boolean — not storage, not Context, not a store.
 
-**Decision:** A single `AppSidebar` (the nav + footer) and `AppShell` (the desktop-slot + mobile-drawer layout, render-prop content) back every `/app` page. It replaced two forks: the old `CalculatorSidebar` and an inline `LandingSidebar` in `LandingPage`. The trackers previously had **no** sidebar at all.
+**Decision:** A single `AppSidebar` (the nav + footer) and `AppShell` (the layout: sidebar from `lg` up, bottom bar below it; see § "Phone layout") back every `/app` page. It replaced two forks: the old `CalculatorSidebar` and an inline `LandingSidebar` in `LandingPage`. The trackers previously had **no** sidebar at all.
 **Structure:** three **sibling** top-level categories, same visual tier — 📊 Calculators (expandable; its calculators render *muted* as sub-items), 📈 Net Worth, 💰 Income & Expenses. The earlier hierarchy nested the trackers under a "Trackers" sub-heading, which read as subordinate. Trackers still ship dark: they appear as top-level siblings only via `LIVE_TRACKERS` (flag-gated), otherwise stay in the muted "Coming soon" section. Calculator sub-items derive from the registry (`PUBLISHED_CALCULATORS`); tracker entries from `trackers.js` — no second list.
-**Saved-calcs slot:** the calculator page's saved-calculations list is page-specific data (`useCalculatorData`/`useSave`), so it is *injected* into `AppSidebar` via an optional `children` slot (a function receiving the mobile-drawer `onClose`), rather than pulling that fetch into the shared layout. Trackers pass nothing.
+**Saved-calcs slot:** the calculator page's saved-calculations list is page-specific data (`useCalculatorData`/`useSave`), so it is *injected* into `AppSidebar` via an optional `children` slot, rather than pulling that fetch into the shared layout. Trackers pass nothing.
 **Collapse persistence — why a module-level boolean (`useSidebarCollapse`):** the requirement is "persist across navigation within a session." Per-component `useState` resets on every route change (each page mounts its own `AppShell`). The DECISIONS prop-drilling rule discourages Context/stores until a prop trail exceeds ~4 levels — this is a *single app-wide UI boolean*, not application state, so a 20-line `useSyncExternalStore`-backed module singleton is the minimum machinery: it survives navigation, needs no provider, and resets on full reload (the intended lifetime). Deliberately **not** `localStorage` (avoids a persisted-preference surface for one ephemeral toggle), and **not** a store library.
+
+## Phone layout — bottom bar, pinned result, saving on the device
+
+**TL;DR:** Below `lg` the app has its own navigation and calculator header. Calculators can add a phone layout where the result stays in view. Guests on phones save to the browser, without an account.
+
+**Decision:**
+- **Navigation:** `AppShell` renders `BottomNav` instead of the sidebar below `lg`. The former hamburger drawer is gone. Everything it held is still reachable: calculators on the start screen, trackers in their tab (`TrackerTopBar` switches between them), saved calculations and account on `/app/you`. Inside a calculator the bar is hidden and the header has a back button.
+- **One component, two layouts:** every calculator keeps its inputs in one place and hands them to a view in `calculators/phone/` when `useIsPhone()` is true. Formulas live in `calculators/core/` as typed, pure functions, so both layouts always show the same figure. Calculators made only of number fields share one view, `FieldsPhone`: each supplies a small typed spec (fields, chart, answer) instead of its own component. Debt Payoff and Cash Flow edit lists, so they have their own views.
+- **Number pad instead of the keyboard:** the phone keyboard covers the result. Ours sits below it, and every key press updates the figure.
+- **Saving on the device:** `storage/devicePlans.ts` keeps a versioned blob in `localStorage`. Its records look like the API's, and `useDevicePlans` has the same functions as `useCalculatorData`, so `useSave` works with either. Opening a device record while signed in fills in its numbers, and saving then creates a copy in the account.
+
+**Why:** On a phone the first input was 1.5 to 2.9 screens below the top, so a person could not see what a change did. People also told us they do not want to sign up.
+**Trade-off:** Device records are lost when the browser's data is cleared. The "You" page says so.
+**When to revisit:** Desktop guests are still sent to sign in when they save. If saving on the device is liked, offer it there too.
 
 ## Save logic in `useSave` with `activeSavedCalcId` reset on type change
 
@@ -789,6 +803,7 @@
 - **`pageMeta.ts` is the single source** for titles, descriptions, canonical addresses and the sitemap. Calculators come from the registry. A new public page needs one entry there.
 - **Everything else gets `shell.html`,** an empty page marked `noindex`. `vercel.json` lists those routes, and any other address is a real 404. A new private route outside `/app/` needs an entry there; `pageMeta.test.ts` fails if it is forgotten.
 - **The HTML is what a signed-out visitor sees before the backend answers.** Parts that depend on the browser or today's date wait for `useHydrated()`, so calculators ship their heading and explainer with a skeleton in place of the numbers.
+- **The HTML holds the desktop layout.** `/app` and the calculators have different markup on phones (`useIsPhone`), so phones keep that HTML hidden and render their own (`hasPhoneLayout` in `pageMeta.ts`). Search engines still read it.
 - **Publish state stays at runtime.** The build uses the registry defaults. A calculator unpublished in `/admin` still sends visitors away, but its HTML and sitemap entry stay until its default changes too.
 - **Inline scripts are not allowed** by our Content-Security-Policy, so `prerender.tsx` turns off the way React splits large pages into inline scripts.
 

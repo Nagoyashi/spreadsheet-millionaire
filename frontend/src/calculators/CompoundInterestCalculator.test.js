@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculate } from './CompoundInterestCalculator'
+import { calculate } from './core/compoundInterest'
 
 const base = {
   version: 1,

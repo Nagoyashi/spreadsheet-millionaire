@@ -33,6 +33,9 @@ import {
 //
 //    `searchName` is optional: the name used in the page title when
 //    "<label> Calculator" reads wrong (see pageMeta.ts).
+//    `question` is the plain question the calculator answers, shown on phones.
+//    The phone layout fills the screen itself, see calculators/phone/.
+//    A calculator made of number fields only needs a view for FieldsPhone.
 //
 // 3. Add the new type string to VALID_CALC_TYPES in backend/calc_types.py.
 //    This is the single backend source — both schemas/calculator_schema.py
@@ -45,6 +48,7 @@ export const CALCULATORS = [
   {
     type: 'fire',
     published: true,
+    question: 'When can I stop working?',
     label: 'FIRE Calculator',
     subtitle: 'Financial Independence',
     description: 'Calculate your path to early retirement. Know your number, know your timeline.',
@@ -62,6 +66,7 @@ export const CALCULATORS = [
   {
     type: 'compound',
     published: true,
+    question: 'What will my savings grow to?',
     label: 'Compound Interest',
     subtitle: 'Wealth Growth',
     description: 'Watch your money grow. Model contributions, rates, and time across any horizon.',
@@ -79,6 +84,7 @@ export const CALCULATORS = [
   {
     type: 'sankey',
     published: true,
+    question: 'Where does my money go?',
     label: 'Cash Flow Sankey',
     searchName: 'Cash Flow Sankey Diagram Maker',
     subtitle: 'Cash Flow Diagram',
@@ -98,6 +104,7 @@ export const CALCULATORS = [
   {
     type: 'investment_fee',
     published: true,
+    question: 'What do fund fees cost me?',
     label: 'Investment Fee Impact',
     subtitle: 'Fee Comparison',
     description:
@@ -116,6 +123,7 @@ export const CALCULATORS = [
   {
     type: 'inflation',
     published: true,
+    question: 'What will my money be worth?',
     label: 'Inflation Calculator',
     subtitle: 'Purchasing Power',
     description:
@@ -134,6 +142,7 @@ export const CALCULATORS = [
   {
     type: 'dividend',
     published: true,
+    question: 'What income could I build?',
     label: 'Dividend Calculator',
     subtitle: 'Passive Income',
     description:
@@ -152,6 +161,7 @@ export const CALCULATORS = [
   {
     type: 'withdrawal',
     published: true,
+    question: 'How long will my money last?',
     label: 'Withdrawal Plan',
     subtitle: 'Decumulation',
     description:
@@ -170,6 +180,7 @@ export const CALCULATORS = [
   {
     type: 'debt_payoff',
     published: true,
+    question: 'When will I be debt-free?',
     label: 'Debt Payoff',
     subtitle: 'Avalanche vs Snowball',
     description:
@@ -188,6 +199,7 @@ export const CALCULATORS = [
   {
     type: 'mortgage',
     published: true,
+    question: 'What would I pay a month?',
     label: 'Mortgage Calculator',
     subtitle: 'Home Loan',
     description: 'Calculate your monthly payments, total interest, and full amortisation schedule.',
@@ -205,6 +217,7 @@ export const CALCULATORS = [
   {
     type: 'coast_fire',
     published: true,
+    question: 'When can I stop saving?',
     label: 'Coast FIRE',
     subtitle: 'Semi-Retirement Path',
     description:
@@ -223,6 +236,7 @@ export const CALCULATORS = [
   {
     type: 'emergency_fund',
     published: true,
+    question: 'How much should I keep aside?',
     label: 'Emergency Fund',
     subtitle: 'Financial Safety Net',
     description:
@@ -241,6 +255,7 @@ export const CALCULATORS = [
   {
     type: 'barista_fire',
     published: true,
+    question: 'What if I work part-time?',
     label: 'Barista FIRE',
     subtitle: 'Semi-Retirement',
     description:

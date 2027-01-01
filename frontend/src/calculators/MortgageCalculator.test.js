@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calculate } from './MortgageCalculator'
+import { calculate } from './core/mortgage'
 
 const base = {
   version: 1,
