@@ -26,6 +26,7 @@ class User:
         tier: str = "free",
         suspended: bool = False,
         last_login_at=None,
+        session_version: int = 0,
     ):
         self.id            = id
         self.email         = email
@@ -37,6 +38,7 @@ class User:
         self.tier          = tier
         self.suspended     = bool(suspended)
         self.last_login_at = last_login_at
+        self.session_version = session_version
 
     # ------------------------------------------------------------------ #
     # Serialisation
@@ -118,11 +120,14 @@ class User:
 
     @classmethod
     def update_password(cls, user_id: int, plain_password: str) -> None:
-        """Replace a user's password hash. Scoped to the user's own id."""
+        """Replace a user's password hash and revoke every session issued before
+        the change (session_version bump, same statement so the two can't drift).
+        Scoped to the user's own id."""
         password_hash = cls.hash_password(plain_password)
         conn = get_db()
         conn.execute(
-            "UPDATE users SET password_hash = %s WHERE id = %s",
+            "UPDATE users SET password_hash = %s, session_version = session_version + 1 "
+            "WHERE id = %s",
             (password_hash, user_id),
         )
         conn.commit()
@@ -203,7 +208,8 @@ class User:
 
     @classmethod
     def set_suspended(cls, user_id: int, suspended: bool) -> "User | None":
-        """Suspend/reinstate an account. Suspended accounts are blocked at login.
+        """Suspend/reinstate an account. Suspended accounts are blocked at
+        login, and their live sessions stop working on the next request.
         Returns the updated user, or None if not found."""
         conn = get_db()
         cur = conn.execute(
