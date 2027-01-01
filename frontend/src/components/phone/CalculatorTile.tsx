@@ -1,31 +1,13 @@
 import { Star } from 'lucide-react'
-import { useId } from 'react'
 import { Link } from 'react-router'
-import { TILE_ART } from '../../calculators/tileArt'
+import CalculatorArt from '../../calculators/CalculatorArt'
 
 export interface TileCalculator {
   type: string
   label: string
+  tileName: string
   question: string
   gradient: string
-}
-
-function Picture({ type }: { type: string }) {
-  const maskId = useId()
-  const art = TILE_ART[type]
-  if (!art) return null
-  return (
-    <svg aria-hidden="true" viewBox="0 0 108 84" className="block w-full h-full">
-      <mask id={maskId}>
-        <path d="M0 0H108V84H0Z" fill="white" />
-        {art.cut && <path d={art.cut} fill="black" />}
-      </mask>
-      <g fill="white" mask={`url(#${maskId})`}>
-        {art.soft && <path d={art.soft} fillOpacity={0.5} />}
-        <path d={art.solid} />
-      </g>
-    </svg>
-  )
 }
 
 interface Props {
@@ -35,22 +17,23 @@ interface Props {
   onStar?: () => void
 }
 
+// A calculator as an app icon: its picture, with a short name below.
 export default function CalculatorTile({ calculator, starred, onStar }: Props) {
-  const { type, label, question, gradient } = calculator
+  const { type, label, tileName, question, gradient } = calculator
   return (
     <div className="relative">
       <Link
         to={`/app/calculator/${type}`}
-        className="h-full flex flex-col rounded-xl overflow-hidden bg-white shadow-sm active:shadow-none"
+        aria-label={`${tileName}: ${question}`}
+        className="pressable block"
       >
-        <span className={`h-24 py-2 bg-linear-to-r ${gradient}`}>
-          <Picture type={type} />
+        <span
+          className={`block aspect-square rounded-3xl p-3 bg-linear-to-br ${gradient} shadow-[inset_0_-3px_0_rgb(0_0_0/0.16)]`}
+        >
+          <CalculatorArt type={type} className="w-full h-full drop-shadow-md" />
         </span>
-        <span className="px-3 pt-2.5 pb-3">
-          <span className="block text-[15px] leading-5 font-semibold text-gray-800">
-            {question}
-          </span>
-          <span className="block mt-1 text-[13px] text-gray-500">{label}</span>
+        <span className="block mt-1.5 truncate text-center text-[13px] min-[360px]:text-[14px] leading-5 font-semibold text-gray-800">
+          {tileName}
         </span>
       </Link>
       {onStar && (
@@ -59,9 +42,11 @@ export default function CalculatorTile({ calculator, starred, onStar }: Props) {
           onClick={onStar}
           aria-pressed={starred}
           aria-label={`Favourite: ${label}`}
-          className="absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-white"
+          className="absolute -top-1 -right-1 w-11 h-11 flex items-center justify-center text-white"
         >
-          <Star className={`w-5 h-5 ${starred ? 'fill-current' : ''}`} />
+          <Star
+            className={`w-5 h-5 drop-shadow ${starred ? 'fill-amber-300 text-amber-300' : ''}`}
+          />
         </button>
       )}
     </div>

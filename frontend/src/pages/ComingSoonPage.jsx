@@ -1,6 +1,7 @@
 import { useParams, useNavigate, Navigate, Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { UPCOMING_MAP } from '../upcomingFeatures'
+import PhoneBackBar from '../components/phone/PhoneBackBar'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 // Build-in-public teaser page for an upcoming tracker, at /coming-soon/:slug.
@@ -24,9 +25,10 @@ export default function ComingSoonPage() {
   const { label, Icon, blurb, eta } = feature
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
+    <div className="app-screen min-h-screen bg-gray-100 flex flex-col overflow-x-clip">
       {/* Top bar */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <PhoneBackBar title={label} />
+      <header className="hidden lg:flex bg-white border-b border-gray-200 px-6 py-4">
         <Link to="/app" className="text-xl font-bold text-gray-800 tracking-tight">
           Spreadsheet<span className="text-amber-400">Millionaire</span>
         </Link>
@@ -34,8 +36,8 @@ export default function ComingSoonPage() {
 
       {/* Centered card */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="bg-white rounded-lg shadow-md p-8 w-full max-w-md text-center">
-          <div className="inline-flex p-4 rounded-2xl bg-gray-50 mb-5">
+        <div className="w-full max-w-md text-center lg:bg-white lg:rounded-lg lg:shadow-md lg:p-8">
+          <div className="flex w-fit mx-auto p-4 rounded-2xl bg-white lg:bg-gray-50 mb-5">
             <Icon className="w-8 h-8 text-amber-500" />
           </div>
 

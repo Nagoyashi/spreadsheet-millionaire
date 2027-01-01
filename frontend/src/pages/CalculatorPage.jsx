@@ -47,7 +47,6 @@ export default function CalculatorPage({ auth }) {
     color,
     gradient,
     explainer,
-    phoneLayout,
   } = calc ?? {}
 
   useDocumentTitle(label ? `${label} — SpreadsheetMillionaire` : 'SpreadsheetMillionaire')

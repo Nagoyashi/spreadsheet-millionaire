@@ -124,6 +124,16 @@ describe('on a phone', () => {
     expect(window.location.pathname).toBe('/app/calculator/compound')
   })
 
+  it('keeps the legal pages reachable without a footer', async () => {
+    mockBackend({ published: ['compound'] })
+    await renderAt('/app')
+    fireEvent.click(await screen.findByRole('link', { name: 'You' }))
+    const about = await screen.findByRole('navigation', { name: 'About' })
+    for (const path of ['/privacy', '/terms', '/imprint']) {
+      expect(about.querySelector(`a[href="${path}"]`)).toBeInTheDocument()
+    }
+  })
+
   it('offers only published trackers in the bottom bar', async () => {
     mockBackend({ published: ['compound'] })
     await renderAt('/app')

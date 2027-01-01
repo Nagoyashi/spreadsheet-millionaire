@@ -88,7 +88,7 @@ export default function FieldsPhone<Inputs extends object, Results>({
       />
 
       <div className="max-w-xl mx-auto p-4 space-y-4">
-        <div className="bg-white rounded-lg shadow-md px-4 py-2">
+        <div className="bg-white rounded-2xl px-4 py-2">
           {fields.map(([name, field]) => (
             <SliderField
               key={name}
@@ -100,9 +100,7 @@ export default function FieldsPhone<Inputs extends object, Results>({
           ))}
         </div>
         {children}
-        {extra && (
-          <p className="bg-white rounded-lg shadow-md p-4 text-base text-gray-700">{extra}</p>
-        )}
+        {extra && <p className="bg-white rounded-2xl p-4 text-base text-gray-700">{extra}</p>}
       </div>
 
       {editing && editingField && (

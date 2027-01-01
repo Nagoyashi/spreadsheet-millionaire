@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowLeft, AlertTriangle, Download, Sparkles } from 'lucide-react'
 import { authApi } from '../api/authApi'
 import { analytics } from '../api/analytics'
+import PhoneBackBar from '../components/phone/PhoneBackBar'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import DeleteAccountModal from '../components/ui/DeleteAccountModal'
 
@@ -263,9 +264,10 @@ function DangerZone({ auth }) {
 export default function SettingsPage({ auth }) {
   useDocumentTitle('Settings — SpreadsheetMillionaire')
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
+    <div className="app-screen min-h-screen bg-gray-100 flex flex-col overflow-x-clip">
       {/* Top bar */}
-      <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center gap-3">
+      <PhoneBackBar title="Settings" />
+      <header className="hidden lg:flex bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center gap-3">
         <Link to="/app" className="flex items-center gap-2 text-gray-500 hover:text-gray-800 transition text-sm min-h-[44px] sm:min-h-0">
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Back</span>
@@ -278,7 +280,7 @@ export default function SettingsPage({ auth }) {
       <main className="flex-1 overflow-y-auto p-4 sm:p-6">
         <div className="max-w-lg mx-auto space-y-5">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Settings</h1>
+            <h1 className="hidden lg:block text-2xl font-bold text-gray-800">Settings</h1>
             <p className="text-sm text-gray-500 mt-1">Manage your account.</p>
           </div>
 
