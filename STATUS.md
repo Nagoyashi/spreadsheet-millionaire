@@ -210,7 +210,7 @@ liveness probe for Render + the keepalive pinger.
 - **IDOR:** every user-scoped query carries `AND user_id = %s`. No permission layer — protection is at the query layer.
 - **SQL:** parameterised `%s` only, never f-strings/concatenation. No ORM.
 - **CSRF:** session-stored token, `X-CSRF-Token` header on all mutating routes (`@csrf_protect`). Token preserved across logout.
-- **Sessions:** server-side in Redis, 30-day lifetime. A password reset updates the hash + invalidates reset tokens but does **not** force-revoke live sessions (accepted limitation — see `DECISIONS.md`).
+- **Sessions:** server-side in Redis, 30-day lifetime. A password change or reset, suspension, or deletion revokes live sessions on their next request (see `DECISIONS.md` § "Session revocation").
 - **Rate limiting:** per-route (tightest on auth). Redis-backed in prod so limits hold across workers; `memory://` in dev.
 - **Headers:** Talisman — `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, strict `Referrer-Policy`, HTTPS redirect in prod (ProxyFix trusts one Render hop).
 - **Account deletion:** password-reconfirmed; cascades to all saved rows.
