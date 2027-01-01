@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { usePublishedCalculators } from '../../calculators/usePublished'
 import { useFavourites } from '../../hooks/useFavourites'
+import InstallHint from '../../pwa/InstallHint'
 import { getLastCalculator } from '../../storage/lastCalculator'
 import { useVisibleUpcoming } from '../../trackers'
 import type { Auth } from '../../types'
@@ -47,6 +48,7 @@ export default function PhoneHome({ auth }: { auth: Auth }) {
     <>
       <PhoneTopBar />
       <main className="w-full max-w-3xl mx-auto p-4">
+        <InstallHint />
         <h1 className="text-2xl font-bold text-gray-800">Financial Calculators</h1>
 
         {suggested && (

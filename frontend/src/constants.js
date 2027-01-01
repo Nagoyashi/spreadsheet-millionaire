@@ -20,3 +20,9 @@ export const LAST_CALCULATOR_KEY = 'sm_last_calculator'
 
 // Ticked steps of the "This month" page.
 export const MONTH_STEPS_KEY = 'sm_month_steps'
+
+// Set once a visitor closes the "add to home screen" hint
+export const INSTALL_HINT_DISMISSED_KEY = 'sm_install_hint_dismissed'
+
+// sessionStorage: when this tab last reloaded itself to pick up a new release
+export const RELEASE_RELOAD_KEY = 'sm_release_reload'

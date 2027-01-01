@@ -717,6 +717,21 @@
 **Decision (2027-01-01, owner-approved):** `tsconfig.json` is `strict` with `allowJs` and without `checkJs`. Vite compiles both; `npm run typecheck` only reports on `.ts`/`.tsx`. The calculation functions come first, because that is where a wrong type turns into a wrong number.
 **Why not one big conversion:** it would conflict with every other open branch and mix renames with behaviour changes.
 
+## Installable app with offline calculators
+
+**TL;DR:** The web app can be put on the home screen and opens without a connection. A small hand-written service worker keeps the files of one build. Store apps come later (owner decision, 2027-01-01).
+
+**Decision:**
+- **Nothing from `/api` is ever kept.** The worker ignores those requests, so no account or financial data is stored by it.
+- **Pages load from the network first,** so a release is visible on the next load and no "update available" prompt is needed. The kept copy is used when the network fails or takes longer than 5 seconds.
+- **A new worker waits** until all tabs are closed (no `skipWaiting`), so an open tab keeps the files of its own build.
+- **The download starts on the first visit to `/app`,** not on the marketing pages. Admin portal and analytics SDK are left out.
+- **Missing files under `/assets/` return 404** instead of the page shell (`vercel.json`), and `reloadOnNewRelease.ts` reloads a tab that asks for a file from an older build.
+- **Unknown is not signed out:** when the session check gets no answer, account pages show `NeedsConnection` instead of the login form, and the check repeats when the connection returns.
+
+**Why not `vite-plugin-pwa` / Workbox:** the worker is about 80 lines and has one job; the package adds a large build dependency tree for features we don't use.
+**Turning it off:** deleting `sw.js` is not enough, because visitors keep the installed worker. Ship a `sw.js` that calls `self.registration.unregister()`.
+
 ## Tailwind 4 with a pinned palette
 
 **TL;DR:** Tailwind 4 through its Vite plugin, no config file. `src/palette.css` keeps the Tailwind 3 colours.

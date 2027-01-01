@@ -70,7 +70,14 @@ export default function YouPage({ auth }: { auth: Auth }) {
           </section>
         )}
 
-        {isGuest && (
+        {auth.unknown && (
+          <p className="text-base text-gray-600">
+            Your account can't be reached right now. What you save in it shows up here once you are
+            online again.
+          </p>
+        )}
+
+        {isGuest && !auth.unknown && (
           <section className="bg-white rounded-xl shadow-sm p-5">
             <h2 className="text-lg font-bold text-gray-800">Use it on more than one device</h2>
             <p className="mt-1 text-base text-gray-600">

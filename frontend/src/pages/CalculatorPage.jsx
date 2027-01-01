@@ -115,6 +115,11 @@ export default function CalculatorPage({ auth }) {
     if (isPublished) setLastCalculator(type)
   }, [isPublished, type])
 
+  // A record on the device can't be updated in the account, or the other way
+  // round, so let go of it when the place to save changes (e.g. back online).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when savesOnDevice changes
+  useEffect(() => handleNew(), [savesOnDevice, handleNew])
+
   // Opened from the "You" page: load that saved calculation once it is there.
   const planId = useLocation().state?.planId
   const openedPlanRef = useRef(null)

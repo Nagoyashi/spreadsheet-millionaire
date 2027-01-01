@@ -70,6 +70,22 @@ describe('App startup', () => {
     await vi.waitFor(() => expect(window.location.pathname).toBe('/login'))
   })
 
+  it('does not send a visitor to login when the session check got no answer', async () => {
+    mockBackend({ published: ['net-worth'] })
+    const answer = fetch.getMockImplementation()
+    fetch.mockImplementation(async (url) => {
+      if (url.endsWith('/auth/status')) throw new TypeError('offline')
+      return answer(url)
+    })
+    await renderAt('/app/net-worth')
+    expect(await screen.findByText('This page needs a connection')).toBeInTheDocument()
+
+    // Once the connection is back, the session is checked again.
+    fetch.mockImplementation(answer)
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(window.location.pathname).toBe('/login'))
+  })
+
   it('turns visitors away from a calculator that was unpublished at runtime', async () => {
     mockBackend({ published: ['compound'] })
     await renderAt('/app/calculator/fire')

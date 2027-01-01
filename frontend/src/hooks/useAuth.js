@@ -12,17 +12,45 @@ import { analytics } from '../api/analytics'
 export function useAuth() {
   const [user, setUser]       = useState(null)
   const [loading, setLoading] = useState(true)
+  // True when the session check got no answer (offline, server down): the visitor
+  // may well be signed in, we just can't tell.
+  const [unknown, setUnknown] = useState(false)
 
   // On mount: check if there's an existing session (page refresh, returning user)
+  const refresh = useCallback(
+    () =>
+      authApi
+        .getStatus()
+        .then(({ ok, data }) => {
+          setUnknown(!ok)
+          if (ok && data?.logged_in) {
+            setUser(data.user)
+            // Identify a returning session so its funnel events attach to the account.
+            analytics.identify(data.user?.id)
+          }
+          return ok
+        })
+        .finally(() => setLoading(false)),
+    []
+  )
+
   useEffect(() => {
-    authApi.getStatus().then(({ ok, data }) => {
-      if (ok && data.logged_in) {
-        setUser(data.user)
-        // Identify a returning session so its funnel events attach to the account.
-        analytics.identify(data.user?.id)
+    refresh()
+  }, [refresh])
+
+  // Opened offline: find out who is signed in once the connection is back. Browsers
+  // report "online" slightly before requests get through, hence the later attempts.
+  useEffect(() => {
+    if (!unknown) return
+    const recheck = async () => {
+      for (const wait of [0, 2_000, 5_000]) {
+        await new Promise((resolve) => setTimeout(resolve, wait))
+        if (await refresh()) return
       }
-    }).finally(() => setLoading(false))
-  }, [])
+    }
+    window.addEventListener('online', recheck)
+    return () => window.removeEventListener('online', recheck)
+  }, [unknown, refresh])
 
   // Central 401 handler (#21): when any authenticated request gets a 401 (the
   // session expired/cleared server-side), drop the user so the app reflects
@@ -36,6 +64,7 @@ export function useAuth() {
     const res = await authApi.login(email, password)
     if (res.ok) {
       setUser(res.data.user)
+      setUnknown(false)
       analytics.identify(res.data.user?.id)
       return { success: true }
     }
@@ -48,6 +77,7 @@ export function useAuth() {
     const res = await authApi.register(email, password)
     if (res.ok) {
       setUser(res.data.user)
+      setUnknown(false)
       // Funnel: identify the new account, then mark the activation milestone.
       analytics.identify(res.data.user?.id)
       analytics.accountCreated()
@@ -86,5 +116,7 @@ export function useAuth() {
     logout,
     deleteAccount,
     applyUser,
+    unknown,
+    refresh,
   }
 }
