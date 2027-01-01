@@ -65,6 +65,9 @@ export function useIncomeExpenseData(isAuthenticated) {
     [fetchAll]
   )
 
+  // True only for a tracker without any transactions, not for an empty filter result.
+  const wasEmpty = transactions.length === 0 && Object.keys(filters).length === 0
+
   return {
     transactions,
     summary,
@@ -77,10 +80,10 @@ export function useIncomeExpenseData(isAuthenticated) {
     refresh: fetchAll,
 
     // Funnel: the first successful transaction is this tracker's activation
-    // moment. trackerFirstEntry is one-shot, so only the first ever fires.
+    // moment, so it only counts when the tracker was empty before.
     addTransaction: (body) =>
       mutate(() => incomeExpenseApi.createTransaction(body)).then((result) => {
-        if (result.success) analytics.trackerFirstEntry('income-expenses')
+        if (result.success && wasEmpty) analytics.trackerFirstEntry('income-expenses')
         return result
       }),
     updateTransaction: (id, body) => mutate(() => incomeExpenseApi.updateTransaction(id, body)),
@@ -88,10 +91,10 @@ export function useIncomeExpenseData(isAuthenticated) {
 
     // Monthly grid save — replaces one month's aggregate rows wholesale, then
     // refetches so the summary/transactions stay in sync. A non-empty save is
-    // an activation moment too (trackerFirstEntry is one-shot server-side).
+    // an activation moment too.
     saveMonth: (year, month, cells) =>
       mutate(() => incomeExpenseApi.putMonth(year, month, cells)).then((result) => {
-        if (result.success && cells.length > 0) analytics.trackerFirstEntry('income-expenses')
+        if (result.success && wasEmpty && cells.length > 0) analytics.trackerFirstEntry('income-expenses')
         return result
       }),
 
