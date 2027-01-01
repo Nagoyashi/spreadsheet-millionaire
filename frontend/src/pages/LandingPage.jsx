@@ -28,9 +28,13 @@ export default function LandingPage({ auth }) {
   const visibleUpcoming = useVisibleUpcoming()
   const [showAuthToast, setShowAuthToast] = useState(false)
   const toastTimerRef = useRef(null)
+  // The grid renders before the session resolves, so sign-up prompts wait until
+  // we know the visitor is a guest — a signed-in user never sees them flash.
+  const isGuest = !auth.loading && !auth.isAuthenticated
 
   function handleStarClick(e, type) {
     e.stopPropagation()
+    if (auth.loading) return
     if (!auth.isAuthenticated) {
       clearTimeout(toastTimerRef.current)
       setShowAuthToast(true)
@@ -74,7 +78,7 @@ export default function LandingPage({ auth }) {
               </button>
               <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Financial Calculators</h1>
             </div>
-            {!auth.isAuthenticated && (
+            {isGuest && (
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => navigate('/login')}
@@ -101,7 +105,7 @@ export default function LandingPage({ auth }) {
                   Use any calculator freely. Create an account to save and revisit your calculations
                   at any time.
                 </p>
-                {!auth.isAuthenticated && (
+                {isGuest && (
                   <button
                     onClick={() => navigate('/register')}
                     className="mt-4 bg-white text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-50 transition text-sm font-medium inline-flex items-center gap-2"
@@ -294,7 +298,7 @@ export default function LandingPage({ auth }) {
             )}
 
             {/* Auth nudge */}
-            {!auth.isAuthenticated && activeCategory !== 'Favourites' && (
+            {isGuest && activeCategory !== 'Favourites' && (
               <div className="mt-6 bg-white rounded-lg shadow-sm border border-gray-100 p-6 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-gray-800">Save your calculations</h3>

@@ -229,7 +229,7 @@ export default function AppSidebar({ auth, onClose, children }) {
       <div className="px-4 py-4 border-t border-gray-200 shrink-0">
         {auth.isAuthenticated ? (
           <UserFooter auth={auth} variant="compact" />
-        ) : (
+        ) : auth.loading ? null : (
           <div className="space-y-2">
             <Link
               to="/login"
